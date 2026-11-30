@@ -1,5 +1,6 @@
 import { gallery } from "./gallery.js";
-import { autoSave, button, cardSource, categoryField, copy, display, el, modal, origins, request, select, watchCivitai } from "./ui.js";
+import { autoSave, button, cardSource, categoryField, copy, display, el, formatFileDate, formatFileSize, modal, origins,
+  request, select, watchCivitai } from "./ui.js";
 
 const jobs = new Map();
 const MAX_IMAGES = 15;
@@ -285,7 +286,8 @@ export async function openInfo({ key, file, stack, onChange }) {
           stack.useStrength(meta.strength);
           status(`Applied strength ${meta.strength} to the stack.`);
         }, { className: "sml-text-button" }) : null);
-      const values = [["File", card.file], ["Original name", meta.name !== display(card) && meta.name], ["Version", meta.version],
+      const values = [["File", card.file], ["File size", formatFileSize(card.file_size_bytes)],
+        ["File modified", formatFileDate(card.file_modified_ms)], ["Original name", meta.name !== display(card) && meta.name], ["Version", meta.version],
         ["Tags", meta.tags?.join(", ")], ["Description", meta.description], ["Private notes", meta.notes]];
       model.replaceChildren(...[
         el("div", { className: "sml-summary" },

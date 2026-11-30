@@ -77,6 +77,15 @@ def signature(stat):
     return identity, fingerprint
 
 
+def file_details(row):
+    size = modified_ms = None
+    if row["present"] and row["fingerprint"]:
+        # The scan already records these in the signature, including for existing catalogs.
+        _, size_bytes, modified_ns = row["fingerprint"].rsplit(":", 2)
+        size, modified_ms = int(size_bytes), int(modified_ns) // 1_000_000
+    return {"file_size_bytes": size, "file_modified_ms": modified_ms}
+
+
 def valid_fields(data):
     if not isinstance(data, dict) or data.keys() - FIELDS:
         raise ValueError("Invalid card fields.")
@@ -284,7 +293,8 @@ class Catalog:
             card.pop("user_overrides")
             card.pop("remote_metadata")
             prompts = [card["data"].pop(key, "") for key in PROMPT_FIELDS]
-            card.update(tile=row["tile"], image_count=min(GALLERY_LIMIT, row["image_count"]), has_prompt=any(prompts))
+            card.update(file_details(row), tile=row["tile"], image_count=min(GALLERY_LIMIT, row["image_count"]),
+                        has_prompt=any(prompts))
             cards.append(card)
         return cards
 
@@ -293,8 +303,10 @@ class Catalog:
             row = self.row(conn, key)
             count, local = conn.execute("""SELECT COUNT(*),SUM(source='local') FROM media
                 WHERE lora_id=? AND hidden=0""", (key,)).fetchone()
-        return self.card(row, local) | {"image_count": min(GALLERY_LIMIT, count), "local_images": local or 0,
-                                        "archived_images": max(0, count - GALLERY_LIMIT)}
+        return self.card(row, local) | file_details(row) | {
+            "image_count": min(GALLERY_LIMIT, count), "local_images": local or 0,
+            "archived_images": max(0, count - GALLERY_LIMIT),
+        }
 
     def unmatched_files(self):
         self.scan()

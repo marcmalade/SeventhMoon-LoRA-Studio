@@ -7,6 +7,24 @@ export const categories = ["Characters", "Actions", "Art styles", "Detailers", "
 export const display = (card) => card.data.display_name || card.data.name || card.file;
 export const url = (path) => api.apiURL(`/sml-lora${path}`);
 
+const fileDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+const fileNumber = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
+const fileUnits = ["B", "KiB", "MiB", "GiB", "TiB"];
+
+export function formatFileDate(milliseconds) {
+  return Number.isFinite(milliseconds) ? fileDate.format(milliseconds) : "";
+}
+
+export function formatFileSize(bytes) {
+  if (!Number.isFinite(bytes)) return "";
+  let unit = 0;
+  while (bytes >= 1024 && unit < fileUnits.length - 1) {
+    bytes /= 1024;
+    unit++;
+  }
+  return `${fileNumber.format(bytes)} ${fileUnits[unit]}`;
+}
+
 export async function request(path, method = "GET", data) {
   const headers = { "X-SML-Studio": "1" };
   const binary = data instanceof Blob;

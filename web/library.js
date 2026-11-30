@@ -1,10 +1,22 @@
 import { openInfo } from "./info.js";
-import { automaticCivitaiEnabled, button, cardSource, copy, display, el, imageUrl, modal,
+import { automaticCivitaiEnabled, button, cardSource, copy, display, el, formatFileDate, formatFileSize, imageUrl, modal,
   origins, request, select, setAutomaticCivitai, url, watchCivitai } from "./ui.js";
 
 const logo = new URL("./logo.png", import.meta.url).href;
 const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+const sorts = [
+  ["name-asc", "Name · A–Z"], ["name-desc", "Name · Z–A"],
+  ["size-desc", "File size · largest first"], ["size-asc", "File size · smallest first"],
+  ["date-desc", "File date · newest first"], ["date-asc", "File date · oldest first"],
+  ["card-desc", "Card updates · newest first"],
+];
+const sortKey = "sml.librarySort";
+let preferredSort = sorts[0][0];
+try {
+  const storedSort = localStorage.getItem(sortKey);
+  if (sorts.some(([key]) => key === storedSort)) preferredSort = storedSort;
+} catch { /* This browser does not allow persistent preferences. */ }
 
 function about() {
   const { dialog } = modal("Seventh Moon LoRA Studio", "sml-small");
@@ -21,7 +33,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
   const origin = select([["", "Any source"], ["Local", "Local"], ...origins.map(([, label]) => label)], "", "Source");
   const family = select([["", "Any base model"]], "", "Base model");
   const category = select([["", "Any category"]], "", "Category");
-  const order = select([["name", "Name A–Z"], ["date", "Recently updated"]], "name", "Sort");
+  const order = select(sorts, preferredSort, "Sort LoRAs");
+  order.className = "sml-library-sort";
   const favorites = el("input", { type: "checkbox" });
   const withPrompt = el("input", { type: "checkbox" });
   const auto = el("input", { type: "checkbox", checked: automaticCivitaiEnabled() });
@@ -31,7 +44,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
   const progress = el("span", { className: "sml-muted" });
   const backupFile = el("input", { type: "file", accept: ".json,.zip", hidden: true });
   const filters = el("details", { className: "sml-popover" }, el("summary", { textContent: "Filters" }),
-    el("div", { className: "sml-filter-panel" }, family, category, origin, order,
+    el("div", { className: "sml-filter-panel" }, family, category, origin,
       el("label", { className: "sml-check" }, favorites, "Favorites"),
       el("label", { className: "sml-check" }, withPrompt, "Has a prompt")));
   const tools = el("details", { className: "sml-popover" }, el("summary", { textContent: "Tools" }),
@@ -51,7 +64,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }) : null;
   root.replaceChildren(el("div", { className: "sml sml-library", lang: "en" },
     el("div", { className: "sml-library-top" }, search, filters, tools, expand),
-    el("div", { className: "sml-library-status" }, resultCount, progress, state),
+    el("div", { className: "sml-library-status" }, resultCount, progress, state, order),
     list, backupFile));
 
   function options(control, label, values) {
@@ -68,7 +81,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
       if (revision !== loadRevision || !root.isConnected) return;
       cards = response.filter((card) => !choose || card.present).map((card) => {
         const data = card.data;
-        return { card, searchText: normalize([display(card), data.name, card.file, data.type, data.author,
+        const name = display(card);
+        return { card, name, searchText: normalize([name, data.name, card.file, data.type, data.author,
           data.category, ...(data.tags ?? [])].join(" ")) };
       });
       const families = [...new Set(cards.map(({ card }) => card.data.type).filter(Boolean))].sort(collator.compare);
@@ -77,6 +91,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
       const categories = [...new Set(cards.map(({ card }) => card.data.category).filter(Boolean))].sort(collator.compare);
       options(category, "Any category", categories.map((name) => new Option(name, name)));
       if (!quiet) state.textContent = "";
+      sortCards();
       render();
     } catch (error) { if (revision === loadRevision) state.textContent = error.message; }
   }
@@ -88,7 +103,26 @@ export function library(root, { choose, active, expanded = false } = {}) {
     }).finally(() => { lookup = null; progress.textContent = ""; });
   }
 
+  function sortCards() {
+    const [mode, direction] = order.value.split("-");
+    const sign = direction === "desc" ? -1 : 1;
+    const field = mode === "size" ? "file_size_bytes" : "file_modified_ms";
+    cards.sort((a, b) => {
+      if (mode === "card") {
+        const byUpdate = b.card.updated.localeCompare(a.card.updated);
+        if (byUpdate) return byUpdate;
+      } else if (mode !== "name") {
+        const first = a.card[field], second = b.card[field];
+        if (Number.isFinite(first) !== Number.isFinite(second)) return Number.isFinite(first) ? -1 : 1;
+        if (Number.isFinite(first) && first !== second) return sign * (first - second);
+      }
+      const byName = collator.compare(a.name, b.name);
+      return (mode === "name" ? sign * byName : byName) || collator.compare(a.card.file, b.card.file);
+    });
+  }
+
   function render() {
+    const [mode] = order.value.split("-");
     const query = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const results = cards.filter(({ card, searchText }) => {
       const data = card.data;
@@ -96,12 +130,10 @@ export function library(root, { choose, active, expanded = false } = {}) {
         (!origin.value || cardSource(card) === origin.value) && (!category.value || data.category === category.value) &&
         (!favorites.checked || data.favorite) && (!withPrompt.checked || card.has_prompt) &&
         query.every((term) => searchText.includes(term));
-    }).map(({ card }) => card);
-    results.sort((a, b) => (order.value === "date" ? b.updated.localeCompare(a.updated) : 0) || collator.compare(display(a), display(b)));
+    });
     resultCount.textContent = results.length === cards.length ? `${results.length} LoRAs` : `${results.length} of ${cards.length} LoRAs`;
     const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : null;
-    const nodes = results.map((card) => {
-      const name = display(card);
+    const nodes = results.map(({ card, name }) => {
       const inspect = () => openInfo({ key: card.id, onChange: () => load(false, true) });
       const title = button((card.data.favorite ? "★ " : "") + name, inspect,
         { className: "sml-library-name", title: card.file });
@@ -116,19 +148,30 @@ export function library(root, { choose, active, expanded = false } = {}) {
       if (cover) cover.onerror = () => { cover.hidden = true; };
       const details = [card.data.type, card.data.category, cardSource(card),
         !card.present ? "File missing" : null].filter(Boolean).join(" · ");
+      const fileMetric = mode === "size" ? formatFileSize(card.file_size_bytes) :
+        mode === "date" ? formatFileDate(card.file_modified_ms) : "";
       return el("li", { className: "sml-library-row" }, el("span", { className: "sml-list-cover", "aria-hidden": "true" }, cover),
-        el("div", { className: "sml-list-details" }, title, el("span", { className: "sml-muted", textContent: details })),
-        !choose ? button("Copy filename", async () => {
+        el("div", { className: "sml-list-details" }, title, el("span", { className: "sml-muted", textContent: details }),
+          fileMetric ? el("span", { className: "sml-file-metric", textContent: fileMetric }) : null),
+        !choose ? button("⧉", async () => {
           try { await copy(card.file); state.textContent = "Filename copied."; }
           catch (error) { state.textContent = error.message; }
-        }, { className: "sml-text-button sml-copy-name", "aria-label": "Copy filename for " + name }) : null, share);
+        }, { className: "sml-text-button sml-copy-name", title: "Copy filename", "aria-label": "Copy filename for " + name }) : null, share);
     });
     list.replaceChildren(...(nodes.length ? nodes : [el("li", { className: "sml-list-empty", textContent: "No matching LoRAs." })]));
     if (focusKey) [...list.querySelectorAll("[data-focus-key]")].find((item) => item.dataset.focusKey === focusKey)?.focus({ preventScroll: true });
   }
 
   search.oninput = render;
-  for (const field of [family, origin, category, order, favorites, withPrompt]) field.onchange = render;
+  for (const field of [family, origin, category, favorites, withPrompt]) field.onchange = render;
+  order.onchange = () => {
+    preferredSort = order.value;
+    try { localStorage.setItem(sortKey, preferredSort); }
+    catch { /* The current session still uses this sort. */ }
+    sortCards();
+    render();
+    list.scrollTop = 0;
+  };
   auto.onchange = () => {
     setAutomaticCivitai(auto.checked);
     if (auto.checked) startLookup();

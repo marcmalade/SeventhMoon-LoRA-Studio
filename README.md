@@ -48,6 +48,8 @@ Open workflows saved with older model-specific nodes in ComfyUI and save them ag
 
 Open **SML LoRA Library** in the sidebar. The library and node picker show a continuous searchable list of LoRAs from ComfyUI's configured `loras` paths, including subdirectories. Open **Filters** to narrow the list, or **Expand** to reduce scrolling on a narrow sidebar. Enter any family in **Base model** or use the value returned by Civitai.
 
+Use the sort menu next to the result count to sort by display name, file size or file modification date in either direction. Choose **File date · newest first** to see recently modified files at the top. The browser remembers your choice for the library and picker. Use **Tools → Rescan files** to refresh the local file metadata immediately.
+
 - **LoRA cards**. **Edit** opens common fields, with secondary fields under **More fields**. Changes autosave. **Save now** is available for an immediate save or retry.
 - **LoRA prompts**. Open **Prompts** to type or paste a default prompt and negative prompt. Both fields support multiline text and autosave.
 - **Example images**. Add or drag in PNG, JPEG and WebP images. The gallery shows up to 15 images, prioritizing the cover, personal examples and edited captions or settings. Older images are retained in backups. To add another personal image when you have 15, remove or replace one. Use `←` and `→` to browse, `+` and `−` to zoom, and `0` to fit.

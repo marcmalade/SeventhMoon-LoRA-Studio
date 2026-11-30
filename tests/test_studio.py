@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import io
 import json
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -59,6 +60,30 @@ class Storage:
 class CatalogTest(Storage, unittest.TestCase):
     def setUp(self):
         self.setup_storage()
+
+    def test_file_metadata_tracks_disk_changes_independently_of_card_edits(self):
+        modified = 1_600_000_000
+        os.utime(self.weight, (modified, modified))
+        self.catalog.scan(force=True)
+        self.catalog.edit(self.key, {"display_name": "New card title"})
+        reopened = Catalog(self.catalog.directory, self.folders)
+        card = reopened.cards()[0]
+        self.assertEqual(card["file_size_bytes"], len(b"test-local"))
+        self.assertEqual(card["file_modified_ms"], modified * 1000)
+        self.assertEqual(card["data"]["display_name"], "New card title")
+
+        self.weight.write_bytes(b"")
+        os.utime(self.weight, (modified + 10, modified + 10))
+        reopened.scan(force=True)
+        card = reopened.get(self.key)
+        self.assertEqual(card["file_size_bytes"], 0)
+        self.assertEqual(card["file_modified_ms"], (modified + 10) * 1000)
+
+        self.weight.unlink()
+        reopened.scan(force=True)
+        card = reopened.cards()[0]
+        self.assertIsNone(card["file_size_bytes"])
+        self.assertIsNone(card["file_modified_ms"])
 
     def test_rename_then_missing_relink_preserves_local_data_and_hash(self):
         self.catalog.edit(self.key, {"notes": "été\nPrivé", "triggers": ["a\nb"]})
