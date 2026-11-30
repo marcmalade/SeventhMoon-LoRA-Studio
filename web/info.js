@@ -305,9 +305,9 @@ export async function openInfo({ key, file, stack, onChange }) {
           card.present ? button("Look up by SHA-256", () => start({ method: "hash" })) : null,
           button("Link manually", () => syncOptions(card, start)),
           remote.version_id ? button("Refresh", () => start({ method: "refresh" })) : null,
-          remote.version_id ? button("Download images for offline use", () => start({ method: "offline" })) : null));
+          remote.version_id ? button("Download examples for offline use", () => start({ method: "offline" })) : null));
       actions.replaceChildren(...[card.archived_images ? el("span", { className: "sml-muted",
-        title: "Older images are still included in your library exports.", textContent: `${card.archived_images} archived` }) : null,
+        title: "Archived examples are still included in your library exports.", textContent: `${card.archived_images} archived` }) : null,
         link ? el("a", { href: link, target: "_blank", rel: "noopener noreferrer", textContent: "Open on Civitai ↗" }) : null, menu].filter(Boolean));
     }
 

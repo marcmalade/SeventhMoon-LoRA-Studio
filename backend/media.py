@@ -1,4 +1,4 @@
-"""Copies d'images validées, ordre et couverture de la galerie."""
+"""Validated gallery files, ordering, and cover selection."""
 
 import hashlib
 import io
@@ -21,8 +21,10 @@ MAX_IMAGE = 48 * 1024 * 1024
 MAX_PIXELS = 64_000_000
 FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 IMAGE_CONTENT_TYPES = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+VIDEO_CONTENT_TYPES = {".mp4": "video/mp4", ".webm": "video/webm"}
+MEDIA_CONTENT_TYPES = IMAGE_CONTENT_TYPES | VIDEO_CONTENT_TYPES
 CAN_RENDER_THUMBNAILS = Version(pillow_version) >= Version("13.0.0")
-BLOB = re.compile(r"[a-f0-9]{64}\.(jpg|png|webp)\Z")
+BLOB = re.compile(r"[a-f0-9]{64}\.(jpg|png|webp|mp4|webm)\Z")
 GENERATION_FIELDS = ("prompt", "negative_prompt", "settings")
 
 
@@ -41,7 +43,7 @@ class Media:
 
     def path(self, key):
         if not isinstance(key, str) or not BLOB.fullmatch(key):
-            raise ValueError("Invalid image reference.")
+            raise ValueError("Invalid media reference.")
         return self.directory / key
 
     def store(self, content, extension):
@@ -93,6 +95,17 @@ class Media:
         thumbnail = self.store(buffer.getvalue(), "webp")
         return None if preview_only else self.store(content, extension), thumbnail
 
+    def store_video(self, content):
+        if not 0 < len(content) <= MAX_IMAGE:
+            raise ValueError("Videos must be 48 MiB or smaller.")
+        if (len(content) >= 16 and content[4:8] == b"ftyp"
+                and 16 <= int.from_bytes(content[:4], "big") <= len(content)
+                and content[8:12] != b"qt  "):
+            return self.store(content, "mp4")
+        if content.startswith(b"\x1a\x45\xdf\xa3") and b"\x42\x82\x84webm" in content[:4096]:
+            return self.store(content, "webm")
+        raise ValueError("A valid MP4 or WebM video is required.")
+
     @staticmethod
     def row(conn, lora_id, media_id):
         row = conn.execute("SELECT * FROM media WHERE lora_id=? AND id=? AND hidden=0",
@@ -104,7 +117,7 @@ class Media:
     @staticmethod
     def payload(row):
         return {field: row[field] for field in (
-            "id", "source", "caption", "position", "url", "attribution", "scope",
+            "id", "source", "kind", "caption", "position", "url", "attribution", "scope",
         )} | {"cached": bool(row["original"]), "preview": bool(row["thumbnail"]),
               "has_generation": bool(row["has_generation"])}
 
@@ -147,13 +160,13 @@ class Media:
     @staticmethod
     def insert(conn, key, media_id, source, *, caption="", original=None, thumbnail=None,
                url=None, remote_id=None, attribution=None, scope=None, hidden=0, generation=None,
-               remote_generation=None):
+               remote_generation=None, kind="image"):
         position = conn.execute("SELECT COALESCE(MAX(position), -1)+1 FROM media WHERE lora_id=?", (key,)).fetchone()[0]
         conn.execute("""INSERT INTO media (id,lora_id,position,source,caption,original,
-            thumbnail,url,remote_id,attribution,scope,hidden,generation,remote_generation)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            thumbnail,url,remote_id,attribution,scope,hidden,generation,remote_generation,kind)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                      (media_id, key, position, source, caption, original, thumbnail, url, remote_id,
-                      attribution, scope, hidden, dump(generation or {}), dump(remote_generation or {})))
+                      attribution, scope, hidden, dump(generation or {}), dump(remote_generation or {}), kind))
 
     def page(self, key, offset, limit):
         with self.catalog.connection() as conn:
@@ -170,10 +183,17 @@ class Media:
             FROM (SELECT * FROM media WHERE lora_id=? AND hidden=0 ORDER BY {GALLERY_ORDER} LIMIT ?)
             ORDER BY position,id""", (key, cover, GALLERY_LIMIT)).fetchall()
 
+    @staticmethod
+    def slots(conn, key, cover):
+        # A full gallery can make room for a few clips by showing fewer untouched remote images.
+        count, videos, protected_images = conn.execute("""SELECT COUNT(*),COUNT(CASE WHEN kind='video' THEN 1 END),
+            COUNT(CASE WHEN kind='image' AND (id=? OR source='local' OR generation<>'{}' OR caption<>'') THEN 1 END)
+            FROM media WHERE lora_id=? AND hidden=0""", (cover, key)).fetchone()
+        return max(0, GALLERY_LIMIT - count), max(0, min(3, GALLERY_LIMIT - protected_images) - videos)
+
     def room(self, key):
         with self.catalog.connection() as conn:
-            count = conn.execute("SELECT COUNT(*) FROM media WHERE lora_id=? AND hidden=0", (key,)).fetchone()[0]
-        return max(0, GALLERY_LIMIT - count)
+            return self.slots(conn, key, self.catalog.row(conn, key)["cover"])
 
     def read(self, key, media_id):
         with self.catalog.connection() as conn:
@@ -188,10 +208,10 @@ class Media:
         with self.catalog.connection() as conn:
             row = conn.execute("SELECT original,thumbnail FROM media WHERE id=? AND hidden=0", (media_id,)).fetchone()
         if not row or not row[variant]:
-            raise KeyError("This image is not available offline.")
+            raise KeyError("This media is not available offline.")
         path = self.path(row[variant])
         if not path.is_file():
-            raise KeyError("The local image copy is missing.")
+            raise KeyError("The local media copy is missing.")
         return path
 
     def change(self, key, media_id, *, action, value=None):
@@ -221,9 +241,12 @@ class Media:
                 raise ValueError("Invalid gallery action.")
             conn.execute("UPDATE loras SET updated=? WHERE id=?", (now(), key))
 
-    def cache_remote(self, key, media_id, url, content, thumbnail_only):
-        original, thumbnail = self.decode(content, preview_only=thumbnail_only)
+    def cache_remote(self, key, media_id, url, content, thumbnail_only, kind):
+        if kind == "video" and not thumbnail_only:
+            original, thumbnail = self.store_video(content), None
+        else:
+            original, thumbnail = self.decode(content, preview_only=thumbnail_only)
         with self.catalog.connection(write=True) as conn:
-            conn.execute("""UPDATE media SET original=COALESCE(?,original),thumbnail=?
-                WHERE lora_id=? AND id=? AND url=? AND hidden=0""",
-                         (original, thumbnail, key, media_id, url))
+            conn.execute("""UPDATE media SET original=COALESCE(?,original),thumbnail=COALESCE(?,thumbnail)
+                WHERE lora_id=? AND id=? AND url=? AND kind=? AND hidden=0""",
+                         (original, thumbnail, key, media_id, url, kind))

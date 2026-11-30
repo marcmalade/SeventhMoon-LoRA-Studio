@@ -59,7 +59,7 @@ Le widget s’appuie sur `addDOMWidget` et l’entrée de workflow reste un `STR
 
 L’ouverture de la bibliothèque, du sélecteur ou d’une fiche déclenche en arrière-plan une recherche par SHA-256 sur Civitai. Les fiches marquées explicitement **Private** sont ignorées. Un fichier inchangé sans résultat peut être recherché à nouveau après sept jours. Décochez **Auto Civitai lookup** dans **Tools** pour désactiver la recherche automatique. Le menu **Civitai** d’une fiche permet aussi d’associer une URL ou un identifiant de version.
 
-La galerie affiche jusqu’à 15 images. La couverture, les images personnelles et celles dont les réglages ou la légende ont été modifiés passent en priorité. Les anciennes images restent dans les exports. Les miniatures sont mises en cache pendant la synchronisation. **Load full size** télécharge l’original de l’image sélectionnée. Le serveur traite les pages que Civitai expose avec les permissions du compte et de la région. La galerie prend en charge les images PNG, JPEG et WebP. Pour authentifier les requêtes API, définir la variable `SML_CIVITAI_API_TOKEN` dans l’environnement qui démarre ComfyUI. Les fiches locales restent accessibles hors ligne. [API publique Civitai](https://github.com/civitai/civitai-developer-docs/blob/main/site/reference/index.md) · [Pagination et permissions des images](https://github.com/civitai/civitai/blob/main/src/pages/api/v1/images/index.ts)
+La galerie affiche jusqu’à 15 exemples. La couverture, les ajouts personnels et les exemples dont les réglages ou la légende ont été modifiés passent en priorité. Les anciens exemples restent dans les exports. Les miniatures sont mises en cache pendant la synchronisation. **Load full size** télécharge l’original de l’image sélectionnée. Pour une fiche déjà liée, **Civitai → Refresh** récupère les vidéos disponibles. Le bouton **Play video** charge les clips MP4 et WebM dans le lecteur intégré. **Download examples for offline use** met les exemples distants affichés en cache. Le serveur traite les pages que Civitai expose avec les permissions du compte et de la région. Pour authentifier les requêtes API, définir la variable `SML_CIVITAI_API_TOKEN` dans l’environnement qui démarre ComfyUI. [API publique Civitai](https://github.com/civitai/civitai-developer-docs/blob/main/site/reference/index.md) · [Pagination et permissions des exemples](https://github.com/civitai/civitai/blob/main/src/pages/api/v1/images/index.ts)
 
 ## Sauvegarde et migration
 
@@ -78,11 +78,11 @@ Les routes sont accessibles sous `/api/sml-lora` dans ComfyUI. Les mutations exi
 | `GET /catalog`, `POST /scan` | Lire ou rescanner le catalogue |
 | `GET /lookup?file=…`, `GET /cards/{id}` | Retrouver une fiche |
 | `PATCH /cards/{id}`, `POST /cards/{id}/relink` | Modifier les champs ou relier un fichier |
-| `GET /cards/{id}/media?offset=…&limit=…` | Consulter jusqu’à 15 images de la galerie |
+| `GET /cards/{id}/media?offset=…&limit=…` | Consulter jusqu’à 15 exemples de la galerie |
 | `POST /cards/{id}/media[?replace=…]` | Importer ou remplacer une image |
 | `PATCH /cards/{id}/media/{id}` | Actions `cover`, `remove`, `caption`, `move`, `generation` |
 | `GET /cards/{id}/media/{id}/generation` | Lire les prompts et réglages associés à une image |
-| `GET /images/{id}/original`, `GET /images/{id}/thumbnail` | Lire une image en cache |
+| `GET /images/{id}/original`, `GET /images/{id}/thumbnail` | Lire une image, une vidéo ou une miniature en cache |
 | `POST /cards/{id}/media/{id}/download` | Mettre en cache une image Civitai en HD |
 | `POST /cards/{id}/civitai` | Démarrer `url`, `hash`, `refresh` ou `offline` |
 | `GET` / `DELETE /jobs/{id}` | Suivre ou annuler une opération Civitai |

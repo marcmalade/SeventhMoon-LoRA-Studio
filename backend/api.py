@@ -14,7 +14,7 @@ from aiohttp import web
 
 from . import backup
 from .civitai import Civitai, RemoteError, association
-from .media import IMAGE_CONTENT_TYPES, MAX_IMAGE, Media
+from .media import MEDIA_CONTENT_TYPES, MAX_IMAGE, Media
 
 
 @dataclass
@@ -127,7 +127,7 @@ def register(routes, catalog):
     async def image(request):
         path = await asyncio.to_thread(media.file, request.match_info["mid"], request.match_info["variant"])
         return web.FileResponse(path, headers={"Cache-Control": "private, no-cache",
-                                               "Content-Type": IMAGE_CONTENT_TYPES[path.suffix],
+                                               "Content-Type": MEDIA_CONTENT_TYPES[path.suffix],
                                                "Content-Security-Policy": "default-src 'none'; sandbox",
                                                "X-Content-Type-Options": "nosniff"})
 

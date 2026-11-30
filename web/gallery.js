@@ -17,10 +17,10 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
   let version = 0;
 
   const stage = el("div", { className: "sml-stage" });
-  const viewport = el("div", { className: "sml-image-viewport", tabIndex: 0, "aria-label": "Selected image" });
-  const message = el("div", { className: "sml-image-empty", textContent: "No image available." });
-  const previous = button("‹", () => step(-1), { className: "sml-arrow sml-prev", "aria-label": "Previous image" });
-  const next = button("›", () => step(1), { className: "sml-arrow sml-next", "aria-label": "Next image" });
+  const viewport = el("div", { className: "sml-image-viewport", tabIndex: 0, "aria-label": "Selected example" });
+  const message = el("div", { className: "sml-image-empty", textContent: "No examples available." });
+  const previous = button("‹", () => step(-1), { className: "sml-arrow sml-prev", "aria-label": "Previous example" });
+  const next = button("›", () => step(1), { className: "sml-arrow sml-next", "aria-label": "Next example" });
   stage.append(viewport, previous, next);
   const caption = el("span", { className: "sml-caption" });
   const counter = el("strong", { className: "sml-counter", "aria-live": "polite" });
@@ -30,24 +30,25 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
     button("Fit", () => setZoom(null)));
   const full = button("Expand image", () => toggleFull());
   const download = button("Load full size", () => fetchHD(item, selection));
+  const playVideo = button("▶  Play video", () => fetchHD(item, selection, true), { className: "sml-video-play" });
   const generationDetails = button("Prompt & settings", () => editGeneration());
   const cover = button("Set as cover", () => modify("cover"));
-  const backward = button("←", () => modify("move", -1, index - 1), { "aria-label": "Move image left" });
-  const forward = button("→", () => modify("move", 1, index + 1), { "aria-label": "Move image right" });
+  const backward = button("←", () => modify("move", -1, index - 1), { "aria-label": "Move example left" });
+  const forward = button("→", () => modify("move", 1, index + 1), { "aria-label": "Move example right" });
   const rename = button("Caption", editCaption);
   const replacement = button("Replace", () => replace(item.id));
   const remove = button("Remove", () => {
-    if (item && window.confirm("Remove this image from the gallery?")) modify("remove");
+    if (item && window.confirm("Remove this example from the gallery?")) modify("remove");
   });
-  const mediaActions = el("details", { className: "sml-popover" }, el("summary", { textContent: "Image actions" }),
+  const mediaActions = el("details", { className: "sml-popover" }, el("summary", { textContent: "Example actions" }),
     el("div", { className: "sml-tool-panel" }, cover, backward, forward, rename, replacement, remove));
   const addButton = button("Add images", add);
   const aside = el("div", { className: "sml-picture-info" }, counter, source, zoom, full, download,
     generationDetails, addButton, mediaActions, caption);
-  const strip = el("div", { className: "sml-strip", tabIndex: 0, "aria-label": "Image thumbnails" });
+  const strip = el("div", { className: "sml-strip", tabIndex: 0, "aria-label": "Example thumbnails" });
   const rail = el("div", { className: "sml-rail" });
   strip.append(rail);
-  const root = el("section", { className: "sml-gallery", "aria-label": "Image gallery" }, aside, stage, strip);
+  const root = el("section", { className: "sml-gallery", "aria-label": "Example gallery" }, aside, stage, strip);
 
   function page(at) {
     const start = Math.floor(at / PAGE) * PAGE;
@@ -74,7 +75,7 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
     for (let position = 0; position < total; position++) {
       if (thumbs.has(position)) continue;
       const tile = button("", () => choose(position, true), {
-        className: "sml-thumb", title: `Image ${position + 1}`, "aria-label": `Image ${position + 1}`,
+        className: "sml-thumb", "aria-label": `Example ${position + 1}`,
         "aria-pressed": String(position === index),
       });
       tile.style.left = `${position * TILE}px`;
@@ -82,18 +83,31 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
       rail.append(tile);
       at(position).then((entry) => {
         if (revision !== generation || thumbs.get(position) !== tile || !entry) return;
+        const video = entry.kind === "video";
+        tile.title = `${video ? "Video" : "Image"} ${position + 1}`;
+        tile.setAttribute("aria-label", tile.title);
         if (entry.preview) {
           const tiny = el("img", { src: imageUrl(entry, "thumbnail"), loading: "lazy", decoding: "async", alt: "" });
-          tiny.onerror = () => tiny.replaceWith(document.createTextNode("Unavailable"));
+          tiny.onerror = () => tiny.remove();
           tile.append(tiny);
-        } else tile.append(entry.source === "civitai" ? "Civitai" : "Image unavailable");
+        } else if (!video) tile.append(entry.source === "civitai" ? "Civitai" : "Image unavailable");
+        if (video) tile.append(el("span", { className: "sml-video-indicator", "aria-hidden": "true", textContent: "▶" }));
         tile.append(el("span", { className: "sml-thumb-index", textContent: `${position + 1}` }));
       }).catch((error) => { if (revision === generation) status(error.message); });
     }
   }
 
-  function renderMain() {
-    counter.textContent = total ? `${index + 1} / ${total}` : "No images";
+  function stopPlayback() {
+    const player = viewport.querySelector("video");
+    if (!player) return;
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+  }
+
+  function renderMain(play = false) {
+    const video = item?.kind === "video";
+    counter.textContent = total ? `${index + 1} / ${total}` : "No examples";
     previous.disabled = index <= 0;
     next.disabled = index + 1 >= total;
     backward.disabled = previous.disabled;
@@ -104,14 +118,39 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
     caption.hidden = !item?.caption;
     mediaActions.hidden = !item;
     generationDetails.hidden = !item;
-    zoom.hidden = full.hidden = !item?.cached && !item?.preview;
+    zoom.hidden = video || (!item?.cached && !item?.preview);
+    full.hidden = !video && zoom.hidden;
+    if (!root.closest("dialog")?.classList.contains("sml-expanded")) full.textContent = video ? "Expand video" : "Expand image";
     strip.hidden = total < 2;
     generationDetails.classList.toggle("sml-has-generation", Boolean(item?.has_generation));
     generationDetails.title = item?.has_generation ? "View saved generation settings" : "Add generation settings";
     replacement.hidden = item?.source !== "local";
-    download.hidden = !item || item.cached || item.source !== "civitai";
+    download.hidden = video || !item || item.cached || item.source !== "civitai";
+    if (video && item.cached && viewport.querySelector("video")?.dataset.exampleId === item.id) return;
+    stopPlayback();
     viewport.replaceChildren();
-    if (!item?.cached && !item?.preview) {
+    if (video) {
+      const poster = item.preview ? imageUrl(item, "thumbnail") : "";
+      if (item.cached) {
+        const player = el("video", { src: imageUrl(item, "original"), poster: poster || undefined, preload: "metadata",
+          controls: true, playsInline: true, "aria-label": item.caption || `Video ${index + 1}` });
+        player.dataset.exampleId = item.id;
+        player.onerror = () => {
+          if (!player.isConnected) return;
+          message.textContent = "Unable to play this video in your browser.";
+          viewport.replaceChildren(message);
+        };
+        viewport.append(player);
+        if (play) player.play().catch(() => {});
+      } else {
+        if (poster) {
+          const still = el("img", { src: poster, alt: "", draggable: false });
+          still.onerror = () => still.remove();
+          viewport.append(still);
+        }
+        viewport.append(playVideo);
+      }
+    } else if (!item?.cached && !item?.preview) {
       message.textContent = total ? "Image unavailable locally." : "Drop images here or choose Add images.";
       viewport.append(message);
     } else {
@@ -128,22 +167,22 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
     setZoom(null);
   }
 
-  async function fetchHD(entry, token) {
-    if (!entry || entry.cached || entry.source !== "civitai") return;
-    status("Loading the full-size image…");
-    download.disabled = true;
+  async function fetchHD(entry, token, play = false) {
+    if (!entry || entry.cached || entry.source !== "civitai" || download.disabled) return;
+    status(play ? "Loading video…" : "Loading the full-size image…");
+    download.disabled = playVideo.disabled = true;
     try {
       await request(`${endpoint}/${entry.id}/download`, "POST");
       entry.cached = true;
       if (token === selection) {
         version++;
-        renderMain();
+        renderMain(play);
         status("");
       }
     } catch (error) {
       if (token === selection) status(error.message);
     } finally {
-      download.disabled = false;
+      download.disabled = playVideo.disabled = false;
     }
   }
 
@@ -195,7 +234,7 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
   async function editGeneration() {
     if (!item) return;
     const id = item.id;
-    const { dialog } = modal(`Prompt & settings · Image ${index + 1}`, "sml-editor");
+    const { dialog } = modal(`Prompt & settings · ${item.kind === "video" ? "Video" : "Image"} ${index + 1}`, "sml-editor");
     const form = el("form", { className: "sml-form" });
     const message = el("output", { role: "status", textContent: "Loading…" });
     form.append(message);
@@ -206,7 +245,7 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
       const inputs = new Map();
       const actionStatus = el("output", { className: "sml-status", role: "status" });
       const details = [
-        ["prompt", "Prompt", "Image prompt", "default_prompt"],
+        ["prompt", "Prompt", "Example prompt", "default_prompt"],
         ["negative_prompt", "Negative prompt", "Negative prompt, if used", "default_negative_prompt"],
         ["settings", "Settings", "Seed, size, sampler, steps, CFG, or LoRA strength. Text and JSON are supported."],
       ];
@@ -252,7 +291,7 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
   function editCaption() {
     if (!item) return;
     const { id } = item;
-    const { dialog } = modal("Image caption", "sml-small");
+    const { dialog } = modal("Example caption", "sml-small");
     const input = el("textarea", { value: item.caption, rows: 3, maxLength: 16384 });
     const form = el("form", { className: "sml-form" }, el("label", {}, "Caption", input));
     autoSave(dialog, form, new Map([["caption", input]]), async ({ caption: value }) => {
@@ -286,11 +325,11 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
   function toggleFull() {
     const dialog = root.closest("dialog");
     const expanded = dialog.classList.toggle("sml-expanded");
-    full.textContent = expanded ? "Exit expanded view" : "Expand image";
+    full.textContent = expanded ? "Exit expanded view" : item?.kind === "video" ? "Expand video" : "Expand image";
     viewport.focus({ preventScroll: true });
   }
 
-  viewport.ondblclick = toggleFull;
+  viewport.ondblclick = (event) => { if (!event.target.closest("video, button")) toggleFull(); };
   viewport.addEventListener("wheel", (event) => {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
@@ -312,7 +351,7 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
   }, { passive: false });
 
   function keyboard(event) {
-    if (event.target.matches?.("input:not([type=checkbox]), textarea, select, [contenteditable='true']")) return;
+    if (event.target.matches?.("input:not([type=checkbox]), textarea, select, video, [contenteditable='true']")) return;
     const action = { ArrowLeft: () => step(-1), ArrowRight: () => step(1), "+": () => zoomBy(1.25),
       "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => setZoom(null) }[event.key];
     if (action) {
@@ -322,5 +361,5 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
     }
   }
 
-  return { root, refresh, keyboard, toggleFull, dispose: () => { generation++; selection++; } };
+  return { root, refresh, keyboard, toggleFull, dispose: () => { generation++; selection++; stopPlayback(); } };
 }

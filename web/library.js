@@ -188,7 +188,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
     try {
       const result = await request("/backup/" + (file.name.toLowerCase().endsWith(".zip") ? "zip" : "json"), "POST", file);
       await load();
-      state.textContent = `${result.loras} cards read · ${result.media} images added`;
+      state.textContent = `${result.loras} cards read · ${result.media} examples added`;
     } catch (error) { state.textContent = error.message; }
   };
   load().then(startLookup);

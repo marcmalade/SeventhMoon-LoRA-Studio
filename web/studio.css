@@ -104,7 +104,10 @@
 .sml-caption { width: 100%; color: var(--sml-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .sml-stage { position: relative; min-width: 0; height: clamp(164px, 39dvh, 435px); background: #101117; border: 1px solid var(--sml-line); border-radius: 9px; overflow: hidden; }
 .sml-image-viewport { width: 100%; height: 100%; display: grid; place-items: center; padding-inline: 30px; overflow: hidden; }
-.sml-image-viewport img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; user-select: none; }
+.sml-image-viewport :is(img, video) { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.sml-image-viewport img { user-select: none; }
+.sml button.sml-video-play { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); background: var(--sml-accent); border-color: var(--sml-accent); color: var(--sml-accent-ink); font-weight: 650; }
+.sml button.sml-video-play:hover:not(:disabled) { background: #dfdcff; }
 .sml-image-viewport.sml-zoomed { display: block; overflow: auto; padding: 0; cursor: grab; }
 .sml-image-viewport.sml-zoomed img { max-width: none; max-height: none; margin: 0 auto; }
 .sml-image-empty { color: var(--sml-muted); text-align: center; padding: 8px; }
@@ -118,6 +121,7 @@
 .sml button.sml-thumb[aria-pressed="true"] { border-color: var(--sml-accent); background: var(--sml-hover); }
 .sml-thumb img { display: block; width: 100%; height: 43px; object-fit: contain; }
 .sml-thumb-index { position: absolute; bottom: 2px; right: 2px; padding: 1px 4px; border-radius: 4px; background: #111820ed; }
+.sml-video-indicator { position: absolute; display: grid; place-items: center; inset: 0; margin: auto; width: 22px; height: 22px; border-radius: 50%; background: #111820e6; color: var(--sml-ink); font-size: 10px; }
 .sml-drop .sml-stage { outline: 2px dashed var(--sml-accent); }
 .sml-info.sml-expanded { width: calc(100vw - 24px); }
 .sml-expanded > .sml-meta, .sml-expanded > .sml-footer { display: none; }

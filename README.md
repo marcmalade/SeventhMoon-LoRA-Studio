@@ -52,7 +52,7 @@ Use the sort menu next to the result count to sort by display name, file size or
 
 - **LoRA cards**. **Edit** opens common fields, with secondary fields under **More fields**. Changes autosave. **Save now** is available for an immediate save or retry.
 - **LoRA prompts**. Open **Prompts** to type or paste a default prompt and negative prompt. Both fields support multiline text and autosave.
-- **Example images**. Add or drag in PNG, JPEG and WebP images. The gallery shows up to 15 images, prioritizing the cover, personal examples and edited captions or settings. Older images are retained in backups. To add another personal image when you have 15, remove or replace one. Use `←` and `→` to browse, `+` and `−` to zoom, and `0` to fit.
+- **Example gallery**. Add or drag in PNG, JPEG and WebP images, or browse videos imported from Civitai. The gallery shows up to 15 examples, prioritizing the cover, personal examples and edited captions or settings. Older examples remain in backups. Use `←` and `→` to browse, `+` and `−` to zoom images, and `0` to fit.
 - **Prompts per image**. Open **Prompt & settings** to view or edit generation metadata. Copy a prompt or use it as the LoRA default. Changes autosave.
 - **Renamed files**. The library preserves a card when it can identify a file after a rename. To restore the link manually, open a missing card and use **Relink missing file**.
 
@@ -60,13 +60,13 @@ Use the sort menu next to the result count to sort by display name, file size or
 
 Opening the library, picker or a card starts a background lookup of eligible unlinked files. The extension sends the SHA-256 hash to Civitai. Cards you explicitly mark **Private** are skipped, and an unchanged file with no match is retried after seven days. Turn off **Auto Civitai lookup** under **Tools** to keep library browsing offline. You can still link a model by URL or version ID from a card's **Civitai** menu.
 
-Synchronization preserves local edits and uses up to 15 gallery slots per LoRA. Civitai controls which example images and generation metadata its API exposes.
+Synchronization preserves local edits and uses up to 15 gallery slots per LoRA. Civitai controls which examples and generation metadata its API exposes. On a previously linked card, choose **Civitai → Refresh** to fetch videos. Video thumbnails show the available Civitai poster and a play icon. Choose **Play video** to load an MP4 or WebM clip into the built-in player. **Download examples for offline use** saves the visible remote examples to the local cache.
 
 If you need authenticated Civitai requests, set your own `SML_CIVITAI_API_TOKEN` in the environment that launches ComfyUI. The token is sent only to `https://civitai.com/api/v1/`. Local cards remain available when Civitai is offline. [Civitai API reference](https://github.com/civitai/civitai-developer-docs/blob/main/site/reference/index.md)
 
 ## Back up or move a library
 
-The SQLite catalog and cached images live in `seventh-moon-lora-studio/` under the ComfyUI user directory. **Export ZIP** includes cards, presets, cached images, their order and covers. **Export JSON** exports card data and references. Import merges by card ID or relative file path and preserves existing local edits.
+The SQLite catalog and cached media live in `seventh-moon-lora-studio/` under the ComfyUI user directory. **Export ZIP** includes cards, presets, cached media, their order and covers. **Export JSON** exports card data and references. Import merges by card ID or relative file path and preserves existing local edits.
 
 Anyone with access to the ComfyUI instance can access this shared catalog. For access over a network, put ComfyUI behind an authenticated gateway or use a private network.
 

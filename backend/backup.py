@@ -7,7 +7,7 @@ from zipfile import ZIP_STORED, BadZipFile, ZipFile
 
 from .catalog import FIELDS, ID, dump, file_name, now, parse_stack, valid_fields
 from .civitai import API_HOSTS, IMAGE_HOSTS, allowed, image_key, number
-from .media import MAX_IMAGE, generation_data
+from .media import IMAGE_CONTENT_TYPES, MAX_IMAGE, VIDEO_CONTENT_TYPES, generation_data
 
 
 MANIFEST_LIMIT = 32 * 1024 * 1024
@@ -67,29 +67,30 @@ def restore_data(catalog, media, raw, archive=None):
     available = set(archive.namelist()) if archive else set()
     blobs = {}
 
-    def image(blob, preview):
+    def restore_blob(blob, video=False):
         if blob is None:
             return None
         path = media.path(blob)
+        if path.suffix not in (VIDEO_CONTENT_TYPES if video else IMAGE_CONTENT_TYPES):
+            raise ValueError("Media format does not match the backup manifest.")
         if path.is_file():
             return blob
         member = "media/" + blob
         if member not in available:
             return None
-        key = (blob, preview)
-        if key not in blobs:
+        if blob not in blobs:
             info = archive.getinfo(member)
             if info.file_size > MAX_IMAGE:
-                raise ValueError("Image in backup exceeds the size limit.")
+                raise ValueError("Media file in backup exceeds the size limit.")
             with archive.open(info) as stream:
                 content = stream.read(MAX_IMAGE + 1)
             if hashlib.sha256(content).hexdigest() != blob.split(".")[0]:
-                raise ValueError("Image hash in backup does not match.")
-            original, thumbnail = media.decode(content)
+                raise ValueError("Media hash in backup does not match.")
+            original = media.store_video(content) if video else media.decode(content)[0]
             if original != blob:
-                raise ValueError("Image format does not match the backup manifest.")
-            blobs[key] = blob if preview else (original, thumbnail)
-        return blobs[key] if preview else blobs[key][0]
+                raise ValueError("Media format does not match the backup manifest.")
+            blobs[blob] = original
+        return blobs[blob]
 
     models = []
     for model in data["loras"]:
@@ -118,14 +119,18 @@ def restore_data(catalog, media, raw, archive=None):
         for item in model["media"]:
             media_id = identifier(item["id"])
             source = item["source"]
+            kind = item.get("kind", "image")
             if source not in ("local", "civitai") or not isinstance(item["caption"], str):
-                raise ValueError("Invalid image in backup.")
-            original, thumb = image(item["original"], False), image(item["thumbnail"], True)
+                raise ValueError("Invalid gallery entry in backup.")
+            if kind not in ("image", "video") or (kind == "video" and source != "civitai"):
+                raise ValueError("Invalid media type in backup.")
+            original = restore_blob(item["original"], video=kind == "video")
+            thumb = restore_blob(item["thumbnail"])
             if source == "local" and not original:
                 continue
             url = item["url"] if source == "civitai" else None
             normalized = image_key(url) if url else None
-            entries.append({"id": media_id, "source": source, "caption": item["caption"][:16384],
+            entries.append({"id": media_id, "source": source, "kind": kind, "caption": item["caption"][:16384],
                             "original": original, "thumbnail": thumb, "url": url,
                             "remote_id": number(item["remote_id"]), "normalized": normalized,
                             "scope": item["scope"] if item["scope"] in ("version", "extended") else None,
@@ -168,9 +173,16 @@ def restore_data(catalog, media, raw, archive=None):
                     generation = item["generation"] | local_generation
                     previous_remote = other["remote_generation"]
                     remote_generation = item["remote_generation"] | (json.loads(previous_remote) if isinstance(previous_remote, str) else previous_remote)
-                    conn.execute("""UPDATE media SET original=COALESCE(original,?),thumbnail=COALESCE(thumbnail,?),
-                        generation=?,remote_generation=? WHERE id=? AND hidden=0""",
-                                 (item["original"], item["thumbnail"], dump(generation), dump(remote_generation), actual))
+                    kind = other["kind"]
+                    original = other["original"]
+                    if kind == item["kind"]:
+                        original = original or item["original"]
+                    elif other["source"] == source == "civitai" and item["kind"] == "video":
+                        kind, original = "video", item["original"]
+                    conn.execute("""UPDATE media SET original=?,thumbnail=COALESCE(thumbnail,?),
+                        generation=?,remote_generation=?,kind=? WHERE id=? AND hidden=0""",
+                                 (original, item["thumbnail"], dump(generation), dump(remote_generation), kind, actual))
+                    other.update(kind=kind, original=original, generation=generation, remote_generation=remote_generation)
                 else:
                     if conn.execute("SELECT 1 FROM media WHERE id=?", (actual,)).fetchone():
                         actual = uuid.uuid4().hex

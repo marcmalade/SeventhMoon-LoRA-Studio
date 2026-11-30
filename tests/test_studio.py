@@ -332,6 +332,70 @@ class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(service.pending(self.key, "thumbnail")), 14)
         self.assertEqual(self.media.page(self.key, 0, 40)["total"], 15)
 
+    async def test_civitai_video_refresh_of_full_gallery_and_lazy_playback(self):
+        service = Civitai(self.catalog, self.media)
+        photos = [{"id": index, "url": f"https://image.civitai.com/test/photo{index}/a.png"}
+                  for index in range(1, 16)]
+        service.record(self.key, {"version_id": "42"}, photos, "", "version")
+        cover = self.media.page(self.key, 0, 15)["items"][14]["id"]
+        self.media.change(self.key, cover, action="cover")
+        clip = {"id": 80, "type": "video", "url": "https://image.civitai.com/test/clip/original=true/sample.jpeg",
+                "meta": {"prompt": "A video prompt", "seed": 80}}
+        mp4 = b"\x00\x00\x00\x10ftypisom\x00\x00\x00\x00"
+        fetched = []
+
+        async def remote_json(_service, _session, url):
+            if url.endswith("model-versions/42"):
+                return {"id": 42}
+            self.assertIn("type=video", url)
+            return {"items": [clip]}
+
+        async def remote_media(_service, _session, url, **kwargs):
+            fetched.append(url)
+            if url.endswith(".mp4"):
+                self.assertIn("transcode=true", url)
+                return mp4
+            if "/clip/" in url:
+                self.assertIn("anim=false,transcode=true", url)
+            return image(24)
+
+        routes = web.RouteTableDef()
+        register(routes, self.catalog)
+        app = web.Application()
+        app.add_routes(routes)
+        with patch.object(Civitai, "json", remote_json), patch.object(Civitai, "request", remote_media):
+            await service.sync(Job(self.key), self.key, "refresh", None, False)
+            page = self.media.page(self.key, 0, 15)
+            self.assertEqual((page["total"], page["archived"]), (15, 1))
+            self.assertEqual(page["items"][page["cover_index"]]["id"], cover)
+            video, = [entry for entry in page["items"] if entry["kind"] == "video"]
+            self.assertTrue(video["preview"])
+            self.assertFalse(video["cached"])
+            self.assertFalse(any(url.endswith(".mp4") for url in fetched))
+            media_id = video["id"]
+            async with TestClient(TestServer(app)) as client:
+                response = await client.post(f"/sml-lora/cards/{self.key}/media/{media_id}/download",
+                                             headers={"X-SML-Studio": "1"})
+                self.assertEqual(response.status, 200)
+                response = await client.get(f"/sml-lora/images/{media_id}/original", headers={"Range": "bytes=4-7"})
+                self.assertEqual((response.status, response.content_type, await response.read()),
+                                 (206, "video/mp4", b"ftyp"))
+                response = await client.get(f"/sml-lora/images/{media_id}/thumbnail")
+                self.assertEqual(response.status, 200)
+                self.assertTrue(response.content_type.startswith("image/"))
+
+        archive = self.root / "video.zip"
+        backup.serialize(self.catalog, self.media, archive)
+        restored = Catalog(self.root / "restored", self.folders)
+        restored_media = Media(restored)
+        backup.restore(restored, restored_media, archive, True)
+        restored_key = restored.get_by_path(self.catalog.get(self.key)["file"])["id"]
+        self.assertEqual(restored_media.generation(restored_key, media_id)["prompt"], "A video prompt")
+        self.assertEqual(restored_media.file(media_id, "original").read_bytes(), mp4)
+        self.assertTrue(self.media.store_video(b"\x1a\x45\xdf\xa3\x87\x42\x82\x84webm").endswith(".webm"))
+        with self.assertRaisesRegex(ValueError, "valid MP4 or WebM"):
+            self.media.store_video(b"<html>not a video</html>")
+
     async def test_paginated_civitai_dedup_local_precedence_and_lazy_hd(self):
         self.catalog.edit(self.key, {"triggers": ["déjà\nà moi"], "name": "Privé 🌙"})
         self.media.add(self.key, image(99))

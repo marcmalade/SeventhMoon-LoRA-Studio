@@ -20,7 +20,8 @@ TEXT_FIELDS = PROMPT_FIELDS | {
 FIELDS = TEXT_FIELDS | {"type", "origin", "triggers", "strength", "tags", "favorite"}
 ID = re.compile(r"[a-f0-9]{32}\Z")
 GALLERY_LIMIT = 15
-GALLERY_ORDER = "(id=?) DESC, (source='local') DESC, (generation<>'{}' OR caption<>'') DESC, position,id"
+GALLERY_ORDER = """(id=?) DESC, (source='local') DESC, (generation<>'{}' OR caption<>'') DESC,
+                   (kind='video') DESC, position,id"""
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS loras (
     id TEXT PRIMARY KEY, path TEXT UNIQUE NOT NULL, present INTEGER NOT NULL DEFAULT 0,
@@ -193,6 +194,8 @@ class Catalog:
                                 conn.execute("PRAGMA user_version=3")
                             elif version != 3:
                                 raise ValueError("Unsupported catalog version.")
+                            if "kind" not in {row[1] for row in conn.execute("PRAGMA table_info(media)")}:
+                                conn.execute("ALTER TABLE media ADD COLUMN kind TEXT NOT NULL DEFAULT 'image'")
                             conn.execute("""CREATE TABLE IF NOT EXISTS civitai_checks (
                                 lora_id TEXT PRIMARY KEY REFERENCES loras(id) ON DELETE CASCADE,
                                 fingerprint TEXT NOT NULL, checked_at REAL NOT NULL)""")
