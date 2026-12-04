@@ -3,9 +3,61 @@ import { pickLoRA } from "./library.js";
 import { button, categoryField, display, el, modal, promptField, request } from "./ui.js";
 
 const nodeControls = new WeakMap();
+const nodeMenus = new WeakMap();
 let lastNode;
 let catalogueRequest;
 const defaultLayout = () => ({ grouped: false, collapsed: [] });
+
+function nodeMenu(anchor, label, content) {
+  const alreadyOpen = nodeMenus.get(anchor);
+  if (alreadyOpen?.matches(":popover-open")) {
+    alreadyOpen.hidePopover();
+    return;
+  }
+  const panel = el("div", { className: "sml sml-node-menu-actions sml-node-popover", lang: "en",
+    role: "group", "aria-label": label });
+  if (typeof panel.showPopover !== "function") {
+    const { dialog } = modal(label, "sml-node-menu");
+    panel.classList.remove("sml-node-popover");
+    panel.append(...content(() => dialog.close()).filter(Boolean));
+    dialog.append(panel);
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    return;
+  }
+  panel.popover = "auto";
+  const close = () => panel.hidePopover();
+  panel.append(...content(close).filter(Boolean));
+  panel.addEventListener("pointerdown", (event) => event.stopPropagation());
+  panel.addEventListener("keydown", (event) => event.stopPropagation());
+  const listeners = new AbortController();
+  panel.addEventListener("toggle", (event) => {
+    if (event.newState === "closed") {
+      if (nodeMenus.get(anchor) === panel) {
+        anchor.setAttribute("aria-expanded", "false");
+        nodeMenus.delete(anchor);
+      }
+      listeners.abort();
+      panel.remove();
+    }
+  });
+  document.body.append(panel);
+  nodeMenus.set(anchor, panel);
+  panel.showPopover({ source: anchor });
+  anchor.setAttribute("aria-expanded", "true");
+  const box = anchor.getBoundingClientRect();
+  const hostBox = anchor.closest(".sml-node").getBoundingClientRect();
+  const right = hostBox.right + 8, left = hostBox.left - panel.offsetWidth - 8;
+  const side = right + panel.offsetWidth <= innerWidth - 8 ? right : left >= 8 ? left : null;
+  const below = hostBox.bottom + 6, above = hostBox.top - panel.offsetHeight - 6;
+  const x = side ?? Math.min(box.right - panel.offsetWidth, innerWidth - panel.offsetWidth - 8);
+  const y = side !== null ? box.top : below + panel.offsetHeight > innerHeight - 8 && above >= 8 ? above : below;
+  panel.style.left = `${Math.max(8, x)}px`;
+  panel.style.top = `${Math.max(8, Math.min(y, innerHeight - panel.offsetHeight - 8))}px`;
+  document.addEventListener("wheel", (event) => { if (!panel.contains(event.target)) close(); },
+    { capture: true, passive: true, signal: listeners.signal });
+  window.addEventListener("resize", close, { signal: listeners.signal });
+  panel.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+}
 
 export function addToActiveNode(app, card) {
   const selected = Object.values(app.canvas?.selected_nodes || {});
@@ -21,31 +73,25 @@ export function installWidget(node) {
   const originalIndex = node.widgets?.findIndex((widget) => widget.name === "sml_stack");
   if (!type?.startsWith("SMLPowerLoRA") || originalIndex === undefined || originalIndex < 0 || typeof node.addDOMWidget !== "function") return;
   const withClip = type === "SMLPowerLoRAWithCLIP";
-  const rowHeight = withClip ? 53 : 40;
+  const rowHeight = withClip ? 42 : 30;
   const original = node.widgets[originalIndex];
   let state = { version: 1, enabled: true, rows: [], layout: defaultLayout() };
   let invalid;
-  let lastHeight = 0;
-  let rowsHeight = 34;
+  let baseHeight = 0;
+  let resizeFrame = 0;
+  let rowsHeight = 0;
   const cards = new Map();
   const rows = el("div", { className: "sml-node-rows" });
   const host = el("div", { className: "sml sml-node", lang: "en" });
-  const toggle = el("input", { type: "checkbox", checked: true, "aria-label": "Enable stack" });
-  const heading = el("label", { className: "sml-check", title: "Enable this stack" }, toggle, "Enabled");
+  const toggle = el("input", { className: "sml-node-toggle", type: "checkbox", checked: true, "aria-label": "Enable stack" });
+  const stackStatus = el("span", { textContent: "Enabled" });
+  const heading = el("label", { className: "sml-check", title: "Enable this stack" }, toggle, stackStatus);
   const info = el("span", { className: "sml-node-status", role: "status" });
-  const presets = button("Presets", () => openPresets());
-  const groupView = button("Categories", () => {
-    state.layout.grouped = !state.layout.grouped;
-    commit();
-  }, { "aria-pressed": "false", title: "Switch between categories and application order" });
-  const collapseAll = button("Collapse all", () => {
-    const groups = [...groupedRows().keys()];
-    state.layout.collapsed = groups.every((group) => state.layout.collapsed.includes(group)) ? [] : groups;
-    commit();
-  }, { hidden: true });
-  const add = button("+ Add LoRA", () => pickLoRA(addCard), { className: "sml-primary sml-node-add" });
+  const options = button("…", openStackOptions, { className: "sml-node-icon", title: "Stack options",
+    "aria-label": "Stack options", "aria-expanded": "false" });
+  const add = button("+ Add LoRA", () => pickLoRA(addCard), { className: "sml-node-add" });
   host.append(el("div", { className: "sml-node-header" }, heading,
-    el("div", { className: "sml-actions" }, groupView, collapseAll, presets, add)), rows, info);
+    el("div", { className: "sml-actions" }, add, options)), rows, info);
   host.addEventListener("pointerdown", (event) => { lastNode = node; event.stopPropagation(); });
   host.addEventListener("keydown", (event) => event.stopPropagation());
   host.addEventListener("wheel", (event) => {
@@ -67,14 +113,14 @@ export function installWidget(node) {
       render();
       hydrate();
     } catch {
-      invalid = typeof raw === "string" ? raw : JSON.stringify(raw);
-      info.textContent = "Unreadable stack. Add a LoRA to rebuild it.";
+      invalid = typeof raw === "string" ? raw : JSON.stringify(raw) ?? "";
+      render();
     }
   }
 
   function minHeight() {
-    const headerHeight = host.querySelector(".sml-node-header").offsetHeight || 44;
-    return Math.min(Math.max(rowsHeight, 32), 304) + headerHeight + 24 + (invalid ? 22 : 0);
+    // The canvas DOM-widget wrapper reserves 16 px around the widget content.
+    return 50 + (rowsHeight ? Math.min(rowsHeight, 252) + 4 : 0) + (invalid !== undefined ? 24 : 0);
   }
 
   node.widgets.splice(originalIndex, 1);
@@ -102,15 +148,15 @@ export function installWidget(node) {
 
   function groupedRows() {
     const groups = new Map();
-    for (const [index, row] of state.rows.entries()) {
+    for (const row of state.rows) {
       const group = groupFor(row);
       if (!groups.has(group)) groups.set(group, []);
-      groups.get(group).push([index, row]);
+      groups.get(group).push(row);
     }
     return groups;
   }
 
-  function renderRow(index, row) {
+  function renderRow(row) {
     const card = cards.get(row.id) || cards.get(row.file);
     const label = card ? display(card) : row.file.split("/").pop();
     const active = el("input", { type: "checkbox", checked: row.enabled !== false, "aria-label": `Enable ${label}` });
@@ -125,16 +171,13 @@ export function installWidget(node) {
       reveal(state.rows[rowIndex]);
       commit();
     }), { className: "sml-node-name", title: card?.present === false ? `File missing · ${row.file}` : row.file });
-    const open = button("ⓘ", () => openRow(row), { className: "sml-node-info", "aria-label": `Inspect ${label}` });
+    const open = button("ⓘ", () => openRow(row), { className: "sml-node-icon sml-node-info", title: "LoRA details", "aria-label": `Inspect ${label}` });
     const grouped = state.layout.grouped;
-    const classes = ["sml-node-row", grouped && "sml-row-grouped", withClip && "sml-row-clip", card?.present === false && "sml-missing"];
+    const classes = ["sml-node-row", withClip && "sml-row-clip", card?.present === false && "sml-missing"];
     return el("div", { className: classes.filter(Boolean).join(" ") },
       active, changeFile, strength, clipStrength, open,
-      grouped ? el("span", { className: "sml-row-order", title: "Position in application order", textContent: String(index + 1) }) : null,
-      grouped ? null : button("↑", () => move(index, -1), { disabled: index === 0, "aria-label": "Move up" }),
-      grouped ? null : button("↓", () => move(index, 1), { disabled: index === state.rows.length - 1, "aria-label": "Move down" }),
-      button("…", () => editRowCategory(row, label), { "aria-label": `Set category for ${label}` }),
-      button("×", () => { state.rows.splice(index, 1); commit(); }, { "aria-label": "Remove LoRA" }));
+      button("…", (event) => openRowOptions(event.currentTarget, row, label), { className: "sml-node-icon", title: "LoRA options",
+        "aria-label": `Options for ${label}`, "aria-expanded": "false" }));
   }
 
   function strengthControl(row, field, label, branch) {
@@ -152,19 +195,15 @@ export function installWidget(node) {
 
   function render() {
     toggle.checked = state.enabled;
-    groupView.setAttribute("aria-pressed", String(state.layout.grouped));
+    stackStatus.textContent = state.enabled ? "Enabled" : "Bypassed";
+    const scrollTop = rows.scrollTop;
     rows.replaceChildren();
-    rowsHeight = 34;
-    const groups = state.layout.grouped ? groupedRows() : new Map();
-    collapseAll.hidden = groups.size < 2;
-    collapseAll.textContent = [...groups.keys()].every((group) => state.layout.collapsed.includes(group)) ? "Expand all" : "Collapse all";
-    if (!state.rows.length) rows.append(el("span", { className: "sml-node-empty", textContent: "Empty stack" }));
-    else if (!state.layout.grouped) {
+    if (!state.layout.grouped) {
       rowsHeight = state.rows.length * rowHeight;
-      for (const [index, row] of state.rows.entries()) rows.append(renderRow(index, row));
+      for (const row of state.rows) rows.append(renderRow(row));
     } else {
       rowsHeight = 0;
-      for (const [group, entries] of groups) {
+      for (const [group, entries] of groupedRows()) {
         const closed = state.layout.collapsed.includes(group);
         const title = group || "Uncategorized";
         const toggleGroup = button("", () => {
@@ -176,27 +215,29 @@ export function installWidget(node) {
         toggleGroup.append(el("span", { "aria-hidden": "true", textContent: closed ? "▸" : "▾" }),
           el("span", { textContent: title }), el("span", { className: "sml-count", textContent: String(entries.length) }));
         rows.append(toggleGroup);
-        rowsHeight += 34;
+        rowsHeight += 26;
         if (!closed) {
-          for (const [index, row] of entries) rows.append(renderRow(index, row));
+          for (const row of entries) rows.append(renderRow(row));
           rowsHeight += entries.length * rowHeight;
         }
       }
     }
-    info.textContent = invalid ? "Unreadable stack." : "";
-    const height = minHeight();
-    if (height !== lastHeight) {
-      const previous = lastHeight;
-      lastHeight = height;
-      requestAnimationFrame(() => {
-        if (node.flags?.collapsed || height !== lastHeight) return;
-        const width = Math.max(withClip ? 470 : 410, node.size[0]);
-        const [, computed] = node.computeSize();
-        const current = node.size[1];
-        node.setSize([width, Math.max(computed, previous ? current + height - previous : 0, height + 60)]);
-        node.setDirtyCanvas(true, true);
-      });
-    }
+    rowsHeight += 3 * Math.max(0, rows.childElementCount - 1);
+    rows.hidden = !rows.childElementCount;
+    rows.scrollTop = scrollTop;
+    info.textContent = invalid !== undefined ? "Unreadable stack. Add a LoRA to rebuild it." : "";
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      if (node.flags?.collapsed) return;
+      const width = Math.max(withClip ? 360 : 320, node.size[0]);
+      const height = Math.max(node.computeSize()[1], minHeight() + 60);
+      if (height === baseHeight && width === node.size[0]) return;
+      const extra = baseHeight ? Math.max(0, node.size[1] - baseHeight) : 0;
+      baseHeight = height;
+      node.setSize([width, height + extra]);
+      node.setDirtyCanvas(true, true);
+    });
   }
 
   function remember(card) {
@@ -221,10 +262,38 @@ export function installWidget(node) {
     state.rows.push(row);
     reveal(row);
     commit();
+    if (!state.layout.grouped) rows.scrollTop = rows.scrollHeight;
   }
 
   function reveal(row) {
     state.layout.collapsed = state.layout.collapsed.filter((group) => group !== groupFor(row));
+  }
+
+  function openStackOptions() {
+    const groups = [...groupedRows().keys()];
+    const allCollapsed = groups.every((group) => state.layout.collapsed.includes(group));
+    nodeMenu(options, "Stack options", (close) => [
+      button(state.layout.grouped ? "Show application order" : "Group by category", () => {
+        state.layout.grouped = !state.layout.grouped;
+        commit();
+        close();
+      }),
+      state.layout.grouped && groups.length > 1 ? button(allCollapsed ? "Expand all groups" : "Collapse all groups", () => {
+        state.layout.collapsed = allCollapsed ? [] : groups;
+        commit();
+        close();
+      }) : null,
+      button("Presets", () => { close(); openPresets(); })]);
+  }
+
+  function openRowOptions(anchor, row, label) {
+    const index = state.rows.indexOf(row);
+    const position = el("span", { className: "sml-muted", textContent: `Stack position ${index + 1} of ${state.rows.length}` });
+    nodeMenu(anchor, `Options for ${label}`, (close) => [position,
+      button("Move up", () => { close(); move(index, -1); }, { disabled: index <= 0 }),
+      button("Move down", () => { close(); move(index, 1); }, { disabled: index >= state.rows.length - 1 }),
+      button("Set category", () => { close(); editRowCategory(row, label); }),
+      button("Remove from stack", () => { close(); state.rows.splice(index, 1); commit(); }, { className: "sml-node-remove" })]);
   }
 
   function editRowCategory(row, label) {
@@ -299,7 +368,11 @@ export function installWidget(node) {
     renderPresets();
   }
 
-  toggle.onchange = () => { state.enabled = toggle.checked; commit(false); };
+  toggle.onchange = () => {
+    state.enabled = toggle.checked;
+    stackStatus.textContent = state.enabled ? "Enabled" : "Bypassed";
+    commit(false);
+  };
   nodeControls.set(node, { add: addCard });
   setValue(original.value);
 }

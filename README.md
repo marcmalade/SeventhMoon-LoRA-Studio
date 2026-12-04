@@ -37,8 +37,8 @@ Find both nodes under **Seventh Moon Labs**. A prompt is optional for the loader
 
 1. Click **Add LoRA**. The row starts with the card's recommended strength when available, or `1` otherwise.
 2. Edit strengths directly in the row. The Model and CLIP variant gives you independent `MODEL` and `CLIP` values. Set either value to `0` to skip that branch. To reapply the recommended model strength, open `ⓘ` and click **Apply to stack**.
-3. Open **Categories** for collapsible groups. Use `…` to assign a workflow-specific group. Return to the flat view and use `↑` or `↓` to change the application order.
-4. Use **Presets** to reuse a stack. The workflow also saves the LoRA paths, enabled states, strengths, order, selected triggers, and grouping.
+3. Use the row's **…** menu to set a workflow category, change application order, or remove that LoRA. Open **Stack options** and choose **Group by category** for collapsible groups.
+4. Open **Stack options → Presets** to reuse a stack. The workflow also saves the LoRA paths, enabled states, strengths, order, selected triggers, and grouping. Click outside a menu to close it.
 
 Both variants use ComfyUI's native LoRA loading and match weights against the connected model or text encoder. Use a compatible LoRA for your checkpoint. If a format or adapter requires a dedicated loader, keep that loader in the workflow. SML reports the file name if the selected LoRA applies no native patches. [Native LoRA loaders](https://docs.comfy.org/built-in-nodes/LoraLoader)
 
@@ -47,6 +47,8 @@ Open workflows saved with older model-specific nodes in ComfyUI and save them ag
 ## Library, prompts, and galleries
 
 Open **SML LoRA Library** in the sidebar. The library and node picker show a continuous searchable list of LoRAs from ComfyUI's configured `loras` paths, including subdirectories. Open **Filters** to narrow the list, or **Expand** to reduce scrolling on a narrow sidebar. Enter any family in **Base model** or use the value returned by Civitai.
+
+Under **Filters → Base models**, check as many families as you want. Results include any selected family and still respect the other filters. **Clear** shows all base models again. The browser remembers the family selection for the library and picker.
 
 Use the sort menu next to the result count to sort by display name, file size or file modification date in either direction. Choose **File date · newest first** to see recently modified files at the top. The browser remembers your choice for the library and picker. Use **Tools → Rescan files** to refresh the local file metadata immediately.
 

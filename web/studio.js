@@ -21,6 +21,11 @@ app.registerExtension({
   beforeConfigureGraph(graph) { migrateModelOnlyNodes(graph); },
   setup() {
     document.head.append(el("link", { rel: "stylesheet", href: new URL("./studio.css", import.meta.url).href }));
+    document.addEventListener("pointerdown", (event) => {
+      for (const menu of document.querySelectorAll(".sml details.sml-popover[open]")) {
+        if (!menu.contains(event.target)) menu.open = false;
+      }
+    }, { capture: true });
     const active = (card) => addToActiveNode(app, card);
     if (app.extensionManager?.registerSidebarTab) {
       app.extensionManager.registerSidebarTab({
