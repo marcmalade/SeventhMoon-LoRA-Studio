@@ -3,7 +3,7 @@
 **Just installed a LoRA? Put it at the top and try it right away.** Choose **File date · newest first** in the sidebar or the **Add LoRA** picker to bring newly downloaded or updated LoRA files into view. Add one to your stack without searching by filename or scrolling through your library.
 
 <p align="center">
-  <img src="docs/media/node.webp" width="582" alt="The SML Power LoRA node in ComfyUI with Model, CLIP, and Selected triggers outputs.">
+  <img src="docs/media/node-cutout.webp" width="556" alt="The SML Power LoRA node in ComfyUI with Model, CLIP, and Selected triggers outputs.">
 </p>
 
 Seventh Moon LoRA Studio gives ComfyUI a visual library, editable LoRA cards and galleries, and two loaders for building and testing your own stacks.
