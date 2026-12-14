@@ -37,7 +37,7 @@ Usa el ZIP para instalar directamente la v0.4.3. La guía también cubre Git y W
 Al cambiar el orden, la lista vuelve al principio y muestra la fecha de modificación de cada archivo en el modo de fecha. El navegador recuerda tu elección. Si una copia conserva una fecha anterior, se ordena según esa fecha.
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="Selector Add LoRA ordenado por fecha de modificación, de más reciente a más antigua.">
+  <img src="../media/picker-sort.webp" width="600" alt="Biblioteca LoRA ordenada por fecha de modificación, de más reciente a más antigua.">
 </p>
 
 <details>

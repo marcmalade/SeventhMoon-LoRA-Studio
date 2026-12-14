@@ -43,7 +43,7 @@ To install **v0.5.1** directly, use its release ZIP. The user guide covers ZIP, 
 The list jumps to the top when you change the sort and shows each file’s modification date in date mode. The browser remembers your choice for the sidebar and picker. If a copy preserves an older timestamp, the library sorts it by that timestamp.
 
 <p align="center">
-  <img src="docs/media/picker-sort.webp" width="600" alt="The Add LoRA sort menu with File date · newest first selected above the LoRA results, each showing its modification date.">
+  <img src="docs/media/picker-sort.webp" width="600" alt="The LoRA Library sort menu with File date · newest first selected above results that show each file’s modification date.">
 </p>
 
 <details>

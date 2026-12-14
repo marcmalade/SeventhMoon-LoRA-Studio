@@ -37,7 +37,7 @@ Pour installer directement la v0.4.3, utilise le ZIP de la version. Le guide cou
 La liste remonte en haut après un changement de tri et affiche la date de modification de chaque fichier. Le navigateur mémorise ce choix pour la bibliothèque et le sélecteur. Si une copie conserve une ancienne date de modification, c’est cette date qui sert au tri.
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="Le sélecteur Add LoRA trié par date de modification décroissante.">
+  <img src="../media/picker-sort.webp" width="600" alt="La bibliothèque LoRA triée par date de modification décroissante.">
 </p>
 
 <details>

@@ -37,7 +37,7 @@
 更改排序时，列表会回到顶部。日期模式显示各文件的修改日期，浏览器会为侧栏和选择器记住你的选择。复制时保留的旧时间戳仍用于排序。
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="Add LoRA 选择器按文件修改日期降序排列。">
+  <img src="../media/picker-sort.webp" width="600" alt="LoRA 库按文件修改日期降序排列。">
 </p>
 
 <details>

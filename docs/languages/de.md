@@ -37,7 +37,7 @@ Das ZIP installiert direkt v0.4.3. Das Handbuch beschreibt auch Git und Windows 
 Beim Wechsel der Sortierung springt die Liste nach oben. Der Browser merkt sich die Sortierung für Bibliothek und Picker. Die Datumsansicht zeigt die letzte Änderung jeder Datei. Beim Kopieren beibehaltene Zeitstempel gelten weiter.
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="Add LoRA mit absteigendem Änderungsdatum.">
+  <img src="../media/picker-sort.webp" width="600" alt="LoRA Library mit absteigendem Änderungsdatum.">
 </p>
 
 <details>
