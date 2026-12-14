@@ -1,5 +1,5 @@
 import { openInfo } from "./info.js";
-import { assignCategoryBatch, categoryNames, editCategory, searchText as normalize } from "./categories.js";
+import { assignCategoryBatch, categoryNames, editCategory, editHiddenCategories, searchText as normalize } from "./categories.js";
 import { automaticCivitaiEnabled, button, cardSource, copy, display, el, formatFileDate, formatFileSize, imageUrl, modal,
   origins, request, select, setAutomaticCivitai, url, watchCivitai } from "./ui.js";
 
@@ -16,10 +16,14 @@ const sortKey = "sml.librarySort";
 const familyKey = "sml.baseModels";
 const layoutKey = "sml.libraryLayout";
 const groupKey = "sml.libraryGrouped";
+const hiddenKey = "sml.hiddenCategories";
+const visibilityChanged = "sml-category-visibility-changed";
+const catalogChanged = "sml-library-catalog-changed";
 let preferredSort = sorts[0][0];
 let preferredFamilies = [];
 let preferredLayout = "list";
 let preferredGrouping = false;
+let hiddenCategories = new Set();
 try {
   const storedSort = localStorage.getItem(sortKey);
   if (sorts.some(([key]) => key === storedSort)) preferredSort = storedSort;
@@ -28,6 +32,29 @@ try {
   if (localStorage.getItem(layoutKey) === "tiles") preferredLayout = "tiles";
   preferredGrouping = localStorage.getItem(groupKey) === "true";
 } catch { /* This browser does not allow persistent preferences. */ }
+
+function readHiddenCategories(value) {
+  try {
+    const saved = JSON.parse(value);
+    if (Array.isArray(saved)) return new Set(saved.filter((name) => typeof name === "string" && name));
+  } catch { /* Ignore malformed preferences. */ }
+  return new Set();
+}
+
+try { hiddenCategories = readHiddenCategories(localStorage.getItem(hiddenKey)); }
+catch { /* The current session can still hide categories. */ }
+
+function notifyLibraries(type, except) {
+  for (const panel of document.querySelectorAll(".sml-library")) {
+    if (panel !== except) panel.dispatchEvent(new Event(type));
+  }
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.storageArea !== localStorage || (event.key !== hiddenKey && event.key !== null)) return;
+  hiddenCategories = readHiddenCategories(event.newValue);
+  notifyLibraries(visibilityChanged);
+});
 
 const familyValue = (type) => type ? `type:${type}` : "unknown";
 
@@ -43,6 +70,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
   let loadRevision = 0;
   let lookup;
   let familyChoices = [];
+  let availableCategories = [];
   let existingCategories = [];
   let grouped = preferredGrouping;
   const sidebar = !choose && !expanded;
@@ -56,6 +84,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
   order.className = "sml-library-sort";
   const favorites = el("input", { type: "checkbox" });
   const withPrompt = el("input", { type: "checkbox" });
+  const showHidden = el("input", { type: "checkbox" });
+  const showHiddenOption = el("label", { className: "sml-check", hidden: true }, showHidden, "Show hidden categories");
   const auto = el("input", { type: "checkbox", checked: automaticCivitaiEnabled() });
   const list = el("div", { className: "sml-library-list", role: "region", "aria-label": "LoRA results" });
   const resultCount = el("span", { className: "sml-muted" });
@@ -87,10 +117,24 @@ export function library(root, { choose, active, expanded = false } = {}) {
   const familyFilter = el("fieldset", { className: "sml-family-filter" }, el("legend", { textContent: "Base models" }),
     familyList, el("div", { className: "sml-family-status" }, familyStatus, clearFamilies));
   const filterSummary = el("summary", { textContent: "Filters" });
+  const manageHidden = button("Hidden categories", () => {
+    filters.open = false;
+    filterSummary.focus();
+    const previous = hiddenCategories;
+    editHiddenCategories(availableCategories, previous, (selected) => {
+      const next = new Set(hiddenCategories);
+      for (const name of previous) if (!selected.has(name)) next.delete(name);
+      for (const name of selected) if (!previous.has(name)) next.add(name);
+      hiddenCategories = next;
+      try { localStorage.setItem(hiddenKey, JSON.stringify([...next])); }
+      catch { /* The current session keeps the visibility choices. */ }
+      notifyLibraries(visibilityChanged);
+    });
+  }, { disabled: true });
   const filters = el("details", { className: "sml-popover sml-library-filters" }, filterSummary,
     el("div", { className: "sml-filter-panel" }, familyFilter, category, origin,
       el("label", { className: "sml-check" }, favorites, "Favorites"),
-      el("label", { className: "sml-check" }, withPrompt, "Has a prompt")));
+      el("label", { className: "sml-check" }, withPrompt, "Has a prompt"), manageHidden, showHiddenOption));
   const tools = el("details", { className: "sml-popover" }, el("summary", { textContent: "Tools" }),
     el("div", { className: "sml-tool-panel" },
       el("label", { className: "sml-check", title: "Look up files by SHA-256. Cards explicitly set to Private are skipped." },
@@ -106,11 +150,19 @@ export function library(root, { choose, active, expanded = false } = {}) {
     dialog.append(content);
     library(content, { active, expanded: true }).search.focus();
   }) : null;
-  root.replaceChildren(el("div", { className: "sml sml-library", lang: "en" },
+  const panel = el("div", { className: "sml sml-library", lang: "en" },
     el("div", { className: "sml-library-top" }, search, filters, tools, expand, groupButton, newCategory,
       layoutButtons.length ? el("div", { className: "sml-library-layout", role: "group", "aria-label": "Library view" }, layoutButtons) : null),
     el("div", { className: "sml-library-status" }, resultCount, progress, state, order),
-    list, backupFile));
+    list, backupFile);
+  root.replaceChildren(panel);
+  panel.addEventListener(catalogChanged, () => load(false, true));
+  panel.addEventListener(visibilityChanged, () => {
+    showHidden.checked = false;
+    state.textContent = "";
+    refreshVisibility();
+    render();
+  });
 
   function options(control, label, values) {
     const selected = control.value;
@@ -128,7 +180,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
 
   function updateFilterCount() {
     const count = selectedFamilies.size + Number(Boolean(category.value)) + Number(Boolean(origin.value)) +
-      Number(favorites.checked) + Number(withPrompt.checked);
+      Number(favorites.checked) + Number(withPrompt.checked) + Number(showHidden.checked);
     filterSummary.textContent = count ? `Filters (${count})` : "Filters";
     familyStatus.textContent = selectedFamilies.size ? `${selectedFamilies.size} selected` : "All base models";
     clearFamilies.disabled = !selectedFamilies.size;
@@ -151,25 +203,43 @@ export function library(root, { choose, active, expanded = false } = {}) {
     if (focused) [...familyList.querySelectorAll("input")].find((input) => input.value === focused)?.focus();
   }
 
+  function visibleCards() {
+    return showHidden.checked || !hiddenCategories.size ? cards :
+      cards.filter(({ card }) => !hiddenCategories.has(card.data.category));
+  }
+
+  function refreshVisibility() {
+    const visible = visibleCards().map(({ card }) => card);
+    const families = new Set([...selectedFamilies, ...visible.map(({ data }) => familyValue(data.type))]);
+    const unassigned = families.delete("unknown");
+    refreshFamilyChoices([...families].sort(collator.compare).concat(unassigned ? ["unknown"] : []));
+    existingCategories = categoryNames(visible);
+    options(category, "Any category", existingCategories.map((name) => new Option(name, name)));
+    manageHidden.disabled = !availableCategories.length && !hiddenCategories.size;
+    showHiddenOption.hidden = !hiddenCategories.size;
+    updateFilterCount();
+  }
+
+  function reloadAfterEdit() {
+    notifyLibraries(catalogChanged, panel);
+    return load(false, true);
+  }
+
   async function load(rescan = false, quiet = false) {
     const revision = ++loadRevision;
     if (!quiet) state.textContent = rescan ? "Scanning files…" : "Loading…";
     try {
       const response = await request(rescan ? "/scan" : "/catalog", rescan ? "POST" : "GET");
       if (revision !== loadRevision || !root.isConnected) return;
+      availableCategories = categoryNames(response);
       cards = response.filter((card) => !choose || card.present).map((card) => {
         const data = card.data;
         const name = display(card);
         return { card, name, searchText: normalize([name, data.name, card.file, data.type, data.author,
           data.category, ...(data.tags ?? [])].join(" ")) };
       });
-      const families = new Set([...selectedFamilies, ...cards.map(({ card }) => familyValue(card.data.type))]);
-      const unassigned = families.delete("unknown");
-      refreshFamilyChoices([...families].sort(collator.compare).concat(unassigned ? ["unknown"] : []));
-      existingCategories = categoryNames(cards.map(({ card }) => card));
-      options(category, "Any category", existingCategories.map((name) => new Option(name, name)));
       if (!quiet) state.textContent = "";
-      updateFilterCount();
+      refreshVisibility();
       sortCards();
       render();
     } catch (error) { if (revision === loadRevision) state.textContent = error.message; }
@@ -206,11 +276,11 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }
 
   function openBatch(name) {
-    assignCategoryBatch(name, cards.map(({ card }) => card), existingCategories, async (saved, updated) => {
+    assignCategoryBatch(name, visibleCards().map(({ card }) => card), existingCategories, async (saved, updated) => {
       grouped = preferredGrouping = true;
       try { localStorage.setItem(groupKey, "true"); }
       catch { /* The current session keeps the grouping. */ }
-      await load(false, true);
+      await reloadAfterEdit();
       state.textContent = updated + " added to " + saved + ".";
     });
   }
@@ -220,18 +290,18 @@ export function library(root, { choose, active, expanded = false } = {}) {
     groupButton.setAttribute("aria-pressed", String(grouped));
     layoutButtons.forEach((control, index) => control.setAttribute("aria-pressed", String(layout === ["list", "tiles"][index])));
     const query = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
-    const results = cards.filter(({ card, searchText }) => {
+    const visible = visibleCards();
+    const results = visible.filter(({ card, searchText }) => {
       const data = card.data;
       return (!selectedFamilies.size || selectedFamilies.has(familyValue(data.type))) &&
         (!origin.value || cardSource(card) === origin.value) && (!category.value || data.category === category.value) &&
         (!favorites.checked || data.favorite) && (!withPrompt.checked || card.has_prompt) &&
         query.every((term) => searchText.includes(term));
     });
-    resultCount.textContent = results.length === cards.length ? `${results.length} LoRAs` : `${results.length} of ${cards.length} LoRAs`;
+    resultCount.textContent = results.length === visible.length ? `${results.length} LoRAs` : `${results.length} of ${visible.length} LoRAs`;
     const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : null;
     const renderCard = ({ card, name }) => {
-      const cardChanged = () => load(false, true);
-      const inspect = () => openInfo({ key: card.id, onChange: cardChanged, categories: existingCategories });
+      const inspect = () => openInfo({ key: card.id, onChange: reloadAfterEdit, categories: existingCategories });
       const title = button((card.data.favorite ? "★ " : "") + name, inspect,
         { className: "sml-library-name", title: card.file });
       title.dataset.focusKey = card.id + ":details";
@@ -243,7 +313,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
       if (add) add.dataset.focusKey = card.id + ":add";
       const see = button("See", inspect, { title: "Open LoRA card", "aria-label": "See " + name });
       see.dataset.focusKey = card.id + ":see";
-      const categorize = button("Category", () => editCategory(card, existingCategories, cardChanged), {
+      const categorize = button("Category", () => editCategory(card, existingCategories, reloadAfterEdit), {
         className: "sml-library-categorize", title: "Add to category", "aria-label": "Add " + name + " to category",
       });
       categorize.dataset.focusKey = card.id + ":category";
@@ -295,6 +365,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }
 
   search.oninput = render;
+  showHidden.onchange = () => { refreshVisibility(); render(); };
   for (const field of [origin, category, favorites, withPrompt]) field.onchange = () => { updateFilterCount(); render(); };
   order.onchange = () => {
     preferredSort = order.value;

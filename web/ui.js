@@ -87,7 +87,21 @@ export function modal(title, classes = "") {
     dialog.remove();
     if (previous?.isConnected) previous.focus({ preventScroll: true });
   }, { once: true });
-  dialog.addEventListener("pointerdown", (event) => event.stopPropagation());
+  let pressedOutside = false;
+  function isOutside(event) {
+    if (event.target !== dialog) return false;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+  }
+  dialog.addEventListener("pointerdown", (event) => {
+    pressedOutside = event.button === 0 && isOutside(event);
+    event.stopPropagation();
+  });
+  dialog.addEventListener("click", (event) => {
+    const dismiss = pressedOutside && isOutside(event);
+    pressedOutside = false;
+    if (dismiss && dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
+  });
   document.body.append(dialog);
   dialog.showModal();
   return { dialog, heading, tools, close };

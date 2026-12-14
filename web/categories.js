@@ -7,6 +7,23 @@ export function categoryNames(cards) {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
 }
 
+export function editHiddenCategories(existing, hidden, onSave) {
+  const { dialog } = modal("Hidden categories", "sml-small");
+  const names = [...new Set([...existing, ...hidden])].sort((a, b) => a.localeCompare(b));
+  const choices = names.map((name) => el("label", { className: "sml-category-option" },
+    el("input", { type: "checkbox", name: "category", value: name, checked: hidden.has(name) }),
+    el("span", { textContent: name })));
+  const form = el("form", { className: "sml-form", onsubmit: (event) => {
+    event.preventDefault();
+    onSave(new Set(new FormData(form).getAll("category")));
+    dialog.close();
+  } }, el("p", { textContent: "Checked categories are hidden by default in the library and picker in this browser." }),
+    el("div", { className: "sml-category-items", role: "group", "aria-label": "Categories to hide" }, choices),
+    el("div", { className: "sml-actions" }, button("Cancel", () => dialog.close()),
+      el("button", { type: "submit", className: "sml-primary", textContent: "Save visibility" })));
+  dialog.append(form);
+}
+
 export function editCategory(card, existing, onSave) {
   const { dialog } = modal("Add to category", "sml-small");
   const { input, list } = categoryField(card.data.category ?? "", "Category", existing);

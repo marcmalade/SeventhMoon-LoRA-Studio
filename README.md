@@ -30,7 +30,7 @@
 1. In **ComfyUI Manager**, search for **Seventh Moon LoRA Studio** or `seventh-moon-lora-studio` and install the pack.
 2. Restart ComfyUI. Open **SML LoRA Library** in the sidebar or find **SML Power LoRA** under **Seventh Moon Labs** in the node menu.
 
-To install **v0.5.1** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.1 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.1/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
+To install **v0.5.2** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.2 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.2/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
 
 ---
 
@@ -146,14 +146,17 @@ For a single workflow, saving the workflow also saves its stack. Use the Model a
 | **Search LoRAs** | Match words in the display name, original name, filename, base model, author, category, or tags. |
 | **Filters → Base models** | Check several families to see matches for any selected family. Use **Unassigned** for cards without a base model, or **Clear** to reset the family selection. Your browser remembers the choices. |
 | **Filters → Any category / Any source** | Narrow the list to a category you’ve assigned or to Local, Private, Civitai, or Mixed cards. |
+| **Filters → Hidden categories** | Hide selected categories by default in the library and the node picker, including from search. The choice is saved in this browser. Use **Show hidden categories** to reveal them in the current view. |
 | **Filters → Favorites / Has a prompt** | See your starred shortlist or cards with a saved positive or negative default prompt. |
-| **Expand** | Open the library in a larger window and switch between **List** and **Tiles**. The node picker offers the same layouts. |
+| **Expand** | Open the library in a larger window and switch between **List** and portrait **Tiles**. The node picker offers the same layouts. Tiles show the entire preview at its original proportions. |
 | **Group by category** | Show categories together. Choose a category sort in the dropdown and use **Add LoRAs** beside a category to search and assign several files at once. |
 | **New category / Add to category** | Create a category with a selection of LoRAs, or use the category button on a row or the full card to assign one LoRA. |
 | **Open a card / Copy filename** | Click a result name to inspect its card. Use the sidebar’s copy icon to copy the relative filename. |
 | **Tools → Rescan files** | Refresh the catalog after adding, moving, replacing, or removing files. |
 
 To put all files beginning with `kr2-` into **Krea2 Turbo**, open **Add LoRAs** beside that category, enable **Starts with**, and enter `kr2-`. Click **Select visible**, then **Add selected LoRAs**.
+
+Click outside a Studio dialog or use its **×** to close it.
 
 <p align="center">
   <img src="docs/media/v050-library-tiles.webp" width="760" alt="The expanded library in Tiles view, grouped by category with See and Category buttons.">
@@ -323,6 +326,6 @@ The featured LoRAs are free downloads by **[dkpc69](https://civitai.com/user/dkp
 
 ## Project links
 
-[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.1 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.1) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
+[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.2 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.2) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
 
 Made by **Seventh Moon Labs**.

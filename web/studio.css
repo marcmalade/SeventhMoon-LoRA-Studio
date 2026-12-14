@@ -235,10 +235,10 @@
   gap: 6px;
   margin: 0;
   padding: 7px;
-  contain-intrinsic-block-size: auto 250px;
+  contain-intrinsic-block-size: auto 330px;
 }
-.sml-library-tiles .sml-list-cover { width: 100%; height: auto; aspect-ratio: 4 / 3; }
-.sml-library-tiles .sml-list-cover img { object-fit: cover; }
+.sml-library-tiles .sml-list-cover { position: relative; width: 100%; height: auto; aspect-ratio: 2 / 3; pointer-events: none; }
+.sml-library-tiles .sml-list-cover img { position: absolute; inset: 0; }
 .sml-library-tiles .sml-library-card-actions { justify-content: flex-end; }
 .sml-category-dialog { width: min(680px, calc(100vw - 24px)); }
 .sml-category-items {

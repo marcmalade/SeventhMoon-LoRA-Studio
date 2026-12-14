@@ -1,7 +1,7 @@
 [project]
 name = "seventh-moon-lora-studio"
-version = "0.5.1"
-description = "A local LoRA library and stack loaders for ComfyUI. Switch between List and Tiles, sort and group by category, and categorize LoRAs one at a time or in batches with prefix search. Click a result to add it to your stack or use See to open and edit its full card. Adjust MODEL and CLIP independently with 0.05-step arrow buttons."
+version = "0.5.2"
+description = "Local LoRA library and stack loaders for ComfyUI with portrait tiles, hidden categories, batch organization, and independent MODEL and CLIP strengths. Click outside a Studio dialog to close it."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }

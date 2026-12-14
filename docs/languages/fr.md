@@ -43,6 +43,8 @@ La liste remonte en haut après un changement de tri et affiche la date de modif
   <img src="../media/picker-tiles.webp" width="600" alt="Le sélecteur Add LoRA en vue Tiles, trié par date de modification décroissante.">
 </p>
 
+Les tuiles verticales affichent les aperçus entiers, à leurs proportions d’origine. Pour masquer des catégories par défaut dans la bibliothèque et le sélecteur, ouvre **Filters → Hidden categories** et enregistre ta sélection. **Show hidden categories** les révèle dans la vue en cours. Un clic en dehors d’une fenêtre de Studio la ferme, tout comme la **×**.
+
 <details>
 <summary><strong>Les sept modes de tri</strong></summary>
 

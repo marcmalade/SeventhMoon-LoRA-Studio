@@ -21,7 +21,6 @@ function nodeMenu(anchor, label, content) {
     panel.classList.remove("sml-node-popover");
     panel.append(...content(() => dialog.close()).filter(Boolean));
     dialog.append(panel);
-    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
     return;
   }
   panel.popover = "auto";
