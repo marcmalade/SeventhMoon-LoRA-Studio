@@ -39,6 +39,9 @@ Beim Wechsel der Sortierung springt die Liste nach oben. Der Browser merkt sich 
 <p align="center">
   <img src="../media/picker-sort.webp" width="600" alt="LoRA Library mit absteigendem Änderungsdatum.">
 </p>
+<p align="center">
+  <img src="../media/picker-tiles.webp" width="600" alt="Add LoRA in der Kachelansicht, nach Änderungsdatum absteigend sortiert.">
+</p>
 
 <details>
 <summary><strong>Alle sieben Sortieroptionen</strong></summary>

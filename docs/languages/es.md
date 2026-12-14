@@ -39,6 +39,9 @@ Al cambiar el orden, la lista vuelve al principio y muestra la fecha de modifica
 <p align="center">
   <img src="../media/picker-sort.webp" width="600" alt="Biblioteca LoRA ordenada por fecha de modificación, de más reciente a más antigua.">
 </p>
+<p align="center">
+  <img src="../media/picker-tiles.webp" width="600" alt="Selector Add LoRA en vista Tiles, ordenado por fecha de archivo de más reciente a más antigua.">
+</p>
 
 <details>
 <summary><strong>Los siete modos de ordenación</strong></summary>

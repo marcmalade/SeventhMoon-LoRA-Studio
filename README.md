@@ -45,6 +45,9 @@ The list jumps to the top when you change the sort and shows each file’s modif
 <p align="center">
   <img src="docs/media/picker-sort.webp" width="600" alt="The LoRA Library sort menu with File date · newest first selected above results that show each file’s modification date.">
 </p>
+<p align="center">
+  <img src="docs/media/picker-tiles.webp" width="600" alt="The Add LoRA picker in Tiles view, sorted by newest file date.">
+</p>
 
 <details>
 <summary><strong>All sort options</strong></summary>

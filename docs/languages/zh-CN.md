@@ -39,6 +39,9 @@
 <p align="center">
   <img src="../media/picker-sort.webp" width="600" alt="LoRA 库按文件修改日期降序排列。">
 </p>
+<p align="center">
+  <img src="../media/picker-tiles.webp" width="600" alt="Add LoRA 选择器的磁贴视图，按文件修改日期从新到旧排列。">
+</p>
 
 <details>
 <summary><strong>七种排序方式</strong></summary>

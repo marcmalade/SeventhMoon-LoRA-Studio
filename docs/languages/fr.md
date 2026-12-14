@@ -39,6 +39,9 @@ La liste remonte en haut après un changement de tri et affiche la date de modif
 <p align="center">
   <img src="../media/picker-sort.webp" width="600" alt="La bibliothèque LoRA triée par date de modification décroissante.">
 </p>
+<p align="center">
+  <img src="../media/picker-tiles.webp" width="600" alt="Le sélecteur Add LoRA en vue Tiles, trié par date de modification décroissante.">
+</p>
 
 <details>
 <summary><strong>Les sept modes de tri</strong></summary>

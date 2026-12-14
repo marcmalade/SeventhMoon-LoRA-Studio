@@ -39,6 +39,9 @@
 <p align="center">
   <img src="../media/picker-sort.webp" width="600" alt="Библиотека LoRA с сортировкой по дате изменения файла, новые сверху.">
 </p>
+<p align="center">
+  <img src="../media/picker-tiles.webp" width="600" alt="Окно Add LoRA в режиме плиток с сортировкой по дате изменения файла, новые сверху.">
+</p>
 
 <details>
 <summary><strong>Все семь вариантов сортировки</strong></summary>

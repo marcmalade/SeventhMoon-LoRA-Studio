@@ -39,6 +39,9 @@ v0.4.3 を直接インストールする場合はリリースの ZIP を使用�
 <p align="center">
   <img src="../media/picker-sort.webp" width="600" alt="ファイルの更新日時が新しい順に並んだ LoRA ライブラリ。">
 </p>
+<p align="center">
+  <img src="../media/picker-tiles.webp" width="600" alt="ファイルの更新日時が新しい順に並んだ Add LoRA のタイル表示。">
+</p>
 
 <details>
 <summary><strong>7 種類の並べ替え</strong></summary>
