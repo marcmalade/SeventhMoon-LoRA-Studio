@@ -1,6 +1,6 @@
 # Seventh Moon LoRA Studio
 
-![A creative home for your LoRAs. Seventh Moon Labs wordmark and abstract orbital lines on a graphite background.](docs/media/studio-hero.webp)
+![Close-up of the SML Power LoRA node in ComfyUI, with Model, CLIP, and Selected triggers outputs.](docs/media/power-lora-closeup.webp)
 
 **Find a look, layer it with another, and pick up the experiment tomorrow.** Seventh Moon LoRA Studio brings a visual **LoRA library**, editable **cards and galleries**, and two **stack loaders** right into ComfyUI.
 
