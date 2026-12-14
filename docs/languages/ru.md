@@ -3,7 +3,7 @@
 **Пробуйте свежие LoRA, меняйте порядок в стеке и сохраняйте удачные сочетания.** Seventh Moon LoRA Studio добавляет в ComfyUI визуальную библиотеку, редактируемые карточки и два загрузчика. Режим **File date · newest first** поднимает недавние загрузки в начало списка.
 
 <p align="center">
-  <img src="../media/node-cutout.webp" width="556" alt="Узел SML Power LoRA в ComfyUI с выходами Model, CLIP и Selected triggers.">
+  <img src="../media/node-cutout-v051.png" width="489" alt="Узел SML Power LoRA в ComfyUI с двумя LoRA и отдельными регуляторами MODEL и CLIP.">
 </p>
 
 <p align="center">
@@ -72,13 +72,13 @@
 
 ### Демонстрация
 
-Выберите узел SML и нажмите на строку или плитку в боковой библиотеке. Демонстрация предыдущей версии показывает, как органическая научная фантастика и тёмное фэнтези попадают в один стек.
+Выберите узел SML и нажмите **+** или строку в боковой библиотеке. В ролике показаны добавление LoRA, настройка силы, изменение порядка в стеке, сохранение и загрузка пресета.
 
 <p align="center">
-  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack.webp" width="600" alt="Две LoRA добавляются из боковой библиотеки в выбранный стек."></a>
+  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack-preview.gif" width="600" alt="Добавление DC Sci-Fi Grunge через плюс в боковой панели, затем крупный план элементов управления стеком."></a>
 </p>
 
-[Открыть шестисекундный MP4](../media/library-to-stack.mp4) · [Авторы материалов демонстрации](#studio-credits)
+[Смотреть полный MP4](../media/library-to-stack.mp4) · [Авторы материалов демонстрации](#studio-credits)
 
 <details>
 <summary><strong>Управление стеком и триггерами</strong></summary>
@@ -275,8 +275,9 @@
 
 Показанные LoRA созданы **[dkpc69](https://civitai.com/user/dkpc69)** и доступны бесплатно на Civitai.
 
-- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA в демонстрации стека. Импортированный ролик в галерее создал [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA в демонстрации стека и на карточке.
+- [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) и [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · LoRA в демонстрации стека.
+- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA в видеогалерее. Импортированный ролик в галерее создал [yajukun](https://civitai.com/user/yajukun).
+- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA на карточке.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · LoRA в галерее и редакторе промптов.
 
 ## Ссылки проекта

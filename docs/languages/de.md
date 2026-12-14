@@ -3,7 +3,7 @@
 **Teste deine neuesten LoRAs, ändere die Reihenfolge und speichere das Ergebnis.** Seventh Moon LoRA Studio ergänzt ComfyUI um eine visuelle Bibliothek, bearbeitbare Karten und zwei Stack-Loader. **File date · newest first** bringt neue Downloads nach oben.
 
 <p align="center">
-  <img src="../media/node-cutout.webp" width="556" alt="SML Power LoRA in ComfyUI mit den Ausgängen Model, CLIP und Selected triggers.">
+  <img src="../media/node-cutout-v051.png" width="489" alt="SML Power LoRA in ComfyUI mit zwei LoRAs und getrennten Reglern für MODEL und CLIP.">
 </p>
 
 <p align="center">
@@ -72,13 +72,13 @@ Nutze **Stack options → Group by category** für einklappbare Gruppen. **Show 
 
 ### So sieht es aus
 
-Wähle die SML-Node und klicke auf eine Zeile oder Kachel in der Bibliothek. Die ältere Demo zeigt, wie organische Science-Fiction und Dark Fantasy im selben Stack landen.
+Wähle die SML-Node aus und klicke in der Seitenleiste auf **+** oder auf eine Zeile. Die Demo zeigt das Hinzufügen, die Stärke-Regler, die Reihenfolge im Stack und das Speichern und Laden eines Presets.
 
 <p align="center">
-  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack.webp" width="600" alt="Zwei LoRAs werden aus der Bibliothek zum Stack hinzugefügt."></a>
+  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack-preview.gif" width="600" alt="DC Sci-Fi Grunge wird über das Plus in der Seitenleiste hinzugefügt. Danach folgt eine Nahaufnahme der Stack-Regler."></a>
 </p>
 
-[Sechssekündiges MP4 öffnen](../media/library-to-stack.mp4) · [Mitwirkende an der Demo](#studio-credits)
+[Vollständiges MP4 ansehen](../media/library-to-stack.mp4) · [Mitwirkende an der Demo](#studio-credits)
 
 <details>
 <summary><strong>Stack-Steuerung und Trigger</strong></summary>
@@ -275,8 +275,9 @@ Daraus wurde eine visuelle Bibliothek mit zwei Loadern, einklappbaren Gruppen, g
 
 Die gezeigten LoRAs wurden von **[dkpc69](https://civitai.com/user/dkpc69)** erstellt und sind auf Civitai kostenlos verfügbar.
 
-- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA im Demo-Stack. Der importierte Galerieclip stammt von [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA im Demo-Stack und auf der gezeigten Karte.
+- [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) und [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · LoRAs in der Stack-Demo.
+- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA in der Videogalerie. Der importierte Galerieclip stammt von [yajukun](https://civitai.com/user/yajukun).
+- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA auf der gezeigten Karte.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · LoRA in der Galerie und im Prompt-Editor.
 
 ## Projektlinks

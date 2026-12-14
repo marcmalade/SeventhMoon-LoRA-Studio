@@ -3,7 +3,7 @@
 **试用最新下载的 LoRA，调整堆栈顺序，再保存满意的组合。** Seventh Moon LoRA Studio 为 ComfyUI 提供可视化库、可编辑卡片和两种堆栈加载器。选择 **File date · newest first**，最近的文件就会显示在顶部。
 
 <p align="center">
-  <img src="../media/node-cutout.webp" width="556" alt="ComfyUI 中的 SML Power LoRA 节点，提供 Model、CLIP 和 Selected triggers 输出。">
+  <img src="../media/node-cutout-v051.png" width="489" alt="ComfyUI 的 SML Power LoRA 节点，显示两个 LoRA 及独立的 MODEL 和 CLIP 强度控制。">
 </p>
 
 <p align="center">
@@ -72,13 +72,13 @@
 
 ### 操作演示
 
-先选中 SML 节点，再点击侧栏库中的一行或一个磁贴。旧版演示将有机科幻和黑暗奇幻两种风格放入同一个堆栈，强度可分别调整。
+先选中 SML 节点，再点击侧栏库中的 **+** 或某一行。演示展示如何添加 LoRA、调整强度、更改堆栈顺序，以及保存和加载预设。
 
 <p align="center">
-  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack.webp" width="600" alt="从侧栏库向选中的堆栈添加两个 LoRA。"></a>
+  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack-preview.gif" width="600" alt="点击侧栏的加号添加 DC Sci-Fi Grunge，随后放大显示堆栈控件。"></a>
 </p>
 
-[打开六秒 MP4](../media/library-to-stack.mp4) · [演示素材署名](#studio-credits)
+[观看完整 MP4](../media/library-to-stack.mp4) · [演示素材署名](#studio-credits)
 
 <details>
 <summary><strong>堆栈控制和触发词</strong></summary>
@@ -275,8 +275,9 @@ rgthree 的 **Power Lora Loader** 一直是我的常用工具。紧凑的堆栈�
 
 演示中的 LoRA 由 **[dkpc69](https://civitai.com/user/dkpc69)** 制作，可在 Civitai 免费下载。
 
-- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · 堆栈演示所用 LoRA。导入图库的视频由 [yajukun](https://civitai.com/user/yajukun) 发布。
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · 用于堆栈演示和示例卡片。
+- [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) 和 [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · 用于堆栈演示。
+- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · 用于视频图库。导入图库的视频由 [yajukun](https://civitai.com/user/yajukun) 发布。
+- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · 用于示例卡片。
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · 用于图库和提示词编辑器。
 
 ## 项目链接

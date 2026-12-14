@@ -3,7 +3,7 @@
 **新しく入れた LoRA を試し、スタックを組み替え、気に入った組み合わせを保存。** Seventh Moon LoRA Studio は、画像付きライブラリ、編集できるカード、2 種類のスタックローダーを ComfyUI に追加します。**File date · newest first** を選べば、最近のファイルを先頭に表示できます。
 
 <p align="center">
-  <img src="../media/node-cutout.webp" width="556" alt="Model、CLIP、Selected triggers 出力を備えた ComfyUI の SML Power LoRA ノード。">
+  <img src="../media/node-cutout-v051.png" width="489" alt="2 つの LoRA と独立した MODEL・CLIP 強度調整を備える ComfyUI の SML Power LoRA ノード。">
 </p>
 
 <p align="center">
@@ -72,13 +72,13 @@ v0.4.3 を直接インストールする場合はリリースの ZIP を使用�
 
 ### 操作デモ
 
-SML ノードを選び、ライブラリの行またはタイルをクリックします。以前のバージョンのデモでは、生体的な SF とダークファンタジーを同じスタックに入れ、個別の強度を設定しています。
+SML ノードを選び、サイドバーの **+** または行をクリックします。デモでは LoRA の追加、強度の調整、順序の変更、プリセットの保存と読み込みを紹介します。
 
 <p align="center">
-  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack.webp" width="600" alt="サイドバーから選択中のスタックへ 2 つの LoRA を追加するデモ。"></a>
+  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack-preview.gif" width="600" alt="サイドバーのプラスボタンで DC Sci-Fi Grunge を追加し、スタックの操作部分を拡大します。"></a>
 </p>
 
-[6 秒の MP4 を開く](../media/library-to-stack.mp4) · [デモのクレジット](#studio-credits)
+[デモ全編を MP4 で見る](../media/library-to-stack.mp4) · [デモのクレジット](#studio-credits)
 
 <details>
 <summary><strong>スタックの操作とトリガーワード</strong></summary>
@@ -275,8 +275,9 @@ rgthree の **Power Lora Loader** は、私がいつも使っていたノード�
 
 デモの LoRA は **[dkpc69](https://civitai.com/user/dkpc69)** が制作し、Civitai で無料公開されています。
 
-- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · スタックデモで使用。ギャラリーに取り込んだ動画は [yajukun](https://civitai.com/user/yajukun) によるものです。
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · スタックデモとカードで使用。
+- [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) と [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · スタックデモで使用。
+- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · 動画ギャラリーで使用。取り込んだ動画は [yajukun](https://civitai.com/user/yajukun) によるものです。
+- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · カードで使用。
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · ギャラリーとプロンプト編集画面で使用。
 
 ## プロジェクトのリンク

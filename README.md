@@ -3,7 +3,7 @@
 **Try your newest LoRAs, remix the stack, and save the result.** Seventh Moon LoRA Studio brings a visual library, editable cards, and two stack loaders into ComfyUI. **File date · newest first** brings recent downloads to the top, ready to try.
 
 <p align="center">
-  <img src="docs/media/node-cutout.webp" width="556" alt="The SML Power LoRA node in ComfyUI with Model, CLIP, and Selected triggers outputs.">
+  <img src="docs/media/node-cutout-v051.png" width="489" alt="The SML Power LoRA node with two LoRAs and separate MODEL and CLIP strength controls for each.">
 </p>
 
 <p align="center">
@@ -84,13 +84,13 @@ Group rows into collapsible categories when the stack gets busy. Use **Stack opt
 
 ### See it in action
 
-Select the **SML Power LoRA** node, then click **+** or the row in the sidebar library. Click its title or **See** to open the full card. This demo shows two adapters going into the same stack.
+Select the **SML Power LoRA** node, then click **+** or the row in the sidebar library. Click its title or **See** to open the full card. The demo shows the sidebar addition, then zooms in to adjust strengths, reorder two LoRAs, and save and reload a preset.
 
 <p align="center">
-  <a href="docs/media/library-to-stack.mp4"><img src="docs/media/library-to-stack.webp" width="600" alt="DC Organic Mechanical and DC Dark Fantasy Style 11 are added from the sidebar to the selected LoRA stack."></a>
+  <a href="docs/media/library-to-stack.mp4"><img src="docs/media/library-to-stack-preview.gif" width="600" alt="DC Sci-Fi Grunge is added with the sidebar plus button, followed by a close-up of the stack controls."></a>
 </p>
 
-[Open the six-second MP4](docs/media/library-to-stack.mp4) · [Demo credits](#demo-credits)
+[Watch the full MP4](docs/media/library-to-stack.mp4) · [Demo credits](#demo-credits)
 
 <details>
 <summary><strong>Stack controls and trigger words</strong></summary>
@@ -313,8 +313,9 @@ Studio grew into a visual library and a pair of dedicated loaders for that workf
 
 The featured LoRAs are free downloads by **[dkpc69](https://civitai.com/user/dkpc69)** on Civitai.
 
-- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407), featured in the stack demo and the video gallery. The imported gallery clip is by [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918), featured in the stack demo and LoRA card.
+- [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) and [DC Sci-Fi Grunge](https://civitai.com/models/3053219), featured in the stack demo.
+- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407), featured in the video gallery. The imported gallery clip is by [yajukun](https://civitai.com/user/yajukun).
+- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918), featured in the LoRA card.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387), featured in the image gallery and prompt editor.
 
 ## Project links

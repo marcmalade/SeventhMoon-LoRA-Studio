@@ -3,7 +3,7 @@
 **Teste tes derniers LoRAs, réorganise ta pile et garde le résultat.** Seventh Moon LoRA Studio ajoute à ComfyUI une bibliothèque visuelle, des fiches modifiables et deux chargeurs. **File date · newest first** place les téléchargements récents en haut de la liste.
 
 <p align="center">
-  <img src="../media/node-cutout.webp" width="556" alt="Le node SML Power LoRA et ses sorties Model, CLIP et Selected triggers.">
+  <img src="../media/node-cutout-v051.png" width="489" alt="Le node SML Power LoRA avec deux LoRA et des commandes MODEL et CLIP indépendantes.">
 </p>
 
 <p align="center">
@@ -72,13 +72,13 @@ Crée des groupes repliables avec **Stack options → Group by category** et ret
 
 ### En action
 
-Sélectionne le node, puis clique sur une ligne ou une tuile dans la bibliothèque. Cette démo d’une version précédente combine science-fiction organique et dark fantasy, avec des forces réglables séparément.
+Sélectionne le node, puis clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montre l’ajout, puis zoome sur le node pour régler les forces, déplacer les LoRA et enregistrer et recharger un preset.
 
 <p align="center">
-  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack.webp" width="600" alt="Deux LoRAs rejoignent la pile depuis la bibliothèque latérale."></a>
+  <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack-preview.gif" width="600" alt="Ajout de DC Sci-Fi Grunge avec le bouton plus de la barre latérale, puis gros plan sur les commandes de la pile."></a>
 </p>
 
-[Ouvrir le MP4 de six secondes](../media/library-to-stack.mp4) · [Crédits de la démo](#studio-credits)
+[Voir la démo complète en MP4](../media/library-to-stack.mp4) · [Crédits de la démo](#studio-credits)
 
 <details>
 <summary><strong>Commandes de la pile et triggers</strong></summary>
@@ -275,8 +275,9 @@ C’est devenu une bibliothèque visuelle avec deux chargeurs, des groupes repli
 
 Les LoRAs présentés sont disponibles gratuitement sur Civitai et ont été créés par **[dkpc69](https://civitai.com/user/dkpc69)**.
 
-- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA de la démo. Le clip importé dans la galerie est de [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA de la démo et de la fiche illustrée.
+- [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) et [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · LoRA de la démo de la pile.
+- [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA de la galerie vidéo. Le clip importé dans la galerie est de [yajukun](https://civitai.com/user/yajukun).
+- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA de la fiche illustrée.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · LoRA présenté dans la galerie et l’éditeur de prompts.
 
 ## Liens du projet
