@@ -1,7 +1,7 @@
 [project]
 name = "seventh-moon-lora-studio"
-version = "0.5.3"
-description = "Local LoRA library and stack loaders for ComfyUI with Civitai model categories, multi-category filters, batch assignment of unassigned LoRAs, portrait previews, and independent MODEL and CLIP strengths."
+version = "0.5.4"
+description = "Local LoRA library and stack loaders for ComfyUI. Search Civitai base models, filter and group by model and LoRA category, assign categories in batches, and adjust MODEL and CLIP strengths independently."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }

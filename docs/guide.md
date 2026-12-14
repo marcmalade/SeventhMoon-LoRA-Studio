@@ -54,15 +54,15 @@ Open workflows saved with older model-specific nodes in ComfyUI and save them ag
 
 Open **SML LoRA Library** in the sidebar. The library and picker show LoRAs from ComfyUI's configured `loras` paths, including subdirectories. Use **+** or click a row in the sidebar to add its LoRA to the selected stack. **Expand** and the node picker offer **List** and portrait **Tiles** that show the whole preview at its original proportions. Click a result to add it, or click its title or **See** to view and edit its full card. Click outside a dialog or on its **×** to close it.
 
-Use **Add to category** on a full card, or open **Edit** to select a suggested category or type a new one. **Use base model category** fills the category from the card’s current base model. Suggestions include Wan, SD 1.5, SDXL, Illustrious, Pony, FLUX, Qwen, and Kroma. They include the public models from the [Civitai base model selector](https://github.com/civitai/civitai/blob/91d6a437682b51b15668290458bbefa168f1c4ac/packages/civitai-shared/src/basemodel.constants.ts).
+Use **Add to category** on a full card, or open **Edit** to select **Artistic**, **Character**, **NSFW**, or **Styles**. You can also type a new category. The base model is a separate field.
 
-**Group by category** displays category headings. Open a heading’s **Add LoRAs** to search and select a batch. To categorize several unassigned cards, open **Unassigned → Assign LoRAs**, select cards, and choose an existing category or type a new one. For example, check **Starts with**, enter `kr2-`, and use **Select visible** to assign those files to **Krea 2**. The old **Krea 2 Turbo** category is included in **Krea 2**.
+**Group by…** offers base model and category headings in either order. Open a category heading’s **Add LoRAs** to search and select a batch. In **Unassigned → Assign LoRAs**, select cards and choose an existing category or type a new one.
 
 Open **Filters → Hidden categories**, check the categories to hide, and select **Save visibility**. The browser remembers which categories to omit from the library and picker, including when you search, group results, or choose LoRAs for a batch. Turn on **Show hidden categories** in **Filters** to reveal them in the current view.
 
-Under **Filters → Base models**, check as many families as you want. Results include any selected family and still respect the other filters. **Clear** shows all base models again. The browser remembers the family selection for the library and picker.
+Under **Filters → Base models**, type a prefix to narrow the checkbox list. For example, `kr` finds Krea, Krea 2, Krea 2 Turbo, and Kroma. The suggestions include the public Civitai model list, even for models absent from the library, plus model names on local cards. The browser remembers checked models. **Clear** resets the selection. [Civitai base model selector](https://github.com/civitai/civitai/blob/87b6097459a437a668c67b7e562477fcf4c0b8c3/packages/civitai-shared/src/basemodel.constants.ts)
 
-**Filters → Categories** accepts multiple categories. Check **Unassigned** to show cards with no category. When it is the only selected category, the **Assign LoRAs** button also appears in the results without turning on grouping.
+**Filters → Categories** accepts multiple categories. When both filters are in use, a card must match a selected model and a selected category. Check **Unassigned** to show cards with no category and access the **Assign LoRAs** action.
 
 Use the sort menu next to the result count to sort by display name, file size or file modification date in either direction. Choose **File date · newest first** to see recently modified files at the top. The browser remembers your choice for the library and picker. Use **Tools → Rescan files** to refresh the local file metadata immediately.
 

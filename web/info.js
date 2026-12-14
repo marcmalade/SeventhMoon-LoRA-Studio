@@ -1,7 +1,7 @@
 import { gallery } from "./gallery.js";
 import { categoryNames, editCategory } from "./categories.js";
 import { autoSave, baseModelField, button, cardSource, categoryField, categoryName, copy, display, el,
-  formatFileDate, formatFileSize, modal, modelCategory, origins, request, select, watchCivitai } from "./ui.js";
+  formatFileDate, formatFileSize, modal, origins, request, select, watchCivitai } from "./ui.js";
 
 const jobs = new Map();
 const MAX_IMAGES = 15;
@@ -53,7 +53,6 @@ function editCard(card, onSave, existingCategories) {
   const reset = (key, field) => Object.hasOwn(card.user_overrides, key) ? button("↺", (event) => {
     event.currentTarget.disabled = true;
     field.querySelectorAll("input,textarea,select,button").forEach((node) => { node.disabled = true; });
-    updateDefaultCategory();
     saver.queue(key, null);
   }, { className: "sml-text-button sml-reset", title: "Restore the imported or default value",
     "aria-label": "Reset " + (fields.find(([field]) => field === key)?.[1] ?? "triggers") }) : null;
@@ -90,20 +89,6 @@ function editCard(card, onSave, existingCategories) {
     (quickFields.has(key) ? grid : advanced).append(field);
     inputs.set(key, { input, read });
   }
-  const baseModel = inputs.get("type").input;
-  const category = inputs.get("category").input;
-  const useDefault = button("Use base model category", () => {
-    category.value = modelCategory(baseModel.value);
-    category.dispatchEvent(new Event("input"));
-  }, { className: "sml-category-default" });
-  function updateDefaultCategory() {
-    const name = modelCategory(baseModel.value);
-    useDefault.disabled = baseModel.disabled || category.disabled || !name || name.length > category.maxLength;
-    useDefault.title = useDefault.disabled ? "" : `Use ${name} as the category`;
-  }
-  baseModel.addEventListener("input", updateDefaultCategory);
-  category.closest(".sml-edit-field").append(useDefault);
-  updateDefaultCategory();
   const words = el("div", { className: "sml-trigger-edit" });
   const readWords = () => [...words.querySelectorAll("textarea")].map((input) => input.value).filter((word) => word.trim());
   function addWord(text = "") {

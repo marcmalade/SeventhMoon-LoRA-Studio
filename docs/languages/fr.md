@@ -129,9 +129,9 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 <p align="justify">Explore les dossiers et sous-dossiers de LoRAs de ComfyUI depuis la bibliothèque ou le sélecteur.</p>
 
 - **Search LoRAs** recherche dans les noms, le fichier, le modèle de base, l’auteur, la catégorie et les tags.
-- **Base models** accepte plusieurs familles. **Unassigned** retrouve les fiches sans famille, **Clear** efface cette sélection et le navigateur la mémorise.
+- **Filters → Base models** permet de chercher par début de nom dans les modèles publics de Civitai et les noms de modèles locaux. Tape `kr` pour retrouver Krea et Kroma, puis coche les modèles à afficher. Le navigateur mémorise la sélection.
 - Dans **Filters → Categories**, coche plusieurs catégories ou choisis **Unassigned** pour retrouver les fiches sans catégorie. **Assign LoRAs** dans ce groupe permet de les classer en lot.
-- Dans **Edit**, sélectionne une catégorie de modèle, saisis un nouveau nom ou clique sur **Use base model category** pour utiliser la famille du modèle de base. Les anciennes catégories **Krea 2 Turbo** sont regroupées sous **Krea 2**.
+- Dans **Edit**, renseigne le modèle de base et la catégorie séparément. **Artistic**, **Character**, **NSFW** et **Styles** sont proposés. **Group by…** permet d’afficher les résultats par modèle, par catégorie ou par les deux.
 - Filtre aussi par source (Local, Private, Civitai ou Mixed), favori ou présence d’un prompt positif ou négatif.
 - **Expand** agrandit la bibliothèque. Le nom ouvre la fiche, l’icône de copie récupère le chemin relatif du fichier et **Rescan files** actualise le catalogue.
 

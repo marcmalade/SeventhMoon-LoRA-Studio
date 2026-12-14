@@ -1,39 +1,15 @@
 import { api } from "../../scripts/api.js";
-import { civitaiBaseModels } from "./civitai-models.js";
+import { baseModels } from "./civitai-models.js";
 
 export const origins = [["Privé", "Private"], ["Civitai", "Civitai"], ["Hybride", "Mixed"]];
 export const originLabel = (value) => origins.find(([key]) => key === value)?.[1] || value;
 export const cardSource = (card) => card.unlinked && card.data.origin === "Privé" ? "Local" : originLabel(card.data.origin);
-const modelFamilies = [
-  ["Krea 2", /^krea[\s._-]*2(?=$|[\s._-]|raw\b|turbo\b|base\b)/i],
-  ["SD 1.5", /^(?:stable[\s_-]*diffusion|sd)[\s_-]*v?1[\s._-]*5(?:\b|_)/i],
-  ["SD 2.1", /^(?:stable[\s_-]*diffusion|sd)[\s_-]*v?2[\s._-]*1(?:\b|_)/i],
-  ["SD 3.5", /^(?:stable[\s_-]*diffusion|sd)[\s_-]*v?3[\s._-]*5(?:\b|_)/i],
-  ["SDXL", /^(?:sd[\s_-]*xl|stable[\s_-]*diffusion[\s_-]*xl)(?:\b|(?=\d|_))/i],
-  ["Illustrious", /^illustrious(?:\b|(?=\d|_))/i], ["Pony", /^pony(?:\b|(?=\d|_))/i],
-  ["Flux 3 Video", /^flux[\s._-]*3[\s._-]+video$/i],
-  ["FLUX", /^flux(?:\b|(?=\d|_))/i], ["Qwen Image", /^qwen(?:\b|(?=\d|_))/i],
-  ["Kroma", /^(?:lodestones\/)?kroma(?:\b|(?=\d|_))/i], ["Chroma", /^(?:lodestones\/)?chroma(?:\b|(?=\d|_))/i],
-  ["Z-Image", /^z[\s_-]*image(?=$|[\W_]|base\b|turbo\b)/i], ["Anima", /^anima(?:\b|_)/i],
-  ["HiDream", /^hidream(?:\b|_)/i], ["MOSS Image", /^moss[\s_-]*image(?:\b|_)/i],
-  ["Hunyuan Image", /^hunyuan[\s_-]*image(?:\b|_)/i], ["HunyuanVideo", /^hunyuan[\s_-]*video(?:\b|_)/i],
-  ["Wan", /^wan(?:\b|(?=\d|_|video\b|image\b))/i], ["LTX-Video", /^ltx(?:\b|(?=v|\d|_))/i],
-  ["CogVideoX", /^cogvideo(?:x|\b|_)/i],
-  ["MiniMax H3 Image", /^minimax[\s_-]*h3[\s_-]+image$/i], ["MiniMax H3", /^minimax[\s_-]*h3(?:\b|_)/i],
-];
-const modelCategories = modelFamilies.map(([name]) => name);
-const modelChoices = [...modelCategories, ...civitaiBaseModels];
-const categories = [...modelChoices, "Characters", "Actions", "Art styles", "Detailers", "Sliders"];
+export const defaultCategories = ["Artistic", "Character", "NSFW", "Styles"];
 export const display = (card) => card.data.display_name || card.data.name || card.file;
 export const url = (path) => api.apiURL(`/sml-lora${path}`);
 
 export function categoryName(value) {
   return typeof value === "string" && /^krea[\s_-]*2(?:[\s_-]*turbo)?$/i.test(value.trim()) ? "Krea 2" : value;
-}
-
-export function modelCategory(value) {
-  const name = typeof value === "string" ? value.trim() : "";
-  return modelFamilies.find(([, match]) => match.test(name))?.[0] ?? name;
 }
 
 const fileDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
@@ -104,11 +80,11 @@ function suggestedField(value, label, maxLength, choices) {
 }
 
 export function categoryField(value, label, existing = []) {
-  return suggestedField(categoryName(value), label, 120, [...categories, ...existing.map(categoryName)]);
+  return suggestedField(categoryName(value), label, 120, [...defaultCategories, ...existing.map(categoryName)]);
 }
 
 export function baseModelField(value, label) {
-  return suggestedField(value, label, 500, modelChoices);
+  return suggestedField(value, label, 500, baseModels);
 }
 
 export function modal(title, classes = "") {

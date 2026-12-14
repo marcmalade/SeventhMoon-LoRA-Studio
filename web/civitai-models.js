@@ -1,6 +1,6 @@
-// Public Civitai base models (Krea 2 Turbo is merged into Krea 2).
-// https://github.com/civitai/civitai/blob/91d6a437682b51b15668290458bbefa168f1c4ac/packages/civitai-shared/src/basemodel.constants.ts
-export const civitaiBaseModels = [
+// Public Civitai base models.
+// https://github.com/civitai/civitai/blob/87b6097459a437a668c67b7e562477fcf4c0b8c3/packages/civitai-shared/src/basemodel.constants.ts
+const civitaiBaseModels = [
   "ACE Audio",
   "Anima",
   "AuraFlow",
@@ -33,6 +33,7 @@ export const civitaiBaseModels = [
   "Illustrious",
   "Kolors",
   "Krea 2",
+  "Krea 2 Turbo",
   "Lens",
   "LTXV",
   "LTXV 2.3",
@@ -87,3 +88,16 @@ export const civitaiBaseModels = [
   "ZImageBase",
   "ZImageTurbo",
 ];
+
+export const baseModels = [...civitaiBaseModels,
+  "FLUX", "Hunyuan Image", "Krea", "Kroma", "LTX-Video",
+  "Qwen Image", "SD 3.5", "SDXL", "Wan", "Z-Image",
+];
+
+export const baseModelSearch = (name) => name.normalize("NFD").replace(/[\p{Diacritic}\s._-]/gu, "").toLowerCase();
+const knownNames = new Map(baseModels.map((name) => [baseModelSearch(name), name]));
+
+export function baseModelName(value) {
+  const name = typeof value === "string" ? value.trim() : "";
+  return knownNames.get(baseModelSearch(name)) ?? name;
+}

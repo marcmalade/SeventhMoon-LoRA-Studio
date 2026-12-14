@@ -68,7 +68,6 @@
 .sml-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sml-form-wide { grid-column: 1 / -1; }
 .sml-edit-field { position: relative; }
-.sml button.sml-category-default { margin-top: 5px; }
 .sml button.sml-reset { position: absolute; top: -1px; right: 0; padding: 0 3px; min-height: 18px; line-height: 16px; }
 .sml-form textarea { width: 100%; resize: vertical; }
 .sml-example-field, .sml-trigger-edit { display: grid; gap: 6px; }
@@ -161,6 +160,7 @@
 .sml-filter-panel { width: min(250px, 100%); min-width: 0; max-height: min(65dvh, 530px); overflow: auto; }
 .sml-family-filter { min-width: 0; padding: 3px 6px 5px; margin: 0; border: 1px solid var(--sml-line); border-radius: 6px; }
 .sml-family-filter legend { padding-inline: 3px; }
+.sml-family-filter input[type="search"] { width: 100%; margin-bottom: 4px; }
 .sml-family-list { display: grid; gap: 1px; max-height: min(175px, 27dvh); padding: 3px; overflow: auto; overscroll-behavior: contain; }
 .sml-family-list label { min-height: 27px; padding: 2px 3px; overflow-wrap: anywhere; cursor: pointer; }
 .sml-family-list label:hover { background: var(--sml-hover); border-radius: 4px; }
@@ -174,8 +174,9 @@
 .sml-library-layout, .sml-library-card-actions { display: flex; align-items: center; gap: 4px; }
 .sml-library-top button[aria-pressed=true] { border-color: var(--sml-accent); color: var(--sml-accent); }
 .sml-library-group + .sml-library-group { margin-top: 12px; }
+.sml-library-group > .sml-library-group { margin-inline-start: 10px; }
 .sml-library-group-header { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; }
-.sml-library-group-header h3 { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.sml-library-group-header :is(h3, h4) { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .sml-library-group-header button { margin-inline-start: auto; }
 .sml-library-cards { list-style: none; padding: 0; margin: 0; }
 .sml-library-row {
