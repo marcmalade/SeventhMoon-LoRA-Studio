@@ -32,7 +32,7 @@ Usa el ZIP para instalar directamente la v0.4.3. La guía también cubre Git y W
 
 1. Coloca el archivo en una de las carpetas `loras` configuradas en ComfyUI.
 2. Abre **SML LoRA Library** o **+ Add LoRA** y elige **File date · newest first**. Tendrás los archivos recientes arriba sin buscar por nombre ni recorrer la biblioteca. Si falta uno, ejecuta **Tools → Rescan files**.
-3. Pulsa **+** en la biblioteca para añadirlo al nodo seleccionado, o **Add** en el selector.
+3. Pulsa la fila o la tarjeta en la biblioteca o en el selector para añadir el LoRA al nodo seleccionado. El título y **See** abren su ficha.
 
 Al cambiar el orden, la lista vuelve al principio y muestra la fecha de modificación de cada archivo en el modo de fecha. El navegador recuerda tu elección. Si una copia conserva una fecha anterior, se ordena según esa fecha.
 
@@ -72,7 +72,7 @@ Agrupa filas con **Stack options → Group by category** y vuelve a la lista pla
 
 ### En acción
 
-Selecciona el nodo SML y pulsa **+** en la biblioteca. La demo reúne ciencia ficción orgánica y fantasía oscura en una sola pila.
+Selecciona el nodo SML y pulsa una fila o tarjeta en la biblioteca. La demostración anterior reúne ciencia ficción orgánica y fantasía oscura en una sola pila.
 
 <p align="center">
   <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack.webp" width="600" alt="Dos LoRA pasan de la biblioteca lateral a la pila seleccionada."></a>

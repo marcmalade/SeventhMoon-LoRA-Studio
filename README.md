@@ -47,7 +47,7 @@ The list jumps to the top when you change the sort and shows each file’s modif
 </p>
 
 <details>
-<summary><strong>All seven sort options</strong></summary>
+<summary><strong>All sort options</strong></summary>
 
 <div align="justify">
 
@@ -62,6 +62,7 @@ The list jumps to the top when you change the sort and shows each file’s modif
 | **File date · newest first** | Files with the most recent modification dates. |
 | **File date · oldest first** | Files with the oldest modification dates. |
 | **Card updates · newest first** | The most recently updated library cards. Use it to find a card you just edited or synced. |
+| **Category · A–Z / Z–A** | Sort by the category assigned to each card. |
 
 
 </div>
@@ -83,7 +84,7 @@ Group rows into collapsible categories when the stack gets busy. Use **Stack opt
 
 ### See it in action
 
-Select the **SML Power LoRA** node, then use **+** in the sidebar. The demo drops organic sci-fi and dark fantasy into the same node, ready to tune independently.
+Select the **SML Power LoRA** node and click a row or tile in the sidebar library to add it. Click its title or **See** to open the full card. This earlier demo shows two adapters going into the same stack.
 
 <p align="center">
   <a href="docs/media/library-to-stack.mp4"><img src="docs/media/library-to-stack.webp" width="600" alt="DC Organic Mechanical and DC Dark Fantasy Style 11 are added from the sidebar to the selected LoRA stack."></a>
@@ -148,6 +149,8 @@ For a single workflow, saving the workflow also saves its stack. Use the Model a
 | **New category / Add to category** | Create a category with a selection of LoRAs, or use the category button on a row or the full card to assign one LoRA. |
 | **Open a card / Copy filename** | Click a result name to inspect its card. Use the sidebar’s copy icon to copy the relative filename. |
 | **Tools → Rescan files** | Refresh the catalog after adding, moving, replacing, or removing files. |
+
+To put all files beginning with `kr2-` into **Krea2 Turbo**, open **Add LoRAs** beside that category, enable **Starts with**, and enter `kr2-`. Click **Select visible**, then **Add selected LoRAs**.
 
 <p align="center">
   <img src="docs/media/v050-library-tiles.webp" width="760" alt="The expanded library in Tiles view, grouped by category with See and Category buttons.">

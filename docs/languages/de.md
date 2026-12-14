@@ -32,7 +32,7 @@ Das ZIP installiert direkt v0.4.3. Das Handbuch beschreibt auch Git und Windows 
 
 1. Lege die Datei in einem der in ComfyUI konfigurierten `loras`-Ordner ab.
 2. Öffne **SML LoRA Library** oder **+ Add LoRA** und wähle **File date · newest first**. Neue Dateien stehen oben, ohne Suche nach Dateinamen oder langes Scrollen. Falls eine Datei fehlt, nutze **Tools → Rescan files**.
-3. Klicke in der Bibliothek auf **+**, um die LoRA zur ausgewählten Node hinzuzufügen, oder im Picker auf **Add**.
+3. Klicke in der Bibliothek oder im Picker auf die Zeile oder Kachel, um die LoRA zur ausgewählten Node hinzuzufügen. Der Titel und **See** öffnen die Karte.
 
 Beim Wechsel der Sortierung springt die Liste nach oben. Der Browser merkt sich die Sortierung für Bibliothek und Picker. Die Datumsansicht zeigt die letzte Änderung jeder Datei. Beim Kopieren beibehaltene Zeitstempel gelten weiter.
 
@@ -72,7 +72,7 @@ Nutze **Stack options → Group by category** für einklappbare Gruppen. **Show 
 
 ### So sieht es aus
 
-Wähle die SML-Node und klicke in der Bibliothek auf **+**. Im Beispiel landen organische Science-Fiction und Dark Fantasy im selben Stack.
+Wähle die SML-Node und klicke auf eine Zeile oder Kachel in der Bibliothek. Die ältere Demo zeigt, wie organische Science-Fiction und Dark Fantasy im selben Stack landen.
 
 <p align="center">
   <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack.webp" width="600" alt="Zwei LoRAs werden aus der Bibliothek zum Stack hinzugefügt."></a>
