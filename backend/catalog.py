@@ -19,6 +19,7 @@ TEXT_FIELDS = PROMPT_FIELDS | {
 }
 FIELDS = TEXT_FIELDS | {"type", "origin", "triggers", "strength", "tags", "favorite"}
 ID = re.compile(r"[a-f0-9]{32}\Z")
+KREA_CATEGORY = re.compile(r"krea[\s_-]*2(?:[\s_-]*turbo)?", re.IGNORECASE)
 GALLERY_LIMIT = 15
 GALLERY_ORDER = """(id=?) DESC, (source='local') DESC, (generation<>'{}' OR caption<>'') DESC,
                    (kind='video') DESC, position,id"""
@@ -87,6 +88,14 @@ def file_details(row):
     return {"file_size_bytes": size, "file_modified_ms": modified_ms}
 
 
+def category_name(value):
+    return "Krea 2" if isinstance(value, str) and KREA_CATEGORY.fullmatch(value.strip()) else value
+
+
+def normalize_card_category(data):
+    return data | {"category": category_name(data["category"])} if "category" in data else data
+
+
 def valid_fields(data):
     if not isinstance(data, dict) or data.keys() - FIELDS:
         raise ValueError("Invalid card fields.")
@@ -110,7 +119,7 @@ def valid_fields(data):
             valid = type(value) in (float, int) and -100 <= value <= 100
         if not valid:
             raise ValueError(f"Invalid card value for {key}.")
-    return data
+    return normalize_card_category(data)
 
 
 def parse_stack(raw):
@@ -146,7 +155,7 @@ def parse_stack(raw):
         if category is not None:
             if not isinstance(category, str) or len(category) > 120:
                 raise ValueError("Invalid stack category name.")
-            item["category"] = category
+            item["category"] = category_name(category)
         result.append(item)
     stack = {"version": 1, "enabled": enabled, "rows": result}
     if "layout" in data:
@@ -156,7 +165,7 @@ def parse_stack(raw):
         collapsed = layout.get("collapsed", [])
         if not isinstance(collapsed, list) or any(not isinstance(name, str) or len(name) > 120 for name in collapsed):
             raise ValueError("Invalid collapsed categories.")
-        stack["layout"] = {"grouped": layout["grouped"], "collapsed": list(dict.fromkeys(collapsed))}
+        stack["layout"] = {"grouped": layout["grouped"], "collapsed": list(dict.fromkeys(map(category_name, collapsed)))}
     return stack
 
 
@@ -275,8 +284,8 @@ class Catalog:
 
     @staticmethod
     def card(row, local_media=False):
-        local = json.loads(row["user_overrides"])
-        remote = json.loads(row["remote_metadata"])
+        local = normalize_card_category(json.loads(row["user_overrides"]))
+        remote = normalize_card_category(json.loads(row["remote_metadata"]))
         merged = {"name": PurePosixPath(row["path"]).stem, "type": remote.get("base_model") or row["suggested_type"],
                   "origin": "Privé", "triggers": [], "tags": [], "favorite": False}
         merged.update({key: value for key, value in remote.items() if key in FIELDS - PROMPT_FIELDS})
@@ -345,9 +354,9 @@ class Catalog:
             return self.card(row)
 
     def edit(self, key, data):
-        valid_fields(data)
+        data = valid_fields(data)
         with self.connection(write=True) as conn:
-            merged = json.loads(self.row(conn, key)["user_overrides"])
+            merged = normalize_card_category(json.loads(self.row(conn, key)["user_overrides"]))
             for field, value in data.items():
                 if value is None:
                     merged.pop(field, None)
@@ -363,7 +372,7 @@ class Catalog:
             raise ValueError("Select valid LoRA cards.")
         if not isinstance(category, str) or not 1 <= len(category.strip()) <= 120:
             raise ValueError("Enter a category name of 1–120 characters.")
-        category = category.strip()
+        category = category_name(category.strip())
         changes = []
         with self.connection(write=True) as conn:
             for key in dict.fromkeys(keys):

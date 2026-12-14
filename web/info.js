@@ -1,7 +1,7 @@
 import { gallery } from "./gallery.js";
 import { categoryNames, editCategory } from "./categories.js";
-import { autoSave, button, cardSource, categoryField, copy, display, el, formatFileDate, formatFileSize, modal, origins,
-  request, select, watchCivitai } from "./ui.js";
+import { autoSave, baseModelField, button, cardSource, categoryField, categoryName, copy, display, el,
+  formatFileDate, formatFileSize, modal, modelCategory, origins, request, select, watchCivitai } from "./ui.js";
 
 const jobs = new Map();
 const MAX_IMAGES = 15;
@@ -42,7 +42,7 @@ function editDefaultPrompts(card, onSave) {
   inputs.values().next().value.focus();
 }
 
-function editCard(card, onSave) {
+function editCard(card, onSave, existingCategories) {
   const { dialog } = modal("Edit LoRA", "sml-editor");
   const form = el("form", { className: "sml-form" });
   const inputs = new Map();
@@ -53,6 +53,7 @@ function editCard(card, onSave) {
   const reset = (key, field) => Object.hasOwn(card.user_overrides, key) ? button("↺", (event) => {
     event.currentTarget.disabled = true;
     field.querySelectorAll("input,textarea,select,button").forEach((node) => { node.disabled = true; });
+    updateDefaultCategory();
     saver.queue(key, null);
   }, { className: "sml-text-button sml-reset", title: "Restore the imported or default value",
     "aria-label": "Reset " + (fields.find(([field]) => field === key)?.[1] ?? "triggers") }) : null;
@@ -63,9 +64,10 @@ function editCard(card, onSave) {
     if (key === "origin") {
       input = select([["", "Automatic"], ...origins], card.user_overrides.origin ?? "", label);
     } else if (key === "type") {
-      input = el("input", { type: "text", value: value ?? "", maxLength: 500, placeholder: "Model or family name" });
+      ({ input, list: suggestions } = baseModelField(value ?? "", label));
+      input.placeholder = "Model or family name";
     } else if (key === "category") {
-      ({ input, list: suggestions } = categoryField(value ?? "", label));
+      ({ input, list: suggestions } = categoryField(value ?? "", label, existingCategories));
     } else if (["description", "notes", "tags"].includes(key)) {
       input = el("textarea", { value: Array.isArray(value) ? value.join("\n") : value ?? "", rows: key === "notes" ? 2 : 3 });
     } else {
@@ -76,15 +78,32 @@ function editCard(card, onSave) {
       if (key === "origin") return input.value || null;
       if (key === "strength") return input.value === "" ? null : Number(input.value);
       if (key === "tags") return input.value.split("\n").map((tag) => tag.trim()).filter(Boolean);
-      if (key === "category" || key === "type" || key === "display_name") return input.value.trim() || null;
+      if (key === "category") return categoryName(input.value.trim()) || null;
+      if (key === "type" || key === "display_name") return input.value.trim() || null;
       return input.value;
     };
-    const field = el("label", {}, label, input);
-    (quickFields.has(key) ? grid : advanced).append(el("div", { className: "sml-edit-field" +
+    const field = el("div", { className: "sml-edit-field" +
       (key === "notes" || key === "description" ? " sml-form-wide" : "") },
-      field, suggestions, reset(key, field)));
+      el("label", {}, label, input), suggestions);
+    const restore = reset(key, field);
+    if (restore) field.append(restore);
+    (quickFields.has(key) ? grid : advanced).append(field);
     inputs.set(key, { input, read });
   }
+  const baseModel = inputs.get("type").input;
+  const category = inputs.get("category").input;
+  const useDefault = button("Use base model category", () => {
+    category.value = modelCategory(baseModel.value);
+    category.dispatchEvent(new Event("input"));
+  }, { className: "sml-category-default" });
+  function updateDefaultCategory() {
+    const name = modelCategory(baseModel.value);
+    useDefault.disabled = baseModel.disabled || category.disabled || !name || name.length > category.maxLength;
+    useDefault.title = useDefault.disabled ? "" : `Use ${name} as the category`;
+  }
+  baseModel.addEventListener("input", updateDefaultCategory);
+  category.closest(".sml-edit-field").append(useDefault);
+  updateDefaultCategory();
   const words = el("div", { className: "sml-trigger-edit" });
   const readWords = () => [...words.querySelectorAll("textarea")].map((input) => input.value).filter((word) => word.trim());
   function addWord(text = "") {
@@ -254,7 +273,10 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
       const meta = card.data;
       const remote = card.remote_metadata;
       heading.textContent = display(card);
-      tools.replaceChildren(button("Edit", () => editCard(card, replaceCard)),
+      tools.replaceChildren(button("Edit", async () => {
+        const existing = categories ?? await request("/catalog").then(categoryNames).catch(() => []);
+        if (dialog.open) editCard(card, replaceCard, existing);
+      }),
         button("Add to category", async () => {
           try {
             const existing = categories ?? categoryNames(await request("/catalog"));
@@ -298,7 +320,8 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
         ["Tags", meta.tags?.join(", ")], ["Description", meta.description], ["Private notes", meta.notes]];
       model.replaceChildren(...[
         el("div", { className: "sml-summary" },
-          el("span", { textContent: [meta.type, meta.category, cardSource(card), meta.author].filter(Boolean).join(" · ") }),
+          el("span", { textContent: [meta.type, meta.category !== meta.type && meta.category, cardSource(card), meta.author]
+            .filter(Boolean).join(" · ") }),
           Number.isFinite(meta.strength) ? strengthActions : null,
           !card.present ? button("Relink missing file", relink) : null),
         words.length ? el("div", { className: "sml-trigger-line" },

@@ -30,7 +30,7 @@
 1. In **ComfyUI Manager**, search for **Seventh Moon LoRA Studio** or `seventh-moon-lora-studio` and install the pack.
 2. Restart ComfyUI. Open **SML LoRA Library** in the sidebar or find **SML Power LoRA** under **Seventh Moon Labs** in the node menu.
 
-To install **v0.5.2** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.2 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.2/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
+To install **v0.5.3** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.3 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.3/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
 
 ---
 
@@ -145,16 +145,17 @@ For a single workflow, saving the workflow also saves its stack. Use the Model a
 | --- | --- |
 | **Search LoRAs** | Match words in the display name, original name, filename, base model, author, category, or tags. |
 | **Filters → Base models** | Check several families to see matches for any selected family. Use **Unassigned** for cards without a base model, or **Clear** to reset the family selection. Your browser remembers the choices. |
-| **Filters → Any category / Any source** | Narrow the list to a category you’ve assigned or to Local, Private, Civitai, or Mixed cards. |
+| **Filters → Categories** | Select one or more categories, including **Unassigned** for cards with no category. Use **Clear** to show every visible category again. |
+| **Filters → Any source** | Show Local, Private, Civitai, or Mixed cards. |
 | **Filters → Hidden categories** | Hide selected categories by default in the library and the node picker, including from search. The choice is saved in this browser. Use **Show hidden categories** to reveal them in the current view. |
 | **Filters → Favorites / Has a prompt** | See your starred shortlist or cards with a saved positive or negative default prompt. |
 | **Expand** | Open the library in a larger window and switch between **List** and portrait **Tiles**. The node picker offers the same layouts. Tiles show the entire preview at its original proportions. |
-| **Group by category** | Show categories together. Choose a category sort in the dropdown and use **Add LoRAs** beside a category to search and assign several files at once. |
+| **Group by category** | Use **Add LoRAs** beside a category to search and assign a batch. In **Unassigned**, use **Assign LoRAs** to select cards and enter an existing or new category. |
 | **New category / Add to category** | Create a category with a selection of LoRAs, or use the category button on a row or the full card to assign one LoRA. |
 | **Open a card / Copy filename** | Click a result name to inspect its card. Use the sidebar’s copy icon to copy the relative filename. |
 | **Tools → Rescan files** | Refresh the catalog after adding, moving, replacing, or removing files. |
 
-To put all files beginning with `kr2-` into **Krea2 Turbo**, open **Add LoRAs** beside that category, enable **Starts with**, and enter `kr2-`. Click **Select visible**, then **Add selected LoRAs**.
+To put all uncategorized files beginning with `kr2-` into **Krea 2**, open **Unassigned → Assign LoRAs**, enter **Krea 2**, check **Starts with** and search for `kr2-`. Then click **Select visible** and **Assign selected LoRAs**. Existing **Krea 2 Turbo** categories are shown as **Krea 2**.
 
 Click outside a Studio dialog or use its **×** to close it.
 
@@ -162,13 +163,13 @@ Click outside a Studio dialog or use its **×** to close it.
   <img src="docs/media/v050-library-tiles.webp" width="760" alt="The expanded library in Tiles view, grouped by category with See and Category buttons.">
 </p>
 <p align="center">
-  <img src="docs/media/v050-category-batch.webp" width="600" alt="Three LoRAs found by searching for kr2- and selected for Krea2 Turbo.">
+  <img src="docs/media/v050-category-batch.webp" width="600" alt="Select LoRAs by their filename prefix and assign them to a category in one step.">
 </p>
 
 ---
 
 <p align="center">
-  <img src="docs/media/picker-filters.webp" width="600" alt="The Add LoRA picker filters search results to Krea 2 and Krea 2 Turbo and shows category, source, favorite, and prompt controls.">
+  <img src="docs/media/picker-filters.webp" width="600" alt="Filter the LoRA library by base model or by multiple categories.">
 </p>
 <p align="center">
   <img src="docs/media/picker-search.webp" width="600" alt="Search results in the Add LoRA picker with a thumbnail and source beside each match.">
@@ -194,7 +195,7 @@ Click outside a Studio dialog or use its **×** to close it.
 | Option | What it does |
 | --- | --- |
 | **Details** | Check the file path, file size, modification date, original name, version, tags, description, and notes when available. |
-| **Edit** | Change the display name, base model, source, recommended strength, category, or private notes. You can type your own model family or category. |
+| **Edit** | Choose a model category from the suggestions, type a new one, or click **Use base model category** to fill it from the card’s current base model. The same form also edits the display name, source, recommended strength, and notes. |
 | **Edit → More fields** | Edit the original name, version, author, description, tags, and trigger words. Enter tags on separate lines, then add or remove trigger entries as needed. |
 | **Source** | **Automatic** uses the card’s detected source. You can also set **Private**, **Civitai**, or **Mixed** yourself. Explicitly marking a card **Private** skips background Civitai lookup for that file. |
 | **↺ / Save now** | Restore an overridden field to its imported or default value. Edits autosave, and **Save now** saves immediately or retries a failed save. |
@@ -326,6 +327,6 @@ The featured LoRAs are free downloads by **[dkpc69](https://civitai.com/user/dkp
 
 ## Project links
 
-[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.2 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.2) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
+[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.3 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.3) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
 
 Made by **Seventh Moon Labs**.

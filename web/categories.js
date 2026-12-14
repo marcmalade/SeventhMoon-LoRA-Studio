@@ -1,4 +1,4 @@
-import { button, categoryField, display, el, modal, request } from "./ui.js";
+import { button, categoryField, categoryName, display, el, modal, request } from "./ui.js";
 
 export const searchText = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
@@ -34,7 +34,7 @@ export function editCategory(card, existing, onSave) {
     event.preventDefault();
     save.disabled = true;
     try {
-      const updated = await request("/cards/" + card.id, "PATCH", { category: input.value.trim() || null });
+      const updated = await request("/cards/" + card.id, "PATCH", { category: categoryName(input.value.trim()) || null });
       dialog.close();
       onSave(updated);
     } catch (error) {
@@ -49,8 +49,9 @@ export function editCategory(card, existing, onSave) {
   input.select();
 }
 
-export function assignCategoryBatch(name, cards, existing, onSave) {
-  const { dialog } = modal(name ? "Add LoRAs to " + name : "New category", "sml-category-dialog");
+export function assignCategoryBatch(name, cards, existing, onSave, unassignedOnly = false) {
+  const title = unassignedOnly ? "Assign unassigned LoRAs" : name ? "Add LoRAs to " + name : "New category";
+  const { dialog } = modal(title, "sml-category-dialog");
   const { input, list } = categoryField(name, "Category", existing);
   const search = el("input", { type: "search", placeholder: "Search by name or filename…", "aria-label": "Search LoRAs to categorize" });
   const startsWith = el("input", { type: "checkbox" });
@@ -58,7 +59,8 @@ export function assignCategoryBatch(name, cards, existing, onSave) {
   const info = el("span", { className: "sml-muted", role: "status" });
   const errorLine = el("output", { role: "status" });
   const form = el("form", { className: "sml-form" });
-  const save = el("button", { type: "submit", className: "sml-primary", textContent: "Add selected LoRAs" });
+  const save = el("button", { type: "submit", className: "sml-primary",
+    textContent: unassignedOnly ? "Assign selected LoRAs" : "Add selected LoRAs" });
   const selected = new Set();
   const searchable = cards.map((card) => ({
     card, name: searchText(display(card)), filename: searchText(card.file.split("/").pop()),
@@ -73,7 +75,7 @@ export function assignCategoryBatch(name, cards, existing, onSave) {
   const clear = button("Clear selection", () => { selected.clear(); render(); });
 
   function updateSelection() {
-    const category = input.value.trim();
+    const category = categoryName(input.value.trim());
     const count = searchable.filter(({ card }) => selected.has(card.id) && card.data.category !== category).length;
     info.textContent = matches.length + " shown · " + count + " selected";
     selectVisible.disabled = saving || matches.every((card) => selected.has(card.id));
@@ -82,7 +84,7 @@ export function assignCategoryBatch(name, cards, existing, onSave) {
   }
 
   function render() {
-    const category = input.value.trim();
+    const category = categoryName(input.value.trim());
     const query = searchText(search.value.trim());
     const terms = query.split(/\s+/).filter(Boolean);
     matches = searchable.filter(({ card, name, filename, text }) =>
@@ -113,7 +115,7 @@ export function assignCategoryBatch(name, cards, existing, onSave) {
     saving = true;
     render();
     try {
-      const category = input.value.trim();
+      const category = categoryName(input.value.trim());
       const ids = searchable.filter(({ card }) => selected.has(card.id) && card.data.category !== category)
         .map(({ card }) => card.id);
       const result = await request("/categories/assign", "POST", { ids, category });

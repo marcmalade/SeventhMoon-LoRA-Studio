@@ -109,8 +109,7 @@ def restore_data(catalog, media, raw, archive=None):
         remote = model["remote_metadata"]
         if not isinstance(remote, dict):
             raise ValueError("Invalid Civitai metadata in backup.")
-        valid_fields({k: v for k, v in remote.items() if k in FIELDS})
-        safe_remote = {k: v for k, v in remote.items() if k in FIELDS}
+        safe_remote = valid_fields({k: v for k, v in remote.items() if k in FIELDS})
         if remote.get("extended") is True:
             safe_remote["extended"] = True
         for field in ("version_id", "model_id"):

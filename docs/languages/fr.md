@@ -130,13 +130,15 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 
 - **Search LoRAs** recherche dans les noms, le fichier, le modèle de base, l’auteur, la catégorie et les tags.
 - **Base models** accepte plusieurs familles. **Unassigned** retrouve les fiches sans famille, **Clear** efface cette sélection et le navigateur la mémorise.
-- Filtre par catégorie, source (Local, Private, Civitai ou Mixed), favori ou présence d’un prompt positif ou négatif.
+- Dans **Filters → Categories**, coche plusieurs catégories ou choisis **Unassigned** pour retrouver les fiches sans catégorie. **Assign LoRAs** dans ce groupe permet de les classer en lot.
+- Dans **Edit**, sélectionne une catégorie de modèle, saisis un nouveau nom ou clique sur **Use base model category** pour utiliser la famille du modèle de base. Les anciennes catégories **Krea 2 Turbo** sont regroupées sous **Krea 2**.
+- Filtre aussi par source (Local, Private, Civitai ou Mixed), favori ou présence d’un prompt positif ou négatif.
 - **Expand** agrandit la bibliothèque. Le nom ouvre la fiche, l’icône de copie récupère le chemin relatif du fichier et **Rescan files** actualise le catalogue.
 
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Filtres par familles Krea 2 et Krea 2 Turbo.">
+  <img src="../media/picker-filters.webp" width="600" alt="Filtres par familles de modèles et par catégories.">
 </p>
 
 <p align="center">

@@ -285,6 +285,28 @@ class CatalogTest(Storage, unittest.TestCase):
         self.assertEqual(stack["rows"][1]["category"], "Actions")
         self.assertEqual(stack["layout"], data["layout"])
 
+    def test_legacy_krea_categories_merge_without_changing_model_metadata(self):
+        legacy = {"category": " Krea2 Turbo ", "type": "Krea 2 Turbo", "notes": "User notes"}
+        with self.catalog.connection(write=True) as conn:
+            conn.execute("UPDATE loras SET user_overrides=? WHERE id=?", (json.dumps(legacy), self.key))
+        card = self.catalog.get(self.key)
+        canonical = legacy | {"category": "Krea 2"}
+        self.assertEqual(card["user_overrides"], canonical)
+
+        old_backup = backup.snapshot(self.catalog)
+        old_backup["loras"][0]["user_overrides"] = legacy
+        target = Catalog(self.root / "legacy-import", self.folders)
+        backup.restore_data(target, Media(target), json.dumps(old_backup).encode())
+        imported_id = target.cards()[0]["id"]
+        self.assertEqual(target.get(imported_id)["user_overrides"], canonical)
+        self.assertEqual(target.edit(imported_id, {"category": "Macro Studio"})["data"]["category"], "Macro Studio")
+
+        stack = parse_stack({"rows": [{"file": "test.pt", "category": "Krea2 Turbo", "strength": 0.6}],
+                             "layout": {"grouped": True, "collapsed": ["Krea2 Turbo", "Krea 2", "Macro Studio"]}})
+        self.assertEqual(stack["rows"][0]["category"], "Krea 2")
+        self.assertEqual(stack["rows"][0]["strength"], 0.6)
+        self.assertEqual(stack["layout"]["collapsed"], ["Krea 2", "Macro Studio"])
+
     def test_civitai_association_checks_hosts(self):
         self.assertEqual(association("https://civitai.com/models/71/name?modelVersionId=42"), "model-versions/42")
         self.assertEqual(association("42"), "model-versions/42")
@@ -335,7 +357,7 @@ class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status, 200)
                 self.assertEqual(await response.json(), {"updated": expected})
             listing = await client.get("/sml-lora/catalog")
-            self.assertEqual({card["data"]["category"] for card in await listing.json()}, {"Krea2 Turbo"})
+            self.assertEqual({card["data"]["category"] for card in await listing.json()}, {"Krea 2"})
             self.assertEqual(self.catalog.get(self.key)["data"]["notes"], "Keep these notes")
 
     async def test_local_upload_of_cached_civitai_image_has_its_own_slot(self):

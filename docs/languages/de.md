@@ -134,7 +134,7 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Filter für Krea 2 und Krea 2 Turbo.">
+  <img src="../media/picker-filters.webp" width="600" alt="Filter für Basismodelle und Kategorien.">
 </p>
 
 <p align="center">

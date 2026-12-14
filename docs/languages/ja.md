@@ -134,7 +134,7 @@ SML ノードを選び、サイドバーの **+** または行をクリックし
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Krea 2 と Krea 2 Turbo のモデル系列フィルター。">
+  <img src="../media/picker-filters.webp" width="600" alt="ベースモデルとカテゴリのフィルター。">
 </p>
 
 <p align="center">

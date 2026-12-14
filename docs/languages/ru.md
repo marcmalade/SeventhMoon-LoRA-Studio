@@ -134,7 +134,7 @@
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Фильтры семейств Krea 2 и Krea 2 Turbo.">
+  <img src="../media/picker-filters.webp" width="600" alt="Фильтры по базовым моделям и категориям.">
 </p>
 
 <p align="center">

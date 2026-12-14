@@ -1,7 +1,7 @@
 [project]
 name = "seventh-moon-lora-studio"
-version = "0.5.2"
-description = "Local LoRA library and stack loaders for ComfyUI with portrait tiles, hidden categories, batch organization, and independent MODEL and CLIP strengths. Click outside a Studio dialog to close it."
+version = "0.5.3"
+description = "Local LoRA library and stack loaders for ComfyUI with Civitai model categories, multi-category filters, batch assignment of unassigned LoRAs, portrait previews, and independent MODEL and CLIP strengths."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }

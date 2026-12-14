@@ -1,11 +1,40 @@
 import { api } from "../../scripts/api.js";
+import { civitaiBaseModels } from "./civitai-models.js";
 
 export const origins = [["Privé", "Private"], ["Civitai", "Civitai"], ["Hybride", "Mixed"]];
 export const originLabel = (value) => origins.find(([key]) => key === value)?.[1] || value;
 export const cardSource = (card) => card.unlinked && card.data.origin === "Privé" ? "Local" : originLabel(card.data.origin);
-export const categories = ["Characters", "Actions", "Art styles", "Detailers", "Sliders"];
+const modelFamilies = [
+  ["Krea 2", /^krea[\s._-]*2(?=$|[\s._-]|raw\b|turbo\b|base\b)/i],
+  ["SD 1.5", /^(?:stable[\s_-]*diffusion|sd)[\s_-]*v?1[\s._-]*5(?:\b|_)/i],
+  ["SD 2.1", /^(?:stable[\s_-]*diffusion|sd)[\s_-]*v?2[\s._-]*1(?:\b|_)/i],
+  ["SD 3.5", /^(?:stable[\s_-]*diffusion|sd)[\s_-]*v?3[\s._-]*5(?:\b|_)/i],
+  ["SDXL", /^(?:sd[\s_-]*xl|stable[\s_-]*diffusion[\s_-]*xl)(?:\b|(?=\d|_))/i],
+  ["Illustrious", /^illustrious(?:\b|(?=\d|_))/i], ["Pony", /^pony(?:\b|(?=\d|_))/i],
+  ["Flux 3 Video", /^flux[\s._-]*3[\s._-]+video$/i],
+  ["FLUX", /^flux(?:\b|(?=\d|_))/i], ["Qwen Image", /^qwen(?:\b|(?=\d|_))/i],
+  ["Kroma", /^(?:lodestones\/)?kroma(?:\b|(?=\d|_))/i], ["Chroma", /^(?:lodestones\/)?chroma(?:\b|(?=\d|_))/i],
+  ["Z-Image", /^z[\s_-]*image(?=$|[\W_]|base\b|turbo\b)/i], ["Anima", /^anima(?:\b|_)/i],
+  ["HiDream", /^hidream(?:\b|_)/i], ["MOSS Image", /^moss[\s_-]*image(?:\b|_)/i],
+  ["Hunyuan Image", /^hunyuan[\s_-]*image(?:\b|_)/i], ["HunyuanVideo", /^hunyuan[\s_-]*video(?:\b|_)/i],
+  ["Wan", /^wan(?:\b|(?=\d|_|video\b|image\b))/i], ["LTX-Video", /^ltx(?:\b|(?=v|\d|_))/i],
+  ["CogVideoX", /^cogvideo(?:x|\b|_)/i],
+  ["MiniMax H3 Image", /^minimax[\s_-]*h3[\s_-]+image$/i], ["MiniMax H3", /^minimax[\s_-]*h3(?:\b|_)/i],
+];
+const modelCategories = modelFamilies.map(([name]) => name);
+const modelChoices = [...modelCategories, ...civitaiBaseModels];
+const categories = [...modelChoices, "Characters", "Actions", "Art styles", "Detailers", "Sliders"];
 export const display = (card) => card.data.display_name || card.data.name || card.file;
 export const url = (path) => api.apiURL(`/sml-lora${path}`);
+
+export function categoryName(value) {
+  return typeof value === "string" && /^krea[\s_-]*2(?:[\s_-]*turbo)?$/i.test(value.trim()) ? "Krea 2" : value;
+}
+
+export function modelCategory(value) {
+  const name = typeof value === "string" ? value.trim() : "";
+  return modelFamilies.find(([, match]) => match.test(name))?.[0] ?? name;
+}
 
 const fileDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 const fileNumber = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
@@ -66,13 +95,20 @@ export function select(values, selected, label) {
   return field;
 }
 
-export function categoryField(value, label, existing = []) {
-  const id = `sml-categories-${Math.random().toString(36).slice(2)}`;
-  const input = el("input", { type: "text", value, maxLength: 120, "aria-label": label });
+function suggestedField(value, label, maxLength, choices) {
+  const id = `sml-suggestions-${Math.random().toString(36).slice(2)}`;
+  const input = el("input", { type: "text", value, maxLength, "aria-label": label });
   input.setAttribute("list", id);
-  const list = el("datalist", { id }, [...new Set([...existing, ...categories])]
-    .map((category) => new Option(category, category)));
+  const list = el("datalist", { id }, [...new Set(choices)].map((name) => new Option(name, name)));
   return { input, list };
+}
+
+export function categoryField(value, label, existing = []) {
+  return suggestedField(categoryName(value), label, 120, [...categories, ...existing.map(categoryName)]);
+}
+
+export function baseModelField(value, label) {
+  return suggestedField(value, label, 500, modelChoices);
 }
 
 export function modal(title, classes = "") {

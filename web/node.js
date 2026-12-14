@@ -1,6 +1,6 @@
 import { openInfo } from "./info.js";
 import { pickLoRA } from "./library.js";
-import { button, categoryField, display, el, modal, promptField, request } from "./ui.js";
+import { button, categoryField, categoryName, display, el, modal, promptField, request } from "./ui.js";
 
 const nodeControls = new WeakMap();
 const nodeMenus = new WeakMap();
@@ -104,9 +104,9 @@ export function installWidget(node) {
       const data = typeof raw === "string" ? JSON.parse(raw) : raw;
       if (!data || !Array.isArray(data.rows)) throw new Error();
       const layout = { grouped: data.layout?.grouped === true,
-        collapsed: Array.isArray(data.layout?.collapsed) ? [...data.layout.collapsed] : [] };
+        collapsed: Array.isArray(data.layout?.collapsed) ? [...new Set(data.layout.collapsed.map(categoryName))] : [] };
       state = { version: data.version ?? 1, enabled: data.enabled !== false, layout,
-        rows: data.rows.map((row) => ({ ...row, triggers: row.triggers || [],
+        rows: data.rows.map((row) => ({ ...row, category: categoryName(row.category), triggers: row.triggers || [],
           ...(withClip ? { strength_clip: row.strength_clip ?? row.strength ?? 1 } : {}) })) };
       invalid = undefined;
       render();
@@ -329,7 +329,7 @@ export function installWidget(node) {
     const { dialog } = modal(`Category · ${label}`, "sml-small");
     const { input, list } = categoryField(groupFor(row), "Category in this stack");
     const save = () => {
-      row.category = input.value.trim() || undefined;
+      row.category = categoryName(input.value.trim()) || undefined;
       state.layout.grouped = true;
       reveal(row);
       commit();

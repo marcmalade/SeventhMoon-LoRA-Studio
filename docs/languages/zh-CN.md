@@ -134,7 +134,7 @@
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Krea 2 和 Krea 2 Turbo 系列筛选。">
+  <img src="../media/picker-filters.webp" width="600" alt="按基础模型和类别筛选。">
 </p>
 
 <p align="center">

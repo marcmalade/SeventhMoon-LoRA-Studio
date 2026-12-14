@@ -134,7 +134,7 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Filtros de familias Krea 2 y Krea 2 Turbo.">
+  <img src="../media/picker-filters.webp" width="600" alt="Filtros por modelos base y categorías.">
 </p>
 
 <p align="center">
