@@ -204,6 +204,18 @@
 .sml button.sml-library-add-target:hover { background: transparent; }
 .sml-library-card-actions { flex: none; pointer-events: none; }
 .sml-library-card-actions button, .sml button.sml-library-name { position: relative; z-index: 1; pointer-events: auto; }
+.sml-library-row-sidebar {
+  display: grid;
+  grid-template: "cover details add" "cover actions add" / 44px minmax(0, 1fr) 32px;
+  gap: 3px 8px;
+  contain-intrinsic-block-size: auto 76px;
+}
+.sml-library-row-sidebar .sml-list-cover { grid-area: cover; }
+.sml-library-row-sidebar .sml-list-details { grid-area: details; }
+.sml-library-row-sidebar .sml-library-card-actions { grid-area: actions; flex-wrap: wrap; }
+.sml-library-row-sidebar .sml-library-card-actions button { min-height: 24px; padding-block: 2px; }
+.sml button.sml-library-add-button { grid-area: add; width: 32px; min-height: 32px; padding: 0; font-size: 17px; }
+.sml-library-row-sidebar:has(.sml-library-add-button:enabled) { cursor: pointer; }
 .sml button.sml-library-categorize { padding-inline: 5px; }
 .sml-list-cover { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 5px; background: var(--sml-bg); overflow: hidden; }
 .sml-list-cover img { width: 100%; height: 100%; object-fit: contain; }

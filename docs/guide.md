@@ -52,7 +52,7 @@ Open workflows saved with older model-specific nodes in ComfyUI and save them ag
 
 ## Library, prompts, and galleries
 
-Open **SML LoRA Library** in the sidebar. The library and picker show LoRAs from ComfyUI's configured `loras` paths, including subdirectories. **Expand** and the node picker offer **List** and **Tiles**. Click a row or tile to add the LoRA to a stack. Click its title or **See** to view and edit its full card.
+Open **SML LoRA Library** in the sidebar. The library and picker show LoRAs from ComfyUI's configured `loras` paths, including subdirectories. Use **+** or click a row in the sidebar to add its LoRA to the selected stack. **Expand** and the node picker offer **List** and **Tiles**, where you can click a result to add it. Click its title or **See** to view and edit its full card.
 
 Use the category button on a result or **Add to category** on its full card to classify one LoRA. **Group by category** displays category headings. Open a heading’s **Add LoRAs** to search and select a batch. For example, check **Starts with**, enter `kr2-`, and use **Select visible** to assign the filtered files to Krea2 Turbo. **New category** creates a group when its first LoRAs are assigned.
 

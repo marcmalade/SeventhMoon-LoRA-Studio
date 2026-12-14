@@ -45,7 +45,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
   let familyChoices = [];
   let existingCategories = [];
   let grouped = preferredGrouping;
-  const canUseTiles = expanded || Boolean(choose);
+  const sidebar = !choose && !expanded;
+  const canUseTiles = !sidebar;
   let layout = canUseTiles ? preferredLayout : "list";
   const selectedFamilies = new Set(preferredFamilies);
   const search = el("input", { type: "search", placeholder: "Search LoRAs…", "aria-label": "Search LoRAs" });
@@ -99,7 +100,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
       !choose ? el("a", { href: url("/backup/json"), download: "", textContent: "Export JSON" }) : null,
       !choose ? button("Import backup", () => backupFile.click()) : null,
       !choose ? button("About", about) : null));
-  const expand = !choose && !expanded ? button("Expand", () => {
+  const expand = sidebar ? button("Expand", () => {
     const { dialog } = modal("LoRA Library", "sml-inventory");
     const content = el("div", { className: "sml-library-slot" });
     dialog.append(content);
@@ -234,10 +235,11 @@ export function library(root, { choose, active, expanded = false } = {}) {
       const title = button((card.data.favorite ? "★ " : "") + name, inspect,
         { className: "sml-library-name", title: card.file });
       title.dataset.focusKey = card.id + ":details";
-      const add = card.present ? button("", () => {
+      const add = card.present || sidebar ? button(sidebar ? "+" : "", () => {
         if (choose) choose(card);
         else state.textContent = active?.(card) ? "Added to the active stack." : "Select an SML Power LoRA node first.";
-      }, { className: "sml-library-add-target", title: "Add to stack", "aria-label": "Add " + name + " to stack" }) : null;
+      }, { className: sidebar ? "sml-library-add-button" : "sml-library-add-target", disabled: !card.present,
+        title: "Add to stack", "aria-label": "Add " + name + " to stack" }) : null;
       if (add) add.dataset.focusKey = card.id + ":add";
       const see = button("See", inspect, { title: "Open LoRA card", "aria-label": "See " + name });
       see.dataset.focusKey = card.id + ":see";
@@ -252,14 +254,20 @@ export function library(root, { choose, active, expanded = false } = {}) {
         !card.present ? "File missing" : null].filter(Boolean).join(" · ");
       const fileMetric = mode === "size" ? formatFileSize(card.file_size_bytes) :
         mode === "date" ? formatFileDate(card.file_modified_ms) : "";
-      return el("li", { className: "sml-library-row" }, add, el("span", { className: "sml-list-cover", "aria-hidden": "true" }, cover),
+      const row = el("li", { className: sidebar ? "sml-library-row sml-library-row-sidebar" : "sml-library-row" }, sidebar ? null : add,
+        el("span", { className: "sml-list-cover", "aria-hidden": "true" }, cover),
         el("div", { className: "sml-list-details" }, title, el("span", { className: "sml-muted", textContent: details }),
           fileMetric ? el("span", { className: "sml-file-metric", textContent: fileMetric }) : null),
         el("div", { className: "sml-library-card-actions" }, !choose && layout === "list" ? button("⧉", async () => {
           try { await copy(card.file); state.textContent = "Filename copied."; }
           catch (error) { state.textContent = error.message; }
         }, { className: "sml-text-button sml-copy-name", title: "Copy filename", "aria-label": "Copy filename for " + name }) : null,
-        categorize, see));
+        categorize, see),
+        sidebar ? add : null);
+      if (sidebar && card.present) row.onclick = (event) => {
+        if (!event.target.closest("button")) add.click();
+      };
+      return row;
     };
     const grid = (cardsInGroup) => el("ul", { className: "sml-library-cards" + (layout === "tiles" ? " sml-library-tiles" : "") },
       cardsInGroup.map(renderCard));

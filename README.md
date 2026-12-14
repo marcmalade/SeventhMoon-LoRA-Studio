@@ -30,7 +30,7 @@
 1. In **ComfyUI Manager**, search for **Seventh Moon LoRA Studio** or `seventh-moon-lora-studio` and install the pack.
 2. Restart ComfyUI. Open **SML LoRA Library** in the sidebar or find **SML Power LoRA** under **Seventh Moon Labs** in the node menu.
 
-To install **v0.5.0** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.0 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.0/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
+To install **v0.5.1** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.1 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.1/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
 
 ---
 
@@ -38,7 +38,7 @@ To install **v0.5.0** directly, use its release ZIP. The user guide covers ZIP, 
 
 1. Put the LoRA in one of ComfyUI’s configured `loras` folders.
 2. Open **SML LoRA Library** or **+ Add LoRA** and choose **File date · newest first**. Reach the latest files without searching by filename or scrolling through the collection. Run **Tools → Rescan files** if a new file hasn’t appeared yet.
-3. Click the row or tile to add it to the selected stack. Open the title or **See** to view and edit the full card.
+3. Click the row or tile to add the LoRA. In the sidebar, you can also use its **+** button. Click the title or **See** to view and edit the full card.
 
 The list jumps to the top when you change the sort and shows each file’s modification date in date mode. The browser remembers your choice for the sidebar and picker. If a copy preserves an older timestamp, the library sorts it by that timestamp.
 
@@ -84,7 +84,7 @@ Group rows into collapsible categories when the stack gets busy. Use **Stack opt
 
 ### See it in action
 
-Select the **SML Power LoRA** node and click a row or tile in the sidebar library to add it. Click its title or **See** to open the full card. This earlier demo shows two adapters going into the same stack.
+Select the **SML Power LoRA** node, then click **+** or the row in the sidebar library. Click its title or **See** to open the full card. This demo shows two adapters going into the same stack.
 
 <p align="center">
   <a href="docs/media/library-to-stack.mp4"><img src="docs/media/library-to-stack.webp" width="600" alt="DC Organic Mechanical and DC Dark Fantasy Style 11 are added from the sidebar to the selected LoRA stack."></a>
@@ -319,6 +319,6 @@ The featured LoRAs are free downloads by **[dkpc69](https://civitai.com/user/dkp
 
 ## Project links
 
-[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.0 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.0) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
+[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.1 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.1) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
 
 Made by **Seventh Moon Labs**.
