@@ -30,7 +30,7 @@
 1. In **ComfyUI Manager**, search for **Seventh Moon LoRA Studio** or `seventh-moon-lora-studio` and install the pack.
 2. Restart ComfyUI. Open **SML LoRA Library** in the sidebar or find **SML Power LoRA** under **Seventh Moon Labs** in the node menu.
 
-To install **v0.5.4** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.4 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.4/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
+To install **v0.5.5** directly, use its release ZIP. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.5 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.5/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
 
 ---
 
@@ -109,7 +109,8 @@ Select the **SML Power LoRA** node, then click **+** or the row in the sidebar l
 | **+ Add LoRA / row name** | Add another adapter or click the row’s name to swap it. The replacement starts with its own defaults and keeps the row’s on/off state. |
 | **Strength** | New rows use the card’s recommended strength or start at `1`. Use the arrows to adjust MODEL and CLIP separately in steps of `0.05`. You can still type a precise value, including negative values and zero. |
 | **ⓘ / Selected triggers** | Inspect the LoRA and tick the words you want downstream. The optional string output combines the selected words from enabled rows. Click a trigger or use **Copy selected**. |
-| **Row … → Move up / Move down / Remove from stack** | Change the application order or take a row out of this stack. |
+| **Row … → Move up / Move down** | Change the application order. |
+| **Row trash button** | Remove the LoRA from this stack. |
 | **Row … → Set category** | Assign a category inside this workflow. The card keeps its own library category. |
 | **Stack options → Group by category / Show application order** | Switch between collapsible categories and the flat application order. Use **Expand all groups** or **Collapse all groups** when multiple groups are available. |
 
@@ -142,35 +143,37 @@ For a single workflow, saving the workflow also saves its stack. Use the Model a
 
 <p align="justify">Browse ComfyUI’s LoRA folders and subfolders from the sidebar or node picker. Combine search and filters to narrow a large library to the styles, characters, or model families you want to test.</p>
 
+The sidebar **+** and result rows can send LoRAs to the only loader in the current graph without selecting it. With several loaders, Studio uses the selected loader or the last one used. If a target is still ambiguous, Studio asks you to choose.
+
 | Option | What it does |
 | --- | --- |
 | **Search LoRAs** | Match words in the display name, original name, filename, base model, author, category, or tags. |
 | **Filters → Base models** | Search the public Civitai model list and local model names by prefix. Type `kr` for Krea and Kroma options. Check multiple models to include matches for any of them. |
-| **Filters → Categories** | Select one or more categories, including **Artistic**, **Character**, **NSFW**, **Styles**, and **Unassigned**. Combine with the base model filter to require a match in both. |
+| **Categories** | Search and check one or more categories in the toolbar menu. The default categories are **Artistic**, **Characters**, **NSFW**, and **Styles**. Use **Unassigned** to find LoRAs with no categories. |
 | **Filters → Any source** | Show Local, Private, Civitai, or Mixed cards. |
 | **Filters → Hidden categories** | Hide selected categories by default in the library and the node picker, including from search. The choice is saved in this browser. Use **Show hidden categories** to reveal them in the current view. |
 | **Filters → Favorites / Has a prompt** | See your starred shortlist or cards with a saved positive or negative default prompt. |
 | **Expand** | Open the library in a larger window and switch between **List** and portrait **Tiles**. The node picker offers the same layouts. Tiles show the entire preview at its original proportions. |
 | **Group by…** | Group by base model, category, or both in either order. Use **Add LoRAs** beside a category to assign a batch, or **Assign LoRAs** in **Unassigned**. |
-| **New category / Add to category** | Create a category with a selection of LoRAs, or use the category button on a row or the full card to assign one LoRA. |
+| **+ New Category / ×** | Create a category from the last row of the menu. Use the **×** next to a category and confirm to remove it from the library. LoRAs keep any other categories. |
 | **Open a card / Copy filename** | Click a result name to inspect its card. Use the sidebar’s copy icon to copy the relative filename. |
 | **Tools → Rescan files** | Refresh the catalog after adding, moving, replacing, or removing files. |
 
-To batch-categorize uncategorized files with a shared filename prefix, open **Unassigned → Assign LoRAs** and choose a destination such as **Styles**. Check **Starts with**, enter the prefix, then click **Select visible** and **Assign selected LoRAs**.
+Open **Category** on a row or **Categories** on a full card, check the categories you want, and click **Apply**. The same LoRA can appear in several category groups. To categorize several uncategorized files together, open **Unassigned → Assign LoRAs**, choose one or more categories, and select the files.
 
 Click outside a Studio dialog or use its **×** to close it.
 
 <p align="center">
-  <img src="docs/media/v050-library-tiles.webp" width="760" alt="The expanded library grouped by category and then by base model.">
+  <img src="docs/media/v050-library-tiles.webp" width="760" alt="The same LoRA shown in two category groups in the expanded library.">
 </p>
 <p align="center">
-  <img src="docs/media/v050-category-batch.webp" width="600" alt="Two uncategorized LoRAs selected for batch assignment to Styles.">
+  <img src="docs/media/v050-category-batch.webp" width="600" alt="Two uncategorized LoRAs selected for batch assignment to Characters and Styles.">
 </p>
 
 ---
 
 <p align="center">
-  <img src="docs/media/picker-filters.webp" width="600" alt="Search the base model checklist by prefix and combine it with category filters.">
+  <img src="docs/media/picker-filters.webp" width="600" alt="Search and check category filters in the library menu, with New Category in the last row.">
 </p>
 <p align="center">
   <img src="docs/media/picker-search.webp" width="600" alt="Search results in the Add LoRA picker with a thumbnail and source beside each match.">
@@ -196,7 +199,7 @@ Click outside a Studio dialog or use its **×** to close it.
 | Option | What it does |
 | --- | --- |
 | **Details** | Check the file path, file size, modification date, original name, version, tags, description, and notes when available. |
-| **Edit** | Set the base model and the LoRA category independently. Pick a category such as **Artistic**, **Character**, **NSFW**, or **Styles**, or type a new one. |
+| **Edit** | Set the base model and the LoRA’s categories independently. The category menu lets you check existing categories or create a new one. |
 | **Edit → More fields** | Edit the original name, version, author, description, tags, and trigger words. Enter tags on separate lines, then add or remove trigger entries as needed. |
 | **Source** | **Automatic** uses the card’s detected source. You can also set **Private**, **Civitai**, or **Mixed** yourself. Explicitly marking a card **Private** skips background Civitai lookup for that file. |
 | **↺ / Save now** | Restore an overridden field to its imported or default value. Edits autosave, and **Save now** saves immediately or retries a failed save. |
@@ -328,6 +331,6 @@ The featured LoRAs are free downloads by **[dkpc69](https://civitai.com/user/dkp
 
 ## Project links
 
-[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.4 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.4) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
+[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.5 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.5) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
 
 Made by **Seventh Moon Labs**.

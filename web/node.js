@@ -4,7 +4,7 @@ import { button, categoryField, categoryName, display, el, modal, promptField, r
 
 const nodeControls = new WeakMap();
 const nodeMenus = new WeakMap();
-let lastNode;
+const lastNodes = new WeakMap();
 let catalogueRequest;
 const defaultLayout = () => ({ grouped: false, collapsed: [] });
 
@@ -58,13 +58,34 @@ function nodeMenu(anchor, label, content) {
   panel.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
 }
 
-export function addToActiveNode(app, card) {
-  const selected = Object.values(app.canvas?.selected_nodes || {});
-  const node = selected.length === 1 ? selected[0] : selected.length === 0 ? lastNode : null;
-  const controls = node?.graph && nodeControls.get(node);
-  if (!controls || !card.present) return false;
-  controls.add(card);
-  return true;
+export async function addToActiveNode(app, card) {
+  const graph = app.canvas?.graph ?? app.graph;
+  const loaders = (graph?.nodes ?? graph?._nodes ?? []).filter((node) => nodeControls.has(node));
+  if (!card.present || !loaders.length) return false;
+  const selected = new Set([...Object.values(app.canvas?.selected_nodes ?? {}), ...(app.canvas?.selectedItems ?? [])]);
+  const selectedLoaders = loaders.filter((node) => selected.has(node));
+  const targets = selectedLoaders.length ? selectedLoaders : loaders;
+  const last = lastNodes.get(graph);
+
+  function add(node) {
+    if (node.graph !== graph) return false;
+    nodeControls.get(node).add(card);
+    lastNodes.set(graph, node);
+    return true;
+  }
+
+  if (targets.length === 1) return add(targets[0]);
+  if (targets.includes(last)) return add(last);
+
+  const { dialog } = modal("Choose a LoRA loader", "sml-small");
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(null), { once: true });
+    dialog.append(el("div", { className: "sml-form" }, targets.map((node) =>
+      button(`${node.title || "SML Power LoRA"} · #${node.id}`, () => {
+        resolve(add(node));
+        dialog.close();
+      }))));
+  });
 }
 
 export function installWidget(node) {
@@ -91,7 +112,10 @@ export function installWidget(node) {
   const add = button("+ Add LoRA", () => pickLoRA(addCard), { className: "sml-node-add" });
   host.append(el("div", { className: "sml-node-header" }, heading,
     el("div", { className: "sml-actions" }, add, options)), rows, info);
-  host.addEventListener("pointerdown", (event) => { lastNode = node; event.stopPropagation(); });
+  host.addEventListener("pointerdown", (event) => {
+    if (node.graph) lastNodes.set(node.graph, node);
+    event.stopPropagation();
+  });
   host.addEventListener("keydown", (event) => event.stopPropagation());
   host.addEventListener("wheel", (event) => {
     if (rows.scrollHeight > rows.clientHeight && rows.contains(event.target)) event.stopPropagation();
@@ -171,12 +195,13 @@ export function installWidget(node) {
       commit();
     }), { className: "sml-node-name", title: card?.present === false ? `File missing · ${row.file}` : row.file });
     const open = button("ⓘ", () => openRow(row), { className: "sml-node-icon sml-node-info", title: "LoRA details", "aria-label": `Inspect ${label}` });
-    const grouped = state.layout.grouped;
     const classes = ["sml-node-row", withClip && "sml-row-clip", card?.present === false && "sml-missing"];
     return el("div", { className: classes.filter(Boolean).join(" ") },
       active, changeFile, strength, clipStrength, open,
       button("…", (event) => openRowOptions(event.currentTarget, row, label), { className: "sml-node-icon", title: "LoRA options",
-        "aria-label": `Options for ${label}`, "aria-expanded": "false" }));
+        "aria-label": `Options for ${label}`, "aria-expanded": "false" }),
+      button("🗑︎", () => removeRow(row), { className: "sml-node-icon sml-node-trash", title: "Remove from stack",
+        "aria-label": `Remove ${label} from stack` }));
   }
 
   function strengthControl(row, field, label, branch) {
@@ -322,7 +347,7 @@ export function installWidget(node) {
       button("Move up", () => { close(); move(index, -1); }, { disabled: index <= 0 }),
       button("Move down", () => { close(); move(index, 1); }, { disabled: index >= state.rows.length - 1 }),
       button("Set category", () => { close(); editRowCategory(row, label); }),
-      button("Remove from stack", () => { close(); state.rows.splice(index, 1); commit(); }, { className: "sml-node-remove" })]);
+      button("Remove from stack", () => { close(); removeRow(row); }, { className: "sml-node-remove" })]);
   }
 
   function editRowCategory(row, label) {
@@ -348,6 +373,19 @@ export function installWidget(node) {
     const destination = index + delta;
     [state.rows[index], state.rows[destination]] = [state.rows[destination], state.rows[index]];
     commit();
+  }
+
+  function removeRow(row) {
+    const index = state.rows.indexOf(row);
+    if (index < 0) return;
+    const focused = document.activeElement?.closest(".sml-node-row");
+    const position = [...rows.querySelectorAll(".sml-node-row")].indexOf(focused);
+    state.rows.splice(index, 1);
+    commit();
+    if (position >= 0) {
+      const buttons = rows.querySelectorAll(".sml-node-trash");
+      (buttons[Math.min(position, buttons.length - 1)] ?? add).focus({ preventScroll: true });
+    }
   }
 
   function commit(redraw = true) {

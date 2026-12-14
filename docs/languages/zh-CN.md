@@ -134,7 +134,7 @@
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="按基础模型和类别筛选。">
+  <img src="../media/picker-filters.webp" width="600" alt="用于搜索、选择和创建类别的菜单。">
 </p>
 
 <p align="center">

@@ -5,7 +5,8 @@ import json
 import uuid
 from zipfile import ZIP_STORED, BadZipFile, ZipFile
 
-from .catalog import FIELDS, ID, dump, file_name, now, parse_stack, valid_fields
+from .catalog import (FIELDS, ID, card_categories, dump, file_name, now, parse_stack, read_category_names,
+                      require_category_name, save_category_names, valid_fields)
 from .civitai import API_HOSTS, IMAGE_HOSTS, allowed, image_key, number
 from .media import IMAGE_CONTENT_TYPES, MAX_IMAGE, VIDEO_CONTENT_TYPES, generation_data
 
@@ -28,7 +29,8 @@ def snapshot(catalog):
                 entry["remote_generation"] = json.loads(entry["remote_generation"])
         presets = [{"name": row["name"], "stack": json.loads(row["stack"])}
                    for row in conn.execute("SELECT * FROM presets ORDER BY name")]
-    return {"format": "seventh-moon-lora-studio", "version": 1, "loras": models, "presets": presets}
+        categories = read_category_names(conn)
+    return {"format": "seventh-moon-lora-studio", "version": 1, "loras": models, "presets": presets, "categories": categories}
 
 
 def serialize(catalog, media, target=None):
@@ -73,6 +75,10 @@ def restore_data(catalog, media, raw, archive=None):
             data.get("version") != 1 or not isinstance(data.get("loras"), list) or
             not isinstance(data.get("presets"), list)):
         raise ValueError("Unsupported Seventh Moon backup format.")
+    categories = data.get("categories", [])
+    if not isinstance(categories, list):
+        raise ValueError("Invalid categories in backup.")
+    category_names = [require_category_name(name, maximum=65536) for name in categories]
     available = set(archive.namelist()) if archive else set()
     blobs = {}
 
@@ -151,19 +157,25 @@ def restore_data(catalog, media, raw, archive=None):
     ids = {}
     file_count = 0
     with catalog.connection(write=True) as conn:
+        save_category_names(conn, category_names)
         for old_id, name, overrides, remote, entries, cover in models:
             row = conn.execute("SELECT * FROM loras WHERE id=? OR path=? ORDER BY (id=?) DESC LIMIT 1",
                                (old_id, name, old_id)).fetchone()
             key = row["id"] if row else old_id
             ids[old_id] = key
+            merged = overrides
             if row:
-                merged = overrides | json.loads(row["user_overrides"])
+                local = json.loads(row["user_overrides"])
+                if "category" in local or "categories" in local:
+                    overrides = {field: value for field, value in overrides.items() if field not in {"category", "categories"}}
+                merged = overrides | local
                 remote = json.loads(row["remote_metadata"]) or remote
                 conn.execute("UPDATE loras SET user_overrides=?,remote_metadata=?,updated=? WHERE id=?",
                              (dump(merged), dump(remote), now(), key))
             else:
                 conn.execute("INSERT INTO loras(id,path,updated,user_overrides,remote_metadata) VALUES (?,?,?,?,?)",
                              (key, name, now(), dump(overrides), dump(remote)))
+            save_category_names(conn, card_categories(merged, remote))
             existing = {entry["id"]: entry for entry in conn.execute(
                 "SELECT * FROM media WHERE lora_id=? ORDER BY position,id", (key,))}
             # Match alternate identities only against unclaimed destination entries, not

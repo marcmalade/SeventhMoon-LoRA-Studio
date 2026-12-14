@@ -4,12 +4,16 @@ import { baseModels } from "./civitai-models.js";
 export const origins = [["Privé", "Private"], ["Civitai", "Civitai"], ["Hybride", "Mixed"]];
 export const originLabel = (value) => origins.find(([key]) => key === value)?.[1] || value;
 export const cardSource = (card) => card.unlinked && card.data.origin === "Privé" ? "Local" : originLabel(card.data.origin);
-export const defaultCategories = ["Artistic", "Character", "NSFW", "Styles"];
+export const defaultCategories = ["Artistic", "Characters", "NSFW", "Styles"];
 export const display = (card) => card.data.display_name || card.data.name || card.file;
 export const url = (path) => api.apiURL(`/sml-lora${path}`);
 
 export function categoryName(value) {
-  return typeof value === "string" && /^krea[\s_-]*2(?:[\s_-]*turbo)?$/i.test(value.trim()) ? "Krea 2" : value;
+  if (typeof value !== "string") return value;
+  const name = value.trim();
+  if (name.toLowerCase() === "character") return "Characters";
+  if (/^krea[\s_-]*2(?:[\s_-]*turbo)?$/i.test(name)) return "Krea 2";
+  return defaultCategories.find((preset) => preset.toLowerCase() === name.toLowerCase()) ?? name;
 }
 
 const fileDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });

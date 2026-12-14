@@ -307,6 +307,30 @@ class CatalogTest(Storage, unittest.TestCase):
         self.assertEqual(stack["rows"][0]["strength"], 0.6)
         self.assertEqual(stack["layout"]["collapsed"], ["Krea 2", "Macro Studio"])
 
+    def test_multiple_categories_survive_deletion_reopen_and_backup(self):
+        self.assertEqual(self.catalog.categories(), ["Artistic", "Characters", "NSFW", "Styles"])
+        second_file = self.folders.root / "other.safetensors"
+        second_file.write_bytes(b"synthetic second file")
+        self.catalog.scan(force=True)
+        other = self.catalog.get_by_path(second_file.name)["id"]
+        self.catalog.create_category("Empty collection")
+        self.catalog.edit(self.key, {"category": "Character", "notes": "Personal note"})
+        self.catalog.assign_category([self.key, other], "Styles")
+        self.assertEqual(self.catalog.get(self.key)["data"]["categories"], ["Characters", "Styles"])
+        self.assertEqual(self.catalog.delete_category("Styles"), {"updated": 1})
+        self.assertEqual(self.catalog.get(self.key)["data"]["categories"], ["Characters"])
+        self.assertEqual(self.catalog.get(self.key)["data"]["notes"], "Personal note")
+        self.assertEqual(self.catalog.get(other)["data"]["categories"], [])
+        self.assertNotIn("Styles", Catalog(self.root / "data", self.folders).categories())
+
+        target = Catalog(self.root / "category-import", self.folders)
+        archive = self.root / "categories.zip"
+        backup.serialize(self.catalog, self.media, archive)
+        backup.restore(target, Media(target), archive, True)
+        self.assertIn("Empty collection", target.categories())
+        self.assertEqual(target.get_by_path("other.safetensors")["data"]["categories"], [])
+        self.assertEqual(target.get_by_path(self.catalog.get(self.key)["file"])["data"]["categories"], ["Characters"])
+
     def test_civitai_association_checks_hosts(self):
         self.assertEqual(association("https://civitai.com/models/71/name?modelVersionId=42"), "model-versions/42")
         self.assertEqual(association("42"), "model-versions/42")
@@ -357,7 +381,15 @@ class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status, 200)
                 self.assertEqual(await response.json(), {"updated": expected})
             listing = await client.get("/sml-lora/catalog")
-            self.assertEqual({card["data"]["category"] for card in await listing.json()}, {"Krea 2"})
+            memberships = {card["id"]: card["data"]["categories"] for card in await listing.json()}
+            self.assertEqual(memberships, {self.key: ["Original", "Krea 2"], other: ["Krea 2"]})
+            change = await client.patch(f"/sml-lora/cards/{self.key}/categories", headers=headers,
+                                        json={"add": ["Characters"], "remove": ["Original"]})
+            self.assertEqual((await change.json())["data"]["categories"], ["Krea 2", "Characters"])
+            deleted = await client.delete("/sml-lora/categories", headers=headers, json={"category": "Krea 2"})
+            self.assertEqual(await deleted.json(), {"updated": 1})
+            self.assertEqual(self.catalog.get(self.key)["data"]["categories"], ["Characters"])
+            self.assertEqual(self.catalog.get(other)["data"]["categories"], [])
             self.assertEqual(self.catalog.get(self.key)["data"]["notes"], "Keep these notes")
 
     async def test_local_upload_of_cached_civitai_image_has_its_own_slot(self):

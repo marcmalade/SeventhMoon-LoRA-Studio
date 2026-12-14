@@ -73,9 +73,25 @@ def register(routes, catalog):
     async def cards(request):
         return await asyncio.to_thread(catalog.cards)
 
+    @route("GET", "/categories")
+    async def categories(request):
+        return await asyncio.to_thread(catalog.categories)
+
+    @route("POST", "/categories")
+    async def create_category(request):
+        data = await object_body(request)
+        return await asyncio.to_thread(catalog.create_category, data.get("category"))
+
+    @route("DELETE", "/categories")
+    async def delete_category(request):
+        data = await object_body(request)
+        return await asyncio.to_thread(catalog.delete_category, data.get("category"))
+
     @route("POST", "/categories/assign")
     async def assign_category(request):
         data = await object_body(request)
+        if "categories" in data:
+            return await asyncio.to_thread(catalog.change_categories, data.get("ids"), data["categories"], [])
         return await asyncio.to_thread(catalog.assign_category, data.get("ids"), data.get("category"))
 
     @route("POST", "/scan")
@@ -95,6 +111,13 @@ def register(routes, catalog):
     @route("PATCH", "/cards/{key}")
     async def edit(request):
         return await asyncio.to_thread(catalog.edit, request.match_info["key"], await request.json())
+
+    @route("PATCH", "/cards/{key}/categories")
+    async def edit_categories(request):
+        key = request.match_info["key"]
+        data = await object_body(request)
+        await asyncio.to_thread(catalog.change_categories, [key], data.get("add"), data.get("remove"))
+        return await asyncio.to_thread(catalog.get, key)
 
     @route("POST", "/cards/{key}/relink")
     async def relink(request):

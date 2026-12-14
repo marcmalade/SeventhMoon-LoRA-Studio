@@ -32,7 +32,7 @@ Pour installer directement la v0.4.3, utilise le ZIP de la version. Le guide cou
 
 1. Place le fichier dans l’un des dossiers `loras` configurés dans ComfyUI.
 2. Ouvre **SML LoRA Library** ou **+ Add LoRA**, puis choisis **File date · newest first**. Tu accèdes aux fichiers récents sans chercher leur nom ni faire défiler la collection. Si un fichier n’apparaît pas, lance **Tools → Rescan files**.
-3. Clique sur la ligne ou la tuile dans la bibliothèque ou le sélecteur pour ajouter le LoRA au node sélectionné. Le titre et **See** ouvrent sa fiche.
+3. Clique sur une ligne ou une tuile pour ajouter le LoRA au loader. Le **+** de la bibliothèque latérale fonctionne aussi quand le loader est désélectionné. Le titre et **See** ouvrent la fiche.
 
 La liste remonte en haut après un changement de tri et affiche la date de modification de chaque fichier. Le navigateur mémorise ce choix pour la bibliothèque et le sélecteur. Si une copie conserve une ancienne date de modification, c’est cette date qui sert au tri.
 
@@ -77,7 +77,7 @@ Crée des groupes repliables avec **Stack options → Group by category** et ret
 
 ### En action
 
-Sélectionne le node, puis clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montre l’ajout, puis zoome sur le node pour régler les forces, déplacer les LoRA et enregistrer et recharger un preset.
+Clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montre l’ajout, puis zoome sur le node pour régler les forces, déplacer les LoRA et enregistrer et recharger un preset.
 
 <p align="center">
   <a href="../media/library-to-stack.mp4"><img src="../media/library-to-stack-preview.gif" width="600" alt="Ajout de DC Sci-Fi Grunge avec le bouton plus de la barre latérale, puis gros plan sur les commandes de la pile."></a>
@@ -96,7 +96,7 @@ Sélectionne le node, puis clique sur **+** ou sur la ligne dans la bibliothèqu
 - **+ Add LoRA** ajoute un adaptateur. Clique sur le nom d’une ligne pour le remplacer avec ses propres valeurs de départ, tout en gardant l’état activé ou désactivé.
 - La **force** commence à la valeur recommandée ou à `1`. Les décimales et valeurs négatives sont acceptées. `0` ignore la branche concernée. **ⓘ → Apply to stack** réapplique la force recommandée sur la branche modèle.
 - Dans **ⓘ**, coche les termes de la sortie **Selected triggers**. Elle regroupe les termes sélectionnés des lignes actives. Clique sur un terme pour le copier ou sur **Copy selected** pour copier la sélection.
-- Le menu de ligne **…** permet aussi de définir une catégorie propre au workflow (**Set category**) ou de retirer la ligne (**Remove from stack**). **Expand all groups** et **Collapse all groups** agissent sur tous les groupes.
+- La corbeille sur chaque ligne retire le LoRA du stack. Le menu **…** propose **Set category** pour définir une catégorie propre au workflow. **Expand all groups** et **Collapse all groups** agissent sur tous les groupes.
 
 
 </div>
@@ -130,15 +130,15 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 
 - **Search LoRAs** recherche dans les noms, le fichier, le modèle de base, l’auteur, la catégorie et les tags.
 - **Filters → Base models** permet de chercher par début de nom dans les modèles publics de Civitai et les noms de modèles locaux. Tape `kr` pour retrouver Krea et Kroma, puis coche les modèles à afficher. Le navigateur mémorise la sélection.
-- Dans **Filters → Categories**, coche plusieurs catégories ou choisis **Unassigned** pour retrouver les fiches sans catégorie. **Assign LoRAs** dans ce groupe permet de les classer en lot.
-- Dans **Edit**, renseigne le modèle de base et la catégorie séparément. **Artistic**, **Character**, **NSFW** et **Styles** sont proposés. **Group by…** permet d’afficher les résultats par modèle, par catégorie ou par les deux.
+- Dans le menu **Categories** de la barre d’outils, recherche et coche les catégories à afficher. **Unassigned → Assign LoRAs** permet de classer plusieurs fiches sans catégorie en une fois.
+- Le bouton **Category** d’un LoRA ouvre une liste à cocher avec **Artistic**, **Characters**, **NSFW**, **Styles** et la commande **+ New Category** en dernière ligne. Lorsqu’une catégorie est supprimée, les LoRA gardent leurs autres catégories et ne passent dans **Unassigned** que s’il n’en reste aucune.
 - Filtre aussi par source (Local, Private, Civitai ou Mixed), favori ou présence d’un prompt positif ou négatif.
-- **Expand** agrandit la bibliothèque. Le nom ouvre la fiche, l’icône de copie récupère le chemin relatif du fichier et **Rescan files** actualise le catalogue.
+- **Expand** agrandit la bibliothèque. Le **+** de la barre latérale envoie le LoRA au seul loader du graphe même s’il est désélectionné. Avec plusieurs loaders, Studio cherche une destination parmi le node sélectionné et le dernier utilisé, ou te laisse choisir. **Rescan files** actualise le catalogue.
 
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Filtres par familles de modèles et par catégories.">
+  <img src="../media/picker-filters.webp" width="600" alt="Menu des catégories avec recherche, cases à cocher et création d’une catégorie.">
 </p>
 
 <p align="center">

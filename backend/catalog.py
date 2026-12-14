@@ -17,9 +17,10 @@ PROMPT_FIELDS = {"default_prompt", "default_negative_prompt"}
 TEXT_FIELDS = PROMPT_FIELDS | {
     "name", "display_name", "version", "author", "category", "description", "notes",
 }
-FIELDS = TEXT_FIELDS | {"type", "origin", "triggers", "strength", "tags", "favorite"}
+FIELDS = TEXT_FIELDS | {"categories", "type", "origin", "triggers", "strength", "tags", "favorite"}
 ID = re.compile(r"[a-f0-9]{32}\Z")
 KREA_CATEGORY = re.compile(r"krea[\s_-]*2(?:[\s_-]*turbo)?", re.IGNORECASE)
+DEFAULT_CATEGORIES = ("Artistic", "Characters", "NSFW", "Styles")
 GALLERY_LIMIT = 15
 GALLERY_ORDER = """(id=?) DESC, (source='local') DESC, (generation<>'{}' OR caption<>'') DESC,
                    (kind='video') DESC, position,id"""
@@ -89,11 +90,49 @@ def file_details(row):
 
 
 def category_name(value):
-    return "Krea 2" if isinstance(value, str) and KREA_CATEGORY.fullmatch(value.strip()) else value
+    if not isinstance(value, str):
+        return value
+    name = value.strip()
+    if name.casefold() == "character":
+        return "Characters"
+    if KREA_CATEGORY.fullmatch(name):
+        return "Krea 2"
+    return next((preset for preset in DEFAULT_CATEGORIES if preset.casefold() == name.casefold()), name)
 
 
 def normalize_card_category(data):
-    return data | {"category": category_name(data["category"])} if "category" in data else data
+    category_fields = {}
+    if "category" in data:
+        category_fields["category"] = category_name(data["category"])
+    if isinstance(data.get("categories"), list):
+        category_fields["categories"] = card_categories(data, {})
+    return data | category_fields
+
+
+def card_categories(overrides, remote):
+    source = overrides if "category" in overrides or "categories" in overrides else remote
+    names = source.get("categories", [source.get("category")])
+    return list(dict.fromkeys(name for value in (names or []) if (name := category_name(value))))
+
+
+def set_categories(data, names):
+    data.pop("category", None)
+    data["categories"] = names
+
+
+def save_category_names(conn, names):
+    conn.executemany("INSERT OR IGNORE INTO categories(name) VALUES (?)",
+                     ((name,) for value in names if (name := category_name(value))))
+
+
+def read_category_names(conn):
+    return [row["name"] for row in conn.execute("SELECT name FROM categories ORDER BY name COLLATE NOCASE")]
+
+
+def require_category_name(value, maximum=120):
+    if not isinstance(value, str) or not 1 <= len(value.strip()) <= maximum:
+        raise ValueError(f"Enter a category name of 1–{maximum} characters.")
+    return category_name(value)
 
 
 def valid_fields(data):
@@ -105,6 +144,9 @@ def valid_fields(data):
         valid = True
         if key in TEXT_FIELDS:
             valid = isinstance(value, str) and len(value) <= 65536
+        elif key == "categories":
+            valid = isinstance(value, list) and len(value) <= 2000 and all(
+                isinstance(item, str) and 1 <= len(item.strip()) <= 65536 for item in value)
         elif key in {"triggers", "tags"}:
             valid = isinstance(value, list) and len(value) <= 2000 and all(
                 isinstance(item, str) and len(item) <= 4096 for item in value
@@ -200,8 +242,18 @@ class Catalog:
                                 version = 2
                             if version == 2:
                                 conn.execute("ALTER TABLE media ADD COLUMN remote_generation TEXT NOT NULL DEFAULT '{}'")
-                                conn.execute("PRAGMA user_version=3")
-                            elif version != 3:
+                                version = 3
+                            if version == 3:
+                                conn.execute("CREATE TABLE categories (name TEXT PRIMARY KEY NOT NULL)")
+                                save_category_names(conn, DEFAULT_CATEGORIES)
+                                save_category_names(conn, (
+                                    name
+                                    for row in conn.execute("SELECT user_overrides, remote_metadata FROM loras")
+                                    for name in card_categories(json.loads(row["user_overrides"]), json.loads(row["remote_metadata"]))
+                                ))
+                                conn.execute("PRAGMA user_version=4")
+                                version = 4
+                            if version != 4:
                                 raise ValueError("Unsupported catalog version.")
                             if "kind" not in {row[1] for row in conn.execute("PRAGMA table_info(media)")}:
                                 conn.execute("ALTER TABLE media ADD COLUMN kind TEXT NOT NULL DEFAULT 'image'")
@@ -292,6 +344,11 @@ class Catalog:
         if remote.get("version_id") and (local or local_media):
             merged["origin"] = "Hybride"
         merged.update(local)
+        merged["categories"] = card_categories(local, remote)
+        if merged["categories"]:
+            merged["category"] = merged["categories"][0]
+        else:
+            merged.pop("category", None)
         return {"id": row["id"], "file": row["path"], "present": bool(row["present"]),
                 "cover": row["cover"], "updated": row["updated"], "data": merged,
                 "user_overrides": local, "remote_metadata": remote,
@@ -356,29 +413,76 @@ class Catalog:
     def edit(self, key, data):
         data = valid_fields(data)
         with self.connection(write=True) as conn:
-            merged = normalize_card_category(json.loads(self.row(conn, key)["user_overrides"]))
+            row = self.row(conn, key)
+            merged = normalize_card_category(json.loads(row["user_overrides"]))
+            if "category" in data:
+                merged.pop("categories", None)
+            if "categories" in data:
+                merged.pop("category", None)
             for field, value in data.items():
                 if value is None:
                     merged.pop(field, None)
                 else:
                     merged[field] = value
+            save_category_names(conn, card_categories(merged, json.loads(row["remote_metadata"])))
             conn.execute("UPDATE loras SET user_overrides=?,updated=? WHERE id=?", (dump(merged), now(), key))
         return self.get(key)
 
+    def categories(self):
+        with self.connection() as conn:
+            return read_category_names(conn)
+
+    def create_category(self, category):
+        name = require_category_name(category)
+        with self.connection(write=True) as conn:
+            save_category_names(conn, [name])
+        return {"category": name}
+
+    def delete_category(self, category):
+        name = require_category_name(category, maximum=65536)
+        orphaned = 0
+        with self.connection(write=True) as conn:
+            conn.execute("DELETE FROM categories WHERE name=?", (name,))
+            updated = now()
+            rows = conn.execute("SELECT id, user_overrides, remote_metadata FROM loras").fetchall()
+            for row in rows:
+                overrides = json.loads(row["user_overrides"])
+                remote = json.loads(row["remote_metadata"])
+                local_names, remote_names = card_categories(overrides, {}), card_categories({}, remote)
+                if name not in local_names and name not in remote_names:
+                    continue
+                if card_categories(overrides, remote) == [name]:
+                    orphaned += 1
+                if name in remote_names:
+                    set_categories(remote, [item for item in remote_names if item != name])
+                if name in local_names:
+                    set_categories(overrides, [item for item in local_names if item != name])
+                conn.execute("UPDATE loras SET user_overrides=?,remote_metadata=?,updated=? WHERE id=?",
+                             (dump(overrides), dump(remote), updated, row["id"]))
+        return {"updated": orphaned}
+
     def assign_category(self, keys, category):
+        return self.change_categories(keys, [require_category_name(category)], [])
+
+    def change_categories(self, keys, additions, removals):
         if not isinstance(keys, list) or not keys or any(
             not isinstance(key, str) or not ID.fullmatch(key) for key in keys
         ):
             raise ValueError("Select valid LoRA cards.")
-        if not isinstance(category, str) or not 1 <= len(category.strip()) <= 120:
-            raise ValueError("Enter a category name of 1–120 characters.")
-        category = category_name(category.strip())
+        if not isinstance(additions, list) or not isinstance(removals, list):
+            raise ValueError("Invalid category selection.")
+        additions = [require_category_name(name) for name in additions]
+        removals = {require_category_name(name, maximum=65536) for name in removals}
         changes = []
         with self.connection(write=True) as conn:
+            save_category_names(conn, additions)
             for key in dict.fromkeys(keys):
-                overrides = json.loads(self.row(conn, key)["user_overrides"])
-                if overrides.get("category") != category:
-                    overrides["category"] = category
+                row = self.row(conn, key)
+                overrides = json.loads(row["user_overrides"])
+                current = card_categories(overrides, json.loads(row["remote_metadata"]))
+                names = list(dict.fromkeys([name for name in current if name not in removals] + additions))
+                if names != current:
+                    set_categories(overrides, names)
                     changes.append((dump(overrides), key))
             if changes:
                 updated = now()

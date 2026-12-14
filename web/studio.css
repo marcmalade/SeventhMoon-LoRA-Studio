@@ -166,6 +166,27 @@
 .sml-family-list label:hover { background: var(--sml-hover); border-radius: 4px; }
 .sml-family-status { display: flex; gap: 6px; align-items: center; justify-content: space-between; padding-inline: 3px; }
 .sml-family-status button { min-height: 24px; padding: 2px 4px; }
+.sml-category-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(250px, calc(100vw - 16px));
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--sml-edge);
+  border-radius: 8px;
+  background: var(--sml-panel);
+  color: var(--sml-ink);
+  box-shadow: 0 6px 20px #0007;
+}
+.sml-category-popover:popover-open { display: grid; gap: 5px; }
+.sml-category-menu-list { max-height: min(210px, 30dvh); overflow: auto; overscroll-behavior: contain; }
+.sml-category-menu-row { display: flex; align-items: center; gap: 4px; }
+.sml-category-menu-row:hover { background: var(--sml-hover); border-radius: 4px; }
+.sml-category-menu-row label { flex: 1; min-height: 28px; padding: 3px; cursor: pointer; overflow-wrap: anywhere; }
+.sml-category-menu-row button { min-height: 24px; padding: 2px 6px; }
+.sml button.sml-category-menu-new { text-align: left; }
+.sml-category-popover output:empty { display: none; }
 .sml-library-list { list-style: none; margin: 0; padding: 3px; height: min(58dvh, 590px); overflow: auto; overscroll-behavior: contain; }
 .sml-dialog .sml-library-list { height: clamp(130px, calc(77dvh - 55px), 570px); }
 .sml-sidebar-slot { height: 100%; min-height: 0; }
@@ -260,9 +281,9 @@
 .sml-node-toggle::before { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; background: #888; }
 .sml-node-toggle:checked::before { transform: translateX(11px); background: var(--sml-accent); }
 .sml-node-rows { display: grid; flex: none; align-content: start; gap: 3px; max-height: 252px; overflow: auto; scrollbar-width: thin; }
-.sml-node-row { display: grid; grid-template-columns: 16px minmax(0,1fr) minmax(62px, 22%) repeat(2, 24px); align-items: center; gap: 4px; padding: 0 3px; height: 30px; border-radius: 5px; }
+.sml-node-row { display: grid; grid-template-columns: 16px minmax(0,1fr) minmax(62px, 22%) repeat(3, 24px); align-items: center; gap: 4px; padding: 0 3px; height: 30px; border-radius: 5px; }
 .sml-node-row:hover, .sml-node-row:focus-within { background: #8882; }
-.sml-row-clip { grid-template-columns: 16px minmax(0,1fr) repeat(2, minmax(66px, 19%)) repeat(2, 24px); height: 42px; }
+.sml-row-clip { grid-template-columns: 16px minmax(0,1fr) repeat(2, minmax(66px, 19%)) repeat(3, 24px); height: 42px; }
 .sml-branch-strength { display: grid; text-align: center; gap: 1px; font-size: 9px; color: var(--sml-muted); }
 .sml-strength-box { display: grid; grid-template-columns: minmax(0, 1fr) 17px; align-items: stretch; }
 .sml-strength-buttons { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); }
@@ -279,6 +300,8 @@
 .sml-node :is(button.sml-node-add, button.sml-node-icon, button.sml-node-name) { min-height: 26px; background: transparent; border-color: transparent; }
 .sml-node :is(button.sml-node-add, button.sml-node-icon, button.sml-node-name):hover { background: #8883; }
 .sml-node button.sml-node-icon { width: 24px; padding: 0; color: var(--sml-muted); }
+.sml-node button.sml-node-trash { font-size: 15px; }
+.sml-node button.sml-node-trash:hover { color: #ffb4ad; }
 .sml-node button.sml-node-add { padding: 2px 6px; }
 .sml-node button.sml-node-name { padding: 2px; text-align: left; }
 .sml-node :focus-visible { outline-offset: -2px; }

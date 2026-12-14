@@ -1,6 +1,6 @@
 import { gallery } from "./gallery.js";
-import { categoryNames, editCategory } from "./categories.js";
-import { autoSave, baseModelField, button, cardSource, categoryField, categoryName, copy, display, el,
+import { editCategory } from "./categories.js";
+import { autoSave, baseModelField, button, cardSource, copy, display, el,
   formatFileDate, formatFileSize, modal, origins, request, select, watchCivitai } from "./ui.js";
 
 const jobs = new Map();
@@ -8,7 +8,7 @@ const MAX_IMAGES = 15;
 const fields = [
   ["name", "Original name"], ["display_name", "Display name"], ["type", "Base model"],
   ["version", "Version"], ["author", "Author"], ["origin", "Source"],
-  ["strength", "Recommended strength"], ["category", "Category"],
+  ["strength", "Recommended strength"],
   ["description", "Description"], ["notes", "Private notes"], ["tags", "Tags"],
 ];
 const prompts = [["default_prompt", "Default prompt"], ["default_negative_prompt", "Default negative prompt"]];
@@ -48,7 +48,7 @@ function editCard(card, onSave, existingCategories) {
   const inputs = new Map();
   const grid = el("div", { className: "sml-form-grid" });
   const advanced = el("div", { className: "sml-form-grid" });
-  const quickFields = new Set(["display_name", "type", "category", "strength", "origin", "notes"]);
+  const quickFields = new Set(["display_name", "type", "strength", "origin", "notes"]);
   let saver;
   const reset = (key, field) => Object.hasOwn(card.user_overrides, key) ? button("↺", (event) => {
     event.currentTarget.disabled = true;
@@ -65,8 +65,6 @@ function editCard(card, onSave, existingCategories) {
     } else if (key === "type") {
       ({ input, list: suggestions } = baseModelField(value ?? "", label));
       input.placeholder = "Model or family name";
-    } else if (key === "category") {
-      ({ input, list: suggestions } = categoryField(value ?? "", label, existingCategories));
     } else if (["description", "notes", "tags"].includes(key)) {
       input = el("textarea", { value: Array.isArray(value) ? value.join("\n") : value ?? "", rows: key === "notes" ? 2 : 3 });
     } else {
@@ -77,7 +75,6 @@ function editCard(card, onSave, existingCategories) {
       if (key === "origin") return input.value || null;
       if (key === "strength") return input.value === "" ? null : Number(input.value);
       if (key === "tags") return input.value.split("\n").map((tag) => tag.trim()).filter(Boolean);
-      if (key === "category") return categoryName(input.value.trim()) || null;
       if (key === "type" || key === "display_name") return input.value.trim() || null;
       return input.value;
     };
@@ -89,6 +86,17 @@ function editCard(card, onSave, existingCategories) {
     (quickFields.has(key) ? grid : advanced).append(field);
     inputs.set(key, { input, read });
   }
+  const categoryChoices = new Set(existingCategories);
+  let editedCard = card;
+  const categoryButton = button((card.data.categories.join(", ") || "Unassigned") + " ▾", (event) => {
+    editCategory(event.currentTarget, editedCard, [...categoryChoices], (updated) => {
+      editedCard = updated;
+      for (const name of updated.data.categories) categoryChoices.add(name);
+      categoryButton.textContent = (updated.data.categories.join(", ") || "Unassigned") + " ▾";
+      onSave(updated);
+    });
+  }, { "aria-label": "Categories", "aria-expanded": "false" });
+  grid.append(el("div", { className: "sml-edit-field" }, el("label", {}, "Categories"), categoryButton));
   const words = el("div", { className: "sml-trigger-edit" });
   const readWords = () => [...words.querySelectorAll("textarea")].map((input) => input.value).filter((word) => word.trim());
   function addWord(text = "") {
@@ -259,15 +267,16 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
       const remote = card.remote_metadata;
       heading.textContent = display(card);
       tools.replaceChildren(button("Edit", async () => {
-        const existing = categories ?? await request("/catalog").then(categoryNames).catch(() => []);
-        if (dialog.open) editCard(card, replaceCard, existing);
+        const existing = categories ?? await request("/categories").catch(() => []);
+        if (dialog.open) editCard(card, replaceCard, [...new Set([...existing, ...card.data.categories])]);
       }),
-        button("Add to category", async () => {
+        button("Categories ▾", async (event) => {
+          const trigger = event.currentTarget;
           try {
-            const existing = categories ?? categoryNames(await request("/catalog"));
-            if (dialog.open) editCategory(card, existing, replaceCard);
+            const existing = categories ?? await request("/categories");
+            if (dialog.open) editCategory(trigger, card, [...new Set([...existing, ...card.data.categories])], replaceCard);
           } catch (error) { status(error.message); }
-        }),
+        }, { "aria-label": "Categories", "aria-expanded": "false" }),
         button("Prompts", () => editDefaultPrompts(card, replaceCard)),
         button(meta.favorite ? "★" : "☆", async () => {
           try {
@@ -305,7 +314,7 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
         ["Tags", meta.tags?.join(", ")], ["Description", meta.description], ["Private notes", meta.notes]];
       model.replaceChildren(...[
         el("div", { className: "sml-summary" },
-          el("span", { textContent: [meta.type, meta.category !== meta.type && meta.category, cardSource(card), meta.author]
+          el("span", { textContent: [meta.type, ...meta.categories.filter((name) => name !== meta.type), cardSource(card), meta.author]
             .filter(Boolean).join(" · ") }),
           Number.isFinite(meta.strength) ? strengthActions : null,
           !card.present ? button("Relink missing file", relink) : null),

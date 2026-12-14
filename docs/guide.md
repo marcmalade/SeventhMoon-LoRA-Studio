@@ -43,7 +43,7 @@ Find both nodes under **Seventh Moon Labs**. A prompt is optional for the loader
 
 1. Click **Add LoRA**. The row starts with the card's recommended strength when available, or `1` otherwise.
 2. Use the arrows in each strength field to adjust it in steps of `0.05`, or type an exact value. The Model and CLIP variant gives you independent `MODEL` and `CLIP` values. Set either value to `0` to skip that branch. To reapply the recommended model strength, open `ⓘ` and click **Apply to stack**.
-3. Use the row’s **…** menu to set a workflow category, choose **Move up** or **Move down**, or remove that LoRA. Moving a row changes the application order and keeps its strengths, enabled state, category, and selected triggers. Open **Stack options** and choose **Group by category** for collapsible groups.
+3. Use the row’s trash button to remove its LoRA from the stack. The **…** menu sets a workflow category or moves the row up or down. Moving a row changes the application order and keeps its strengths, enabled state, category, and selected triggers. Open **Stack options** and choose **Group by category** for collapsible groups.
 4. Open **Stack options → Presets → Save current stack** to create a named preset. Select its name from another node on this ComfyUI instance to load it into that node. The workflow also saves its own LoRA paths, enabled states, strengths, order, selected triggers, and grouping. Click outside a menu to close it.
 
 Both variants use ComfyUI's native LoRA loading and match weights against the connected model or text encoder. Use a compatible LoRA for your checkpoint. If a format or adapter requires a dedicated loader, keep that loader in the workflow. SML reports the file name if the selected LoRA applies no native patches. [Native LoRA loaders](https://docs.comfy.org/built-in-nodes/LoraLoader)
@@ -52,17 +52,17 @@ Open workflows saved with older model-specific nodes in ComfyUI and save them ag
 
 ## Library, prompts, and galleries
 
-Open **SML LoRA Library** in the sidebar. The library and picker show LoRAs from ComfyUI's configured `loras` paths, including subdirectories. Use **+** or click a row in the sidebar to add its LoRA to the selected stack. **Expand** and the node picker offer **List** and portrait **Tiles** that show the whole preview at its original proportions. Click a result to add it, or click its title or **See** to view and edit its full card. Click outside a dialog or on its **×** to close it.
+Open **SML LoRA Library** in the sidebar. The library and picker show LoRAs from ComfyUI's configured `loras` paths, including subdirectories. Use **+** or click a sidebar row to add its LoRA to the only SML Power LoRA loader in the current graph, even if it is deselected. With several loaders, Studio uses the selected loader or last one used, and asks you to choose when needed. **Expand** and the node picker offer **List** and portrait **Tiles** that show the whole preview at its original proportions. Click a result to add it, or click its title or **See** to view and edit its full card. Click outside a dialog or on its **×** to close it.
 
-Use **Add to category** on a full card, or open **Edit** to select **Artistic**, **Character**, **NSFW**, or **Styles**. You can also type a new category. The base model is a separate field.
+Use **Category** on a library result or **Categories** on a full card or in **Edit**. Search and check one or more categories, then click **Apply**. **Artistic**, **Characters**, **NSFW**, and **Styles** are available by default. **+ New Category** at the bottom of the menu creates a category.
 
-**Group by…** offers base model and category headings in either order. Open a category heading’s **Add LoRAs** to search and select a batch. In **Unassigned → Assign LoRAs**, select cards and choose an existing category or type a new one.
+**Group by…** offers base model and category headings in either order. A LoRA appears in each of its category groups. Open a category heading’s **Add LoRAs** to assign a batch to that group. In **Unassigned → Assign LoRAs**, select cards and choose one or more destinations.
 
 Open **Filters → Hidden categories**, check the categories to hide, and select **Save visibility**. The browser remembers which categories to omit from the library and picker, including when you search, group results, or choose LoRAs for a batch. Turn on **Show hidden categories** in **Filters** to reveal them in the current view.
 
 Under **Filters → Base models**, type a prefix to narrow the checkbox list. For example, `kr` finds Krea, Krea 2, Krea 2 Turbo, and Kroma. The suggestions include the public Civitai model list, even for models absent from the library, plus model names on local cards. The browser remembers checked models. **Clear** resets the selection. [Civitai base model selector](https://github.com/civitai/civitai/blob/87b6097459a437a668c67b7e562477fcf4c0b8c3/packages/civitai-shared/src/basemodel.constants.ts)
 
-**Filters → Categories** accepts multiple categories. When both filters are in use, a card must match a selected model and a selected category. Check **Unassigned** to show cards with no category and access the **Assign LoRAs** action.
+Open **Categories** in the toolbar to search and check the categories to display. When the base model filter is also active, a card must match a selected model and a selected category. Check **Unassigned** to show cards with no categories. Use the **×** next to a category and confirm to delete it. Cards with other categories remain in those groups. Cards with none move to **Unassigned**.
 
 Use the sort menu next to the result count to sort by display name, file size or file modification date in either direction. Choose **File date · newest first** to see recently modified files at the top. The browser remembers your choice for the library and picker. Use **Tools → Rescan files** to refresh the local file metadata immediately.
 

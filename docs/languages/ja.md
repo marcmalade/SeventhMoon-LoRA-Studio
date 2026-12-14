@@ -134,7 +134,7 @@ SML ノードを選び、サイドバーの **+** または行をクリックし
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="ベースモデルとカテゴリのフィルター。">
+  <img src="../media/picker-filters.webp" width="600" alt="カテゴリを検索、選択、作成するメニュー。">
 </p>
 
 <p align="center">

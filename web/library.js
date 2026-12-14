@@ -1,7 +1,7 @@
 import { openInfo } from "./info.js";
-import { assignCategoryBatch, categoryNames, editCategory, editHiddenCategories, searchText as normalize } from "./categories.js";
+import { assignCategoryBatch, categoryMenu, editCategory, editHiddenCategories, searchText as normalize } from "./categories.js";
 import { baseModelName, baseModelSearch, baseModels } from "./civitai-models.js";
-import { automaticCivitaiEnabled, button, cardSource, categoryName, copy, defaultCategories, display, el, formatFileDate,
+import { automaticCivitaiEnabled, button, cardSource, categoryName, copy, display, el, formatFileDate,
   formatFileSize, imageUrl, modal, origins, request, select, setAutomaticCivitai, url, watchCivitai } from "./ui.js";
 
 const logo = new URL("./logo.png", import.meta.url).href;
@@ -91,8 +91,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
   let lookup;
   let familyChoices = [];
   let familyOptions = [];
-  let categoryChoices = [];
-  let availableCategories = defaultCategories;
+  let availableCategories = [];
   let existingCategories = [];
   const sidebar = !choose && !expanded;
   const canUseTiles = !sidebar;
@@ -117,8 +116,6 @@ export function library(root, { choose, active, expanded = false } = {}) {
   const familyList = el("div", { className: "sml-family-list" });
   const noModels = el("span", { className: "sml-muted", hidden: true, textContent: "No matching base models." });
   const familyStatus = el("span", { className: "sml-muted", role: "status" });
-  const categoryList = el("div", { className: "sml-family-list" });
-  const categoryStatus = el("span", { className: "sml-muted", role: "status" });
   const grouping = select(groupings, preferredGrouping, "Group results");
   function saveGrouping() {
     preferredGrouping = grouping.value;
@@ -134,7 +131,6 @@ export function library(root, { choose, active, expanded = false } = {}) {
       catch { /* The current session keeps the layout. */ }
       render();
     }, { "aria-pressed": String(value === layout) })) : [];
-  const newCategory = button("New category", () => openBatch(""));
   const clearFamilies = button("Clear", () => {
     selectedFamilies.clear();
     for (const input of familyList.querySelectorAll("input")) input.checked = false;
@@ -143,20 +139,28 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }, { className: "sml-text-button", "aria-label": "Clear base model selections" });
   const familyFilter = el("fieldset", { className: "sml-family-filter" }, el("legend", { textContent: "Base models" }),
     familySearch, familyList, noModels, el("div", { className: "sml-family-status" }, familyStatus, clearFamilies));
-  const clearCategories = button("Clear", () => {
-    selectedCategories.clear();
-    for (const input of categoryList.querySelectorAll("input")) input.checked = false;
-    updateFilterCount();
-    render();
-    categoryList.querySelector("input")?.focus();
-  }, { className: "sml-text-button", "aria-label": "Clear category selections" });
-  const categoryFilter = el("fieldset", { className: "sml-family-filter" }, el("legend", { textContent: "Categories" }),
-    categoryList, el("div", { className: "sml-family-status" }, categoryStatus, clearCategories));
+  const categoryFilter = button("Categories ▾", (event) => {
+    filters.open = false;
+    categoryMenu(event.currentTarget, [...existingCategories, ""], selectedCategories, {
+      onChange: () => { updateFilterCount(); render(); },
+      onCreate: async (name) => {
+        await request("/categories", "POST", { category: name });
+        await reloadAfterEdit();
+        state.textContent = "Category created.";
+      },
+      onDelete: async (name) => {
+        const result = await request("/categories", "DELETE", { category: name });
+        selectedCategories.delete(name);
+        await reloadAfterEdit();
+        state.textContent = result.updated ? `${result.updated} moved to Unassigned.` : "Category deleted.";
+      },
+    });
+  }, { "aria-label": "Categories", "aria-expanded": "false" });
   const filterSummary = el("summary", { textContent: "Filters" });
   const manageHidden = button("Hidden categories", () => {
     filters.open = false;
     filterSummary.focus();
-    const previous = hiddenCategories;
+    const previous = new Set(availableCategories.filter((name) => hiddenCategories.has(name)));
     editHiddenCategories(availableCategories, previous, (selected) => {
       const next = new Set(hiddenCategories);
       for (const name of previous) if (!selected.has(name)) next.delete(name);
@@ -168,7 +172,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
     });
   });
   const filters = el("details", { className: "sml-popover sml-library-filters" }, filterSummary,
-    el("div", { className: "sml-filter-panel" }, familyFilter, categoryFilter, origin,
+    el("div", { className: "sml-filter-panel" }, familyFilter, origin,
       el("label", { className: "sml-check" }, favorites, "Favorites"),
       el("label", { className: "sml-check" }, withPrompt, "Has a prompt"), manageHidden, showHiddenOption));
   const tools = el("details", { className: "sml-popover" }, el("summary", { textContent: "Tools" }),
@@ -188,7 +192,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }) : null;
   const assignUnassigned = button("Assign LoRAs", () => openBatch("", true), { hidden: true, "aria-label": "Assign unassigned LoRAs" });
   const panel = el("div", { className: "sml sml-library", lang: "en" },
-    el("div", { className: "sml-library-top" }, search, filters, tools, expand, grouping, newCategory,
+    el("div", { className: "sml-library-top" }, search, filters, categoryFilter, tools, expand, grouping,
       layoutButtons.length ? el("div", { className: "sml-library-layout", role: "group", "aria-label": "Library view" }, layoutButtons) : null),
     el("div", { className: "sml-library-status" }, resultCount, progress, state, assignUnassigned, order),
     list, backupFile);
@@ -210,13 +214,12 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }
 
   function updateFilterCount() {
-    const count = selectedFamilies.size + selectedCategories.size + Number(Boolean(origin.value)) +
+    const count = selectedFamilies.size + Number(Boolean(origin.value)) +
       Number(favorites.checked) + Number(withPrompt.checked) + Number(showHidden.checked);
     filterSummary.textContent = count ? `Filters (${count})` : "Filters";
     familyStatus.textContent = selectedFamilies.size ? `${selectedFamilies.size} selected` : "All base models";
     clearFamilies.disabled = !selectedFamilies.size;
-    categoryStatus.textContent = selectedCategories.size ? `${selectedCategories.size} selected` : "All categories";
-    clearCategories.disabled = !selectedCategories.size;
+    categoryFilter.textContent = selectedCategories.size ? `Categories (${selectedCategories.size}) ▾` : "Categories ▾";
   }
 
   function refreshChoices(list, choices, previous, selected, label, changed) {
@@ -238,7 +241,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
 
   function visibleCards() {
     return showHidden.checked || !hiddenCategories.size ? cards :
-      cards.filter(({ card }) => !hiddenCategories.has(card.data.category));
+      cards.filter(({ categories }) => !categories.some((name) => hiddenCategories.has(name)));
   }
 
   function filterModelChoices() {
@@ -254,14 +257,10 @@ export function library(root, { choose, active, expanded = false } = {}) {
     const unassigned = families.delete("unknown");
     familyOptions = [...families].sort(collator.compare).concat(unassigned ? ["unknown"] : []);
     filterModelChoices();
-    existingCategories = categoryNames(visible.map(({ card }) => card));
-    const choices = [...new Set([...defaultCategories, ...existingCategories])]
-      .filter((name) => showHidden.checked || !hiddenCategories.has(name)).sort(collator.compare);
-    if (visible.some(({ category }) => !category)) choices.push("");
-    for (const name of selectedCategories) if (!choices.includes(name)) selectedCategories.delete(name);
-    categoryChoices = refreshChoices(categoryList, choices, categoryChoices, selectedCategories, (name) => name || "Unassigned",
-      () => { updateFilterCount(); render(); });
-    showHiddenOption.hidden = !hiddenCategories.size;
+    existingCategories = availableCategories.filter((name) => showHidden.checked || !hiddenCategories.has(name));
+    for (const name of selectedCategories) if (name && !existingCategories.includes(name)) selectedCategories.delete(name);
+    showHiddenOption.hidden = !availableCategories.some((name) => hiddenCategories.has(name));
+    if (showHiddenOption.hidden) showHidden.checked = false;
     updateFilterCount();
   }
 
@@ -274,15 +273,17 @@ export function library(root, { choose, active, expanded = false } = {}) {
     const revision = ++loadRevision;
     if (!quiet) state.textContent = rescan ? "Scanning files…" : "Loading…";
     try {
-      const response = await request(rescan ? "/scan" : "/catalog", rescan ? "POST" : "GET");
+      const [response, categories] = await Promise.all([
+        request(rescan ? "/scan" : "/catalog", rescan ? "POST" : "GET"), request("/categories"),
+      ]);
       if (revision !== loadRevision || !root.isConnected) return;
-      availableCategories = [...new Set([...defaultCategories, ...categoryNames(response)])];
+      availableCategories = categories;
       cards = response.filter((card) => !choose || card.present).map((card) => {
         const data = card.data;
         const name = display(card);
-        return { card, name, model: baseModelName(data.type), category: data.category || "",
+        return { card, name, model: baseModelName(data.type), categories: data.categories, category: data.category || "",
           searchText: normalize([name, data.name, card.file, data.type, data.author,
-          data.category, ...(data.tags ?? [])].join(" ")) };
+          ...data.categories, ...(data.tags ?? [])].join(" ")) };
       });
       if (!quiet) state.textContent = "";
       refreshVisibility();
@@ -321,7 +322,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
 
   function openBatch(name, unassignedOnly = false, model) {
     const candidates = visibleCards().filter((entry) => (model === undefined || entry.model === model) &&
-      (!unassignedOnly || !entry.category)).map(({ card }) => card);
+      (!unassignedOnly || !entry.categories.length)).map(({ card }) => card);
     assignCategoryBatch(name, candidates, existingCategories, async (saved, updated) => {
       if (!grouping.value) {
         grouping.value = "category";
@@ -329,7 +330,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
       }
       await reloadAfterEdit();
       state.textContent = updated + " added to " + saved + ".";
-    }, unassignedOnly);
+    }, { unassignedOnly, onCreate: reloadAfterEdit });
   }
 
   function render() {
@@ -339,10 +340,11 @@ export function library(root, { choose, active, expanded = false } = {}) {
     layoutButtons.forEach((control, index) => control.setAttribute("aria-pressed", String(layout === ["list", "tiles"][index])));
     const query = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const visible = visibleCards();
-    const results = visible.filter(({ card, model, category, searchText }) => {
+    const results = visible.filter(({ card, model, categories, searchText }) => {
       const data = card.data;
       return (!selectedFamilies.size || selectedFamilies.has(familyValue(model))) &&
-        (!origin.value || cardSource(card) === origin.value) && (!selectedCategories.size || selectedCategories.has(category)) &&
+        (!origin.value || cardSource(card) === origin.value) &&
+        (!selectedCategories.size || (categories.length ? categories.some((name) => selectedCategories.has(name)) : selectedCategories.has(""))) &&
         (!favorites.checked || data.favorite) && (!withPrompt.checked || card.has_prompt) &&
         query.every((term) => searchText.includes(term));
     });
@@ -354,23 +356,27 @@ export function library(root, { choose, active, expanded = false } = {}) {
       const title = button((card.data.favorite ? "★ " : "") + name, inspect,
         { className: "sml-library-name", title: card.file });
       title.dataset.focusKey = card.id + ":details";
-      const add = card.present || sidebar ? button(sidebar ? "+" : "", () => {
+      const add = card.present || sidebar ? button(sidebar ? "+" : "", async () => {
         if (choose) choose(card);
-        else state.textContent = active?.(card) ? "Added to the active stack." : "Select an SML Power LoRA node first.";
+        else {
+          const added = await active?.(card);
+          if (added === true) state.textContent = "Added to the LoRA stack.";
+          else if (added !== null) state.textContent = "Add an SML Power LoRA node to this graph first.";
+        }
       }, { className: sidebar ? "sml-library-add-button" : "sml-library-add-target", disabled: !card.present,
         title: "Add to stack", "aria-label": "Add " + name + " to stack" }) : null;
       if (add) add.dataset.focusKey = card.id + ":add";
       const see = button("See", inspect, { title: "Open LoRA card", "aria-label": "See " + name });
       see.dataset.focusKey = card.id + ":see";
-      const categorize = button("Category", () => editCategory(card, existingCategories, reloadAfterEdit), {
-        className: "sml-library-categorize", title: "Add to category", "aria-label": "Add " + name + " to category",
+      const categorize = button("Category ▾", (event) => editCategory(event.currentTarget, card, existingCategories, reloadAfterEdit), {
+        className: "sml-library-categorize", title: "Assign categories", "aria-label": "Categories for " + name, "aria-expanded": "false",
       });
       categorize.dataset.focusKey = card.id + ":category";
       const cover = card.tile ? el("img", { src: imageUrl({ id: card.tile }, "thumbnail"), alt: "", loading: "lazy",
         decoding: "async", width: 44, height: 44 }) : null;
       if (cover) cover.onerror = () => { cover.hidden = true; };
-      const { type, category } = card.data;
-      const details = [type, category !== type && category, cardSource(card),
+      const { type, categories } = card.data;
+      const details = [type, ...categories.filter((name) => name !== type), cardSource(card),
         !card.present ? "File missing" : null].filter(Boolean).join(" · ");
       const fileMetric = mode === "size" ? formatFileSize(card.file_size_bytes) :
         mode === "date" ? formatFileDate(card.file_modified_ms) : "";
@@ -396,9 +402,12 @@ export function library(root, { choose, active, expanded = false } = {}) {
       if (!field) return grid(entries);
       const groups = new Map();
       for (const result of entries) {
-        const name = result[field];
-        if (!groups.has(name)) groups.set(name, []);
-        groups.get(name).push(result);
+        const names = field === "model" ? [result.model] : result.categories.length ? result.categories : [""];
+        for (const name of names) {
+          if (field === "category" && selectedCategories.size && !selectedCategories.has(name)) continue;
+          if (!groups.has(name)) groups.set(name, []);
+          groups.get(name).push(result);
+        }
       }
       const sign = mode === field && direction === "desc" ? -1 : 1;
       const names = [...groups.keys()].sort((a, b) => compareGroups(a, b, sign));

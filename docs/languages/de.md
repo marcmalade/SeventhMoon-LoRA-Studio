@@ -134,7 +134,7 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Filter für Basismodelle und Kategorien.">
+  <img src="../media/picker-filters.webp" width="600" alt="Kategorien suchen, auswählen und erstellen.">
 </p>
 
 <p align="center">

@@ -134,7 +134,7 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Filtros por modelos base y categorías.">
+  <img src="../media/picker-filters.webp" width="600" alt="Menú para buscar, seleccionar y crear categorías.">
 </p>
 
 <p align="center">

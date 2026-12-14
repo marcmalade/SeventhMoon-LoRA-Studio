@@ -134,7 +134,7 @@
 ---
 
 <p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Фильтры по базовым моделям и категориям.">
+  <img src="../media/picker-filters.webp" width="600" alt="Меню поиска, выбора и создания категорий.">
 </p>
 
 <p align="center">
