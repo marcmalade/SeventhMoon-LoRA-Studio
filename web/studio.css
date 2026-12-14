@@ -167,7 +167,18 @@
 .sml-family-status button { min-height: 24px; padding: 2px 4px; }
 .sml-library-list { list-style: none; margin: 0; padding: 3px; height: min(58dvh, 590px); overflow: auto; overscroll-behavior: contain; }
 .sml-dialog .sml-library-list { height: clamp(130px, calc(77dvh - 55px), 570px); }
+.sml-sidebar-slot { height: 100%; min-height: 0; }
+.sml-sidebar-slot > .sml-library { height: 100%; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); }
+.sml-sidebar-slot > .sml-library > .sml-library-list { height: auto; min-height: 0; }
+.sml-library-layout, .sml-library-card-actions { display: flex; align-items: center; gap: 4px; }
+.sml-library-top button[aria-pressed=true] { border-color: var(--sml-accent); color: var(--sml-accent); }
+.sml-library-group + .sml-library-group { margin-top: 12px; }
+.sml-library-group-header { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; }
+.sml-library-group-header h3 { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.sml-library-group-header button { margin-inline-start: auto; }
+.sml-library-cards { list-style: none; padding: 0; margin: 0; }
 .sml-library-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -180,17 +191,53 @@
   contain-intrinsic-block-size: auto 53px;
 }
 .sml-library-row:hover, .sml-library-row:focus-within { background: var(--sml-hover); }
-.sml-library-row > button { flex: none; }
+.sml button.sml-library-add-target {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.sml button.sml-library-add-target:hover { background: transparent; }
+.sml-library-card-actions { flex: none; pointer-events: none; }
+.sml-library-card-actions button, .sml button.sml-library-name { position: relative; z-index: 1; pointer-events: auto; }
+.sml button.sml-library-categorize { padding-inline: 5px; }
 .sml-list-cover { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 5px; background: var(--sml-bg); overflow: hidden; }
 .sml-list-cover img { width: 100%; height: 100%; object-fit: contain; }
 .sml-list-details { display: grid; flex: 1; min-width: 0; }
 .sml-list-details > span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .sml-file-metric { color: var(--sml-accent); font-size: 11px; font-variant-numeric: tabular-nums; }
-.sml button.sml-library-name { min-height: 22px; padding: 0; background: transparent; border: 0; text-align: left; font-weight: 650; overflow-wrap: anywhere; }
+.sml button.sml-library-name { justify-self: start; max-width: 100%; min-height: 22px; padding: 0; background: transparent; border: 0; text-align: left; font-weight: 650; overflow-wrap: anywhere; }
 .sml button.sml-library-name:hover { background: transparent; color: var(--sml-accent); }
 .sml button.sml-copy-name { width: 28px; padding: 0; font-size: 16px; }
 .sml-list-empty { padding: 12px 3px; }
 .sml-library-fallback { position: fixed; right: 16px; bottom: 16px; z-index: 20; }
+.sml-library-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(158px, 100%), 1fr)); gap: 9px; }
+.sml-library-tiles .sml-library-row {
+  display: grid;
+  grid-template-rows: auto minmax(44px, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+  margin: 0;
+  padding: 7px;
+  contain-intrinsic-block-size: auto 250px;
+}
+.sml-library-tiles .sml-list-cover { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.sml-library-tiles .sml-list-cover img { object-fit: cover; }
+.sml-library-tiles .sml-library-card-actions { justify-content: flex-end; }
+.sml-category-dialog { width: min(680px, calc(100vw - 24px)); }
+.sml-category-items {
+  display: grid; gap: 4px; min-height: 70px; max-height: min(45dvh, 360px);
+  overflow: auto; overscroll-behavior: contain; padding: 3px;
+}
+.sml-form .sml-category-option {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: 10px; padding: 6px 8px; border-radius: 5px; background: var(--sml-panel); cursor: pointer;
+}
+.sml-category-option > span { display: grid; overflow-wrap: anywhere; }
 
 .sml-node { display: flex; height: 100%; flex-direction: column; gap: 4px; padding: 2px 6px; background: transparent; font-size: 12px; }
 .sml-node-header { display: flex; flex: none; justify-content: space-between; align-items: center; gap: 4px; min-height: 30px; }
@@ -201,9 +248,17 @@
 .sml-node-rows { display: grid; flex: none; align-content: start; gap: 3px; max-height: 252px; overflow: auto; scrollbar-width: thin; }
 .sml-node-row { display: grid; grid-template-columns: 16px minmax(0,1fr) minmax(62px, 22%) repeat(2, 24px); align-items: center; gap: 4px; padding: 0 3px; height: 30px; border-radius: 5px; }
 .sml-node-row:hover, .sml-node-row:focus-within { background: #8882; }
-.sml-row-clip { grid-template-columns: 16px minmax(0,1fr) repeat(2, minmax(54px, 18%)) repeat(2, 24px); height: 42px; }
+.sml-row-clip { grid-template-columns: 16px minmax(0,1fr) repeat(2, minmax(66px, 19%)) repeat(2, 24px); height: 42px; }
 .sml-branch-strength { display: grid; text-align: center; gap: 1px; font-size: 9px; color: var(--sml-muted); }
-.sml-branch-strength input { width: 100%; }
+.sml-strength-box { display: grid; grid-template-columns: minmax(0, 1fr) 17px; align-items: stretch; }
+.sml-strength-buttons { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.sml-strength-box input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.sml .sml-strength-buttons button {
+  min-height: 0; padding: 0; border-radius: 0; border-left: 0; line-height: 1; font-size: 11px;
+  display: grid; align-items: center;
+}
+.sml .sml-strength-buttons button:first-child { border-top-right-radius: 4px; }
+.sml .sml-strength-buttons button:last-child { border-top: 0; border-bottom-right-radius: 4px; }
 .sml button.sml-node-group { display: grid; grid-template-columns: 1ch minmax(0,1fr) auto; gap: 6px; align-items: center; min-height: 26px; padding-block: 0; background: #8881; text-align: left; }
 .sml-node-group > span:nth-child(2), .sml-node-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sml-count { color: var(--sml-muted); font-variant-numeric: tabular-nums; }

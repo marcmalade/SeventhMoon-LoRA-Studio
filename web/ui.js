@@ -66,11 +66,12 @@ export function select(values, selected, label) {
   return field;
 }
 
-export function categoryField(value, label) {
+export function categoryField(value, label, existing = []) {
   const id = `sml-categories-${Math.random().toString(36).slice(2)}`;
   const input = el("input", { type: "text", value, maxLength: 120, "aria-label": label });
   input.setAttribute("list", id);
-  const list = el("datalist", { id }, categories.map((category) => new Option(category, category)));
+  const list = el("datalist", { id }, [...new Set([...existing, ...categories])]
+    .map((category) => new Option(category, category)));
   return { input, list };
 }
 

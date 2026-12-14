@@ -73,6 +73,11 @@ def register(routes, catalog):
     async def cards(request):
         return await asyncio.to_thread(catalog.cards)
 
+    @route("POST", "/categories/assign")
+    async def assign_category(request):
+        data = await object_body(request)
+        return await asyncio.to_thread(catalog.assign_category, data.get("ids"), data.get("category"))
+
     @route("POST", "/scan")
     async def scan(request):
         await asyncio.to_thread(catalog.scan, True)

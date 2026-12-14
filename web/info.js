@@ -1,4 +1,5 @@
 import { gallery } from "./gallery.js";
+import { categoryNames, editCategory } from "./categories.js";
 import { autoSave, button, cardSource, categoryField, copy, display, el, formatFileDate, formatFileSize, modal, origins,
   request, select, watchCivitai } from "./ui.js";
 
@@ -121,7 +122,7 @@ function syncOptions(card, run) {
   address.focus();
 }
 
-export async function openInfo({ key, file, stack, onChange }) {
+export async function openInfo({ key, file, stack, onChange, categories }) {
   const { dialog, heading, tools } = modal("SML LoRA Info", "sml-info");
   const model = el("section", { className: "sml-meta", "aria-label": "Model details" });
   const statusLine = el("output", { className: "sml-status", role: "status" });
@@ -254,6 +255,12 @@ export async function openInfo({ key, file, stack, onChange }) {
       const remote = card.remote_metadata;
       heading.textContent = display(card);
       tools.replaceChildren(button("Edit", () => editCard(card, replaceCard)),
+        button("Add to category", async () => {
+          try {
+            const existing = categories ?? categoryNames(await request("/catalog"));
+            if (dialog.open) editCategory(card, existing, replaceCard);
+          } catch (error) { status(error.message); }
+        }),
         button("Prompts", () => editDefaultPrompts(card, replaceCard)),
         button(meta.favorite ? "★" : "☆", async () => {
           try {

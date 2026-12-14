@@ -6,7 +6,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -60,6 +60,31 @@ class Storage:
 class CatalogTest(Storage, unittest.TestCase):
     def setUp(self):
         self.setup_storage()
+
+    def test_rescan_only_writes_changed_catalog_rows(self):
+        for index in range(31):
+            (self.folders.root / f"model-{index}.safetensors").write_bytes(b"synthetic")
+        self.catalog.scan(force=True)
+        changes = []
+        open_connection = self.catalog.connection
+
+        @contextmanager
+        def count_changes(*args, **kwargs):
+            with open_connection(*args, **kwargs) as conn:
+                before = conn.total_changes
+                yield conn
+                changes.append(conn.total_changes - before)
+
+        with patch.object(self.catalog, "connection", count_changes):
+            self.catalog.scan(force=True)
+            self.weight.write_bytes(b"changed")
+            self.catalog.scan(force=True)
+            self.weight.unlink()
+            self.catalog.scan(force=True)
+            self.catalog.scan(force=True)
+
+        self.assertEqual(changes, [0, 1, 1, 0])
+
 
     def test_file_metadata_tracks_disk_changes_independently_of_card_edits(self):
         modified = 1_600_000_000
@@ -283,6 +308,132 @@ class CatalogTest(Storage, unittest.TestCase):
 class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.setup_storage()
+
+    def studio_app(self, catalog):
+        routes = web.RouteTableDef()
+        register(routes, catalog)
+        app = web.Application()
+        app.add_routes(routes)
+        return app
+
+    async def test_batch_category_assignment_preserves_card_edits_and_is_atomic(self):
+        extra = self.folders.root / "kr2-other.safetensors"
+        extra.write_bytes(b"synthetic-category")
+        self.catalog.scan(force=True)
+        other = self.catalog.get_by_path(extra.name)["id"]
+        self.catalog.edit(self.key, {"notes": "Keep these notes", "category": "Original"})
+        headers = {"X-SML-Studio": "1"}
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            route = "/sml-lora/categories/assign"
+            failure = await client.post(route, headers=headers,
+                                        json={"ids": [self.key, "0" * 32], "category": "Krea2 Turbo"})
+            self.assertEqual(failure.status, 404)
+            self.assertEqual(self.catalog.get(self.key)["data"]["category"], "Original")
+            for expected in (2, 0):
+                response = await client.post(route, headers=headers,
+                                             json={"ids": [self.key, other, other], "category": " Krea2 Turbo "})
+                self.assertEqual(response.status, 200)
+                self.assertEqual(await response.json(), {"updated": expected})
+            listing = await client.get("/sml-lora/catalog")
+            self.assertEqual({card["data"]["category"] for card in await listing.json()}, {"Krea2 Turbo"})
+            self.assertEqual(self.catalog.get(self.key)["data"]["notes"], "Keep these notes")
+
+    async def test_local_upload_of_cached_civitai_image_has_its_own_slot(self):
+        sample = {"id": 80, "url": "https://image.civitai.com/test/sample.png"}
+        content = image(1)
+        Civitai(self.catalog, self.media).record(self.key, None, [sample], "", "version")
+        remote = self.media.page(self.key, 0, 15)["items"][0]
+        self.media.cache_remote(self.key, remote["id"], remote["url"], content, False, "image")
+        headers = {"X-SML-Studio": "1"}
+        route = f"/sml-lora/cards/{self.key}/media"
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            response = await client.post(route, data=content, headers=headers)
+            self.assertEqual(response.status, 200)
+            local_id = (await response.json())["id"]
+            self.assertNotEqual(local_id, remote["id"])
+            second_upload = await client.post(route, data=content, headers=headers)
+            self.assertEqual((await second_upload.json())["id"], local_id)
+
+            response = await client.patch(f"{route}/{remote['id']}", headers=headers, json={"action": "remove"})
+            self.assertEqual(response.status, 200)
+            gallery = await (await client.get(route)).json()
+            self.assertEqual([(row["id"], row["source"]) for row in gallery["items"]], [(local_id, "local")])
+            self.assertEqual(self.media.file(local_id, "original").read_bytes(), content)
+
+
+    async def test_zip_import_preserves_distinct_entries_sharing_pixels(self):
+        headers = {"X-SML-Studio": "1"}
+        route = f"/sml-lora/cards/{self.key}/media"
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            first = (await (await client.post(route, data=image(1), headers=headers)).json())["id"]
+            second = (await (await client.post(route, data=image(2), headers=headers)).json())["id"]
+            response = await client.post(f"{route}?replace={second}", data=image(1), headers=headers)
+            self.assertEqual(response.status, 200)
+            for mid, label in ((first, "Plan large"), (second, "Autre légende")):
+                response = await client.patch(f"{route}/{mid}", headers=headers,
+                                              json={"action": "caption", "value": label})
+                self.assertEqual(response.status, 200)
+            response = await client.patch(f"{route}/{second}", headers=headers, json={"action": "cover"})
+            self.assertEqual(response.status, 200)
+            response = await client.get("/sml-lora/backup/zip")
+            self.assertEqual(response.status, 200)
+            archive = await response.read()
+
+        target = Catalog(self.root / "restored", self.folders)
+        target_route = f"/sml-lora/cards/{target.cards()[0]['id']}/media"
+        async with TestClient(TestServer(self.studio_app(target))) as client:
+            for added in (2, 0):
+                response = await client.post("/sml-lora/backup/zip", data=archive, headers=headers)
+                self.assertEqual(response.status, 200)
+                self.assertEqual((await response.json())["media"], added)
+                response = await client.get(target_route)
+                gallery = await response.json()
+                self.assertEqual([(row["id"], row["caption"]) for row in gallery["items"]],
+                                 [(first, "Plan large"), (second, "Autre légende")])
+                self.assertEqual(gallery["items"][gallery["cover_index"]]["id"], second)
+
+    async def test_zip_merge_gets_missing_caption_and_keeps_destination_edits(self):
+        target = Catalog(self.root / "restored", self.folders)
+        target_key = target.cards()[0]["id"]
+        target_media = Media(target)
+        source_id = self.media.add(self.key, image(1))
+        self.media.change(self.key, source_id, action="caption", value="Légende sauvegardée")
+        dest_id = target_media.add(target_key, image(1))
+        other_source_id = self.media.add(self.key, image(2))
+        self.media.change(self.key, other_source_id, action="caption", value="Ancienne légende")
+        other_dest_id = target_media.add(target_key, image(2))
+        target_media.change(target_key, other_dest_id, action="caption", value="Légende modifiée au départ")
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            archive = await (await client.get("/sml-lora/backup/zip")).read()
+        async with TestClient(TestServer(self.studio_app(target))) as client:
+            response = await client.post("/sml-lora/backup/zip", data=archive, headers={"X-SML-Studio": "1"})
+            self.assertEqual(response.status, 200)
+            self.assertEqual((await response.json())["media"], 0)
+            response = await client.get(f"/sml-lora/cards/{target_key}/media")
+            gallery = await response.json()
+            self.assertEqual([(row["id"], row["caption"]) for row in gallery["items"]],
+                             [(dest_id, "Légende sauvegardée"), (other_dest_id, "Légende modifiée au départ")])
+
+    async def test_zip_merge_does_not_make_removed_remote_example_the_cover(self):
+        sample = {"id": 80, "url": "https://image.civitai.com/test/sample.png"}
+        Civitai(self.catalog, self.media).record(self.key, None, [sample], "", "version")
+        source_id = self.media.page(self.key, 0, 15)["items"][0]["id"]
+        self.media.change(self.key, source_id, action="cover")
+        target = Catalog(self.root / "restored", self.folders)
+        target_media = Media(target)
+        target_key = target.cards()[0]["id"]
+        Civitai(target, target_media).record(target_key, None, [sample], "", "version")
+        dest_id = target_media.page(target_key, 0, 15)["items"][0]["id"]
+        target_media.change(target_key, dest_id, action="remove")
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            archive = await (await client.get("/sml-lora/backup/zip")).read()
+        async with TestClient(TestServer(self.studio_app(target))) as client:
+            response = await client.post("/sml-lora/backup/zip", data=archive, headers={"X-SML-Studio": "1"})
+            self.assertEqual(response.status, 200)
+            response = await client.get(f"/sml-lora/cards/{target_key}")
+            card = await response.json()
+            self.assertEqual(card["image_count"], 0)
+            self.assertIsNone(card["cover"])
 
     async def test_automatic_civitai_lookup_skips_private_files_and_caches_no_match(self):
         for name in ("private", "unmatched"):

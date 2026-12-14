@@ -1,2 +1,5 @@
 # Development tests are available in the source repository.
 tests/
+
+# GitHub showcase media is hosted in the source repository.
+docs/media/

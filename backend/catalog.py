@@ -229,16 +229,22 @@ class Catalog:
                 except (OSError, ValueError):
                     continue
             with self.connection(write=True) as conn:
-                known = {r["path"]: r for r in conn.execute("SELECT * FROM loras")}
+                known = {row["path"]: row for row in conn.execute(
+                    "SELECT id, path, present, identity, fingerprint, sha256 FROM loras")}
                 identities = {}
                 seen_identities = {}
                 for name, sig in seen.items():
                     if sig[0]:
                         seen_identities[sig[0]] = seen_identities.get(sig[0], 0) + 1
+                missing = []
                 for name, row in known.items():
-                    if name not in seen and row["identity"]:
-                        identities.setdefault(row["identity"], []).append(row)
-                conn.execute("UPDATE loras SET present=0 WHERE present=1")
+                    if name not in seen:
+                        if row["identity"]:
+                            identities.setdefault(row["identity"], []).append(row)
+                        if row["present"]:
+                            missing.append((row["id"],))
+                if missing:
+                    conn.executemany("UPDATE loras SET present=0 WHERE id=?", missing)
                 for name, (identity, fingerprint) in seen.items():
                     row = known.get(name)
                     if row is None and identity and seen_identities[identity] == 1:
@@ -246,6 +252,9 @@ class Catalog:
                         if len(candidates) == 1 and candidates[0]["fingerprint"] == fingerprint:
                             row = candidates[0]
                     if row:
+                        if (row["path"] == name and row["present"] and row["identity"] == identity
+                                and row["fingerprint"] == fingerprint):
+                            continue
                         digest = row["sha256"] if row["fingerprint"] == fingerprint else None
                         conn.execute("""UPDATE loras SET path=?,present=1,identity=?,fingerprint=?,
                                         sha256=? WHERE id=?""",
@@ -346,6 +355,27 @@ class Catalog:
                     merged[field] = value
             conn.execute("UPDATE loras SET user_overrides=?,updated=? WHERE id=?", (dump(merged), now(), key))
         return self.get(key)
+
+    def assign_category(self, keys, category):
+        if not isinstance(keys, list) or not keys or any(
+            not isinstance(key, str) or not ID.fullmatch(key) for key in keys
+        ):
+            raise ValueError("Select valid LoRA cards.")
+        if not isinstance(category, str) or not 1 <= len(category.strip()) <= 120:
+            raise ValueError("Enter a category name of 1–120 characters.")
+        category = category.strip()
+        changes = []
+        with self.connection(write=True) as conn:
+            for key in dict.fromkeys(keys):
+                overrides = json.loads(self.row(conn, key)["user_overrides"])
+                if overrides.get("category") != category:
+                    overrides["category"] = category
+                    changes.append((dump(overrides), key))
+            if changes:
+                updated = now()
+                conn.executemany("UPDATE loras SET user_overrides=?,updated=? WHERE id=?",
+                                 ((overrides, updated, key) for overrides, key in changes))
+        return {"updated": len(changes)}
 
     def relink(self, key, name):
         name = file_name(name)

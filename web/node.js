@@ -181,16 +181,46 @@ export function installWidget(node) {
   }
 
   function strengthControl(row, field, label, branch) {
+    const controlLabel = branch ? branch + " strength" : "Strength";
     const input = el("input", { type: "number", value: row[field], min: -100, max: 100, step: "any",
-      "aria-label": branch ? `${branch} strength for ${label}` : `Strength for ${label}` });
+      "aria-label": `${controlLabel} for ${label}` });
+    const increase = button("▴", () => adjust(1), {
+      title: "Increase by 0.05", "aria-label": `Increase ${controlLabel.toLowerCase()} for ${label}`,
+    });
+    const decrease = button("▾", () => adjust(-1), {
+      title: "Decrease by 0.05", "aria-label": `Decrease ${controlLabel.toLowerCase()} for ${label}`,
+    });
+    function syncButtons() {
+      increase.disabled = row[field] >= 100;
+      decrease.disabled = row[field] <= -100;
+    }
+    function adjust(direction) {
+      const current = row[field] ?? row.strength ?? 1;
+      const next = Number((current + direction * 0.05).toFixed(12));
+      row[field] = Math.max(-100, Math.min(100, next));
+      input.value = row[field];
+      syncButtons();
+      commit(false);
+    }
     input.oninput = () => {
       if (input.value !== "" && input.validity.valid) {
         row[field] = input.valueAsNumber;
+        syncButtons();
         commit(false);
       }
     };
     input.onblur = () => { input.value = row[field]; };
-    return branch ? el("label", { className: "sml-branch-strength" }, branch, input) : input;
+    input.onkeydown = (event) => {
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        event.preventDefault();
+        adjust(event.key === "ArrowUp" ? 1 : -1);
+      }
+    };
+    syncButtons();
+    return el("div", { className: "sml-branch-strength" },
+      branch ? el("span", { textContent: branch }) : null,
+      el("div", { className: "sml-strength-box" }, input,
+        el("span", { className: "sml-strength-buttons" }, increase, decrease)));
   }
 
   function render() {

@@ -56,6 +56,15 @@ def identifier(value):
     return value
 
 
+def same_media(entry, item, source, normalized):
+    if entry["source"] != source:
+        return False
+    if source == "local":
+        return entry["original"] == item["original"]
+    return ((item["remote_id"] and item["remote_id"] == entry["remote_id"]) or
+            (normalized and entry["url"] and normalized == image_key(entry["url"])))
+
+
 def restore_data(catalog, media, raw, archive=None):
     if len(raw) > MANIFEST_LIMIT:
         raise ValueError("Backup manifest is too large.")
@@ -156,18 +165,24 @@ def restore_data(catalog, media, raw, archive=None):
             else:
                 conn.execute("INSERT INTO loras(id,path,updated,user_overrides,remote_metadata) VALUES (?,?,?,?,?)",
                              (key, name, now(), dump(overrides), dump(remote)))
-            existing = [dict(entry) for entry in conn.execute("SELECT * FROM media WHERE lora_id=?", (key,))]
+            existing = {entry["id"]: entry for entry in conn.execute(
+                "SELECT * FROM media WHERE lora_id=? ORDER BY position,id", (key,))}
+            # Match alternate identities only against unclaimed destination entries, not
+            # against other rows in the same backup. Distinct slots may share the same pixels.
+            reserved = {item["id"] for item in entries}
             for item in entries:
                 media_id = item.pop("id")
                 normalized = item.pop("normalized")
                 source = item.pop("source")
-                other = next((entry for entry in existing if entry["id"] == media_id or
-                              (source == "local" and entry["original"] == item["original"]) or
-                              (source == "civitai" and entry["source"] == source and
-                               ((item["remote_id"] and item["remote_id"] == entry["remote_id"]) or
-                                (normalized and entry["url"] and normalized == image_key(entry["url"]))))), None)
+                other = existing.get(media_id)
+                if other is None:
+                    other = next((entry for entry in existing.values()
+                                  if entry["id"] not in reserved and same_media(entry, item, source, normalized)), None)
                 actual = other["id"] if other else media_id
                 if other:
+                    reserved.add(actual)
+                    if other["hidden"]:
+                        continue
                     present = other["generation"]
                     local_generation = json.loads(present) if isinstance(present, str) else present
                     generation = item["generation"] | local_generation
@@ -180,16 +195,15 @@ def restore_data(catalog, media, raw, archive=None):
                     elif other["source"] == source == "civitai" and item["kind"] == "video":
                         kind, original = "video", item["original"]
                     conn.execute("""UPDATE media SET original=?,thumbnail=COALESCE(thumbnail,?),
-                        generation=?,remote_generation=?,kind=? WHERE id=? AND hidden=0""",
-                                 (original, item["thumbnail"], dump(generation), dump(remote_generation), kind, actual))
-                    other.update(kind=kind, original=original, generation=generation, remote_generation=remote_generation)
+                        generation=?,remote_generation=?,kind=?,caption=COALESCE(NULLIF(caption,''),?) WHERE id=?""",
+                                 (original, item["thumbnail"], dump(generation), dump(remote_generation), kind,
+                                  item["caption"], actual))
                 else:
                     if conn.execute("SELECT 1 FROM media WHERE id=?", (actual,)).fetchone():
                         actual = uuid.uuid4().hex
                     media.insert(conn, key, actual, source, **item)
-                    existing.append(item | {"id": actual, "source": source})
                     file_count += 1
-                if media_id == cover:
+                if media_id == cover and not item["hidden"]:
                     conn.execute("UPDATE loras SET cover=COALESCE(cover,?) WHERE id=?", (actual, key))
         for preset in data["presets"]:
             stack = parse_stack(preset["stack"])

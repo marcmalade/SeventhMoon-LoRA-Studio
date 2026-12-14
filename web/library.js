@@ -1,25 +1,32 @@
 import { openInfo } from "./info.js";
+import { assignCategoryBatch, categoryNames, editCategory, searchText as normalize } from "./categories.js";
 import { automaticCivitaiEnabled, button, cardSource, copy, display, el, formatFileDate, formatFileSize, imageUrl, modal,
   origins, request, select, setAutomaticCivitai, url, watchCivitai } from "./ui.js";
 
 const logo = new URL("./logo.png", import.meta.url).href;
-const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 const sorts = [
   ["name-asc", "Name · A–Z"], ["name-desc", "Name · Z–A"],
   ["size-desc", "File size · largest first"], ["size-asc", "File size · smallest first"],
   ["date-desc", "File date · newest first"], ["date-asc", "File date · oldest first"],
   ["card-desc", "Card updates · newest first"],
+  ["category-asc", "Category · A–Z"], ["category-desc", "Category · Z–A"],
 ];
 const sortKey = "sml.librarySort";
 const familyKey = "sml.baseModels";
+const layoutKey = "sml.libraryLayout";
+const groupKey = "sml.libraryGrouped";
 let preferredSort = sorts[0][0];
 let preferredFamilies = [];
+let preferredLayout = "list";
+let preferredGrouping = false;
 try {
   const storedSort = localStorage.getItem(sortKey);
   if (sorts.some(([key]) => key === storedSort)) preferredSort = storedSort;
   const storedFamilies = JSON.parse(localStorage.getItem(familyKey));
   if (Array.isArray(storedFamilies)) preferredFamilies = storedFamilies.filter((key) => typeof key === "string");
+  if (localStorage.getItem(layoutKey) === "tiles") preferredLayout = "tiles";
+  preferredGrouping = localStorage.getItem(groupKey) === "true";
 } catch { /* This browser does not allow persistent preferences. */ }
 
 const familyValue = (type) => type ? `type:${type}` : "unknown";
@@ -36,6 +43,10 @@ export function library(root, { choose, active, expanded = false } = {}) {
   let loadRevision = 0;
   let lookup;
   let familyChoices = [];
+  let existingCategories = [];
+  let grouped = preferredGrouping;
+  const canUseTiles = expanded || Boolean(choose);
+  let layout = canUseTiles ? preferredLayout : "list";
   const selectedFamilies = new Set(preferredFamilies);
   const search = el("input", { type: "search", placeholder: "Search LoRAs…", "aria-label": "Search LoRAs" });
   const origin = select([["", "Any source"], ["Local", "Local"], ...origins.map(([, label]) => label)], "", "Source");
@@ -45,13 +56,27 @@ export function library(root, { choose, active, expanded = false } = {}) {
   const favorites = el("input", { type: "checkbox" });
   const withPrompt = el("input", { type: "checkbox" });
   const auto = el("input", { type: "checkbox", checked: automaticCivitaiEnabled() });
-  const list = el("ul", { className: "sml-library-list", "aria-label": "LoRA results" });
+  const list = el("div", { className: "sml-library-list", role: "region", "aria-label": "LoRA results" });
   const resultCount = el("span", { className: "sml-muted" });
   const state = el("output", { role: "status", className: "sml-status" });
   const progress = el("span", { className: "sml-muted" });
   const backupFile = el("input", { type: "file", accept: ".json,.zip", hidden: true });
   const familyList = el("div", { className: "sml-family-list" });
   const familyStatus = el("span", { className: "sml-muted", role: "status" });
+  const groupButton = button("Group by category", () => {
+    preferredGrouping = grouped = !grouped;
+    try { localStorage.setItem(groupKey, String(grouped)); }
+    catch { /* The current session keeps the grouping. */ }
+    render();
+  }, { "aria-pressed": String(grouped) });
+  const layoutButtons = canUseTiles ? ["list", "tiles"].map((value) =>
+    button(value === "list" ? "List" : "Tiles", () => {
+      preferredLayout = layout = value;
+      try { localStorage.setItem(layoutKey, value); }
+      catch { /* The current session keeps the layout. */ }
+      render();
+    }, { "aria-pressed": String(value === layout) })) : [];
+  const newCategory = button("New category", () => openBatch(""));
   const clearFamilies = button("Clear", () => {
     selectedFamilies.clear();
     for (const input of familyList.querySelectorAll("input")) input.checked = false;
@@ -81,7 +106,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
     library(content, { active, expanded: true }).search.focus();
   }) : null;
   root.replaceChildren(el("div", { className: "sml sml-library", lang: "en" },
-    el("div", { className: "sml-library-top" }, search, filters, tools, expand),
+    el("div", { className: "sml-library-top" }, search, filters, tools, expand, groupButton, newCategory,
+      layoutButtons.length ? el("div", { className: "sml-library-layout", role: "group", "aria-label": "Library view" }, layoutButtons) : null),
     el("div", { className: "sml-library-status" }, resultCount, progress, state, order),
     list, backupFile));
 
@@ -139,8 +165,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
       const families = new Set([...selectedFamilies, ...cards.map(({ card }) => familyValue(card.data.type))]);
       const unassigned = families.delete("unknown");
       refreshFamilyChoices([...families].sort(collator.compare).concat(unassigned ? ["unknown"] : []));
-      const categories = [...new Set(cards.map(({ card }) => card.data.category).filter(Boolean))].sort(collator.compare);
-      options(category, "Any category", categories.map((name) => new Option(name, name)));
+      existingCategories = categoryNames(cards.map(({ card }) => card));
+      options(category, "Any category", existingCategories.map((name) => new Option(name, name)));
       if (!quiet) state.textContent = "";
       updateFilterCount();
       sortCards();
@@ -163,6 +189,11 @@ export function library(root, { choose, active, expanded = false } = {}) {
       if (mode === "card") {
         const byUpdate = b.card.updated.localeCompare(a.card.updated);
         if (byUpdate) return byUpdate;
+      } else if (mode === "category") {
+        const first = a.card.data.category, second = b.card.data.category;
+        if (Boolean(first) !== Boolean(second)) return first ? -1 : 1;
+        const byCategory = collator.compare(first ?? "", second ?? "");
+        if (byCategory) return sign * byCategory;
       } else if (mode !== "name") {
         const first = a.card[field], second = b.card[field];
         if (Number.isFinite(first) !== Number.isFinite(second)) return Number.isFinite(first) ? -1 : 1;
@@ -173,8 +204,20 @@ export function library(root, { choose, active, expanded = false } = {}) {
     });
   }
 
+  function openBatch(name) {
+    assignCategoryBatch(name, cards.map(({ card }) => card), existingCategories, async (saved, updated) => {
+      grouped = preferredGrouping = true;
+      try { localStorage.setItem(groupKey, "true"); }
+      catch { /* The current session keeps the grouping. */ }
+      await load(false, true);
+      state.textContent = updated + " added to " + saved + ".";
+    });
+  }
+
   function render() {
     const [mode] = order.value.split("-");
+    groupButton.setAttribute("aria-pressed", String(grouped));
+    layoutButtons.forEach((control, index) => control.setAttribute("aria-pressed", String(layout === ["list", "tiles"][index])));
     const query = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const results = cards.filter(({ card, searchText }) => {
       const data = card.data;
@@ -185,16 +228,23 @@ export function library(root, { choose, active, expanded = false } = {}) {
     });
     resultCount.textContent = results.length === cards.length ? `${results.length} LoRAs` : `${results.length} of ${cards.length} LoRAs`;
     const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : null;
-    const nodes = results.map(({ card, name }) => {
-      const inspect = () => openInfo({ key: card.id, onChange: () => load(false, true) });
+    const renderCard = ({ card, name }) => {
+      const cardChanged = () => load(false, true);
+      const inspect = () => openInfo({ key: card.id, onChange: cardChanged, categories: existingCategories });
       const title = button((card.data.favorite ? "★ " : "") + name, inspect,
         { className: "sml-library-name", title: card.file });
       title.dataset.focusKey = card.id + ":details";
-      const share = button(choose ? "Add" : "+", () => {
+      const add = card.present ? button("", () => {
         if (choose) choose(card);
         else state.textContent = active?.(card) ? "Added to the active stack." : "Select an SML Power LoRA node first.";
-      }, { disabled: !card.present, title: "Add to stack", "aria-label": "Add " + name + " to stack" });
-      share.dataset.focusKey = card.id + ":add";
+      }, { className: "sml-library-add-target", title: "Add to stack", "aria-label": "Add " + name + " to stack" }) : null;
+      if (add) add.dataset.focusKey = card.id + ":add";
+      const see = button("See", inspect, { title: "Open LoRA card", "aria-label": "See " + name });
+      see.dataset.focusKey = card.id + ":see";
+      const categorize = button("Category", () => editCategory(card, existingCategories, cardChanged), {
+        className: "sml-library-categorize", title: "Add to category", "aria-label": "Add " + name + " to category",
+      });
+      categorize.dataset.focusKey = card.id + ":category";
       const cover = card.tile ? el("img", { src: imageUrl({ id: card.tile }, "thumbnail"), alt: "", loading: "lazy",
         decoding: "async", width: 44, height: 44 }) : null;
       if (cover) cover.onerror = () => { cover.hidden = true; };
@@ -202,15 +252,37 @@ export function library(root, { choose, active, expanded = false } = {}) {
         !card.present ? "File missing" : null].filter(Boolean).join(" · ");
       const fileMetric = mode === "size" ? formatFileSize(card.file_size_bytes) :
         mode === "date" ? formatFileDate(card.file_modified_ms) : "";
-      return el("li", { className: "sml-library-row" }, el("span", { className: "sml-list-cover", "aria-hidden": "true" }, cover),
+      return el("li", { className: "sml-library-row" }, add, el("span", { className: "sml-list-cover", "aria-hidden": "true" }, cover),
         el("div", { className: "sml-list-details" }, title, el("span", { className: "sml-muted", textContent: details }),
           fileMetric ? el("span", { className: "sml-file-metric", textContent: fileMetric }) : null),
-        !choose ? button("⧉", async () => {
+        el("div", { className: "sml-library-card-actions" }, !choose && layout === "list" ? button("⧉", async () => {
           try { await copy(card.file); state.textContent = "Filename copied."; }
           catch (error) { state.textContent = error.message; }
-        }, { className: "sml-text-button sml-copy-name", title: "Copy filename", "aria-label": "Copy filename for " + name }) : null, share);
-    });
-    list.replaceChildren(...(nodes.length ? nodes : [el("li", { className: "sml-list-empty", textContent: "No matching LoRAs." })]));
+        }, { className: "sml-text-button sml-copy-name", title: "Copy filename", "aria-label": "Copy filename for " + name }) : null,
+        categorize, see));
+    };
+    const grid = (cardsInGroup) => el("ul", { className: "sml-library-cards" + (layout === "tiles" ? " sml-library-tiles" : "") },
+      cardsInGroup.map(renderCard));
+    if (!results.length) {
+      list.replaceChildren(el("p", { className: "sml-list-empty", textContent: "No matching LoRAs." }));
+    } else if (grouped) {
+      const groups = new Map();
+      for (const result of results) {
+        const name = result.card.data.category || "";
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(result);
+      }
+      const reverse = order.value === "category-desc" ? -1 : 1;
+      const names = [...groups.keys()].sort((a, b) => !a || !b ? Number(!a) - Number(!b) : reverse * collator.compare(a, b));
+      list.replaceChildren(...names.map((name) => el("section", { className: "sml-library-group" },
+        el("div", { className: "sml-library-group-header" },
+          el("h3", { textContent: name || "Uncategorized" }),
+          el("span", { className: "sml-muted", textContent: String(groups.get(name).length) }),
+          name ? button("Add LoRAs", () => openBatch(name), { "aria-label": "Add LoRAs to " + name }) : null),
+        grid(groups.get(name)))));
+    } else {
+      list.replaceChildren(grid(results));
+    }
     if (focusKey) [...list.querySelectorAll("[data-focus-key]")].find((item) => item.dataset.focusKey === focusKey)?.focus({ preventScroll: true });
   }
 

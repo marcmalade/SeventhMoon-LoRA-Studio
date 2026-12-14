@@ -30,7 +30,11 @@ app.registerExtension({
     if (app.extensionManager?.registerSidebarTab) {
       app.extensionManager.registerSidebarTab({
         id: "seventh-moon-lora-library", title: "SML LoRA Library", tooltip: "LoRA Library",
-        icon: "icon-[lucide--library-big]", type: "custom", render: (root) => library(root, { active }),
+        icon: "icon-[lucide--library-big]", type: "custom",
+        render: (root) => {
+          root.classList.add("sml-sidebar-slot");
+          return library(root, { active });
+        },
       });
     } else {
       document.body.append(button("SML LoRA Library", () => {

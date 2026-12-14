@@ -148,7 +148,10 @@ class Media:
 
     @staticmethod
     def local_slot(conn, key, digest):
-        duplicate = conn.execute("SELECT id FROM media WHERE lora_id=? AND substr(original,1,64)=? AND hidden=0",
+        # A cached remote example is not a personal upload. Its bytes can be shared,
+        # but removing or refreshing the remote example must not remove a local slot.
+        duplicate = conn.execute("SELECT id FROM media WHERE lora_id=? AND source='local' "
+                                 "AND substr(original,1,64)=? AND hidden=0",
                                  (key, digest)).fetchone()
         if duplicate:
             return duplicate["id"]
