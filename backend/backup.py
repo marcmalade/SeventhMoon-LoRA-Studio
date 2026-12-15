@@ -19,14 +19,16 @@ def snapshot(catalog):
     catalog.scan()
     with catalog.connection() as conn:
         models = [catalog.card(row) for row in conn.execute("SELECT * FROM loras ORDER BY path")]
+        galleries = {model["id"]: [] for model in models}
+        for row in conn.execute("SELECT * FROM media ORDER BY lora_id,position,id"):
+            entry = dict(row)
+            entry["generation"] = json.loads(entry["generation"])
+            entry["remote_generation"] = json.loads(entry["remote_generation"])
+            galleries[entry["lora_id"]].append(entry)
         for model in models:
             model.pop("data")
             model.pop("present")
-            model["media"] = [dict(row) for row in conn.execute(
-                "SELECT * FROM media WHERE lora_id=? ORDER BY position,id", (model["id"],))]
-            for entry in model["media"]:
-                entry["generation"] = json.loads(entry["generation"])
-                entry["remote_generation"] = json.loads(entry["remote_generation"])
+            model["media"] = galleries[model["id"]]
         presets = [{"name": row["name"], "stack": json.loads(row["stack"])}
                    for row in conn.execute("SELECT * FROM presets ORDER BY name")]
         categories = read_category_names(conn)
@@ -40,16 +42,24 @@ def serialize(catalog, media, target=None):
         raise ValueError("The catalog exceeds the manifest size limit.")
     if target is None:
         return manifest
-    blobs = {entry[field] for model in data["loras"] for entry in model["media"]
-             for field in ("original", "thumbnail") if entry[field]}
-    paths = [media.path(blob) for blob in sorted(blobs)]
-    if sum(path.stat().st_size for path in paths if path.is_file()) + len(manifest) > PACK_LIMIT:
+    entries = [entry for model in data["loras"] for entry in model["media"]]
+    required = {entry["original"] for entry in entries if entry["source"] == "local" and not entry["hidden"]}
+    blobs = {entry[field] for entry in entries for field in ("original", "thumbnail") if entry[field]}
+    paths = {blob: media.path(blob) for blob in sorted(blobs)}
+    if any(not blob or not paths[blob].is_file() for blob in required):
+        raise ValueError("ZIP export stopped: at least one original from the local gallery is missing. "
+                         "Recover or replace it first, or export JSON for catalog metadata only.")
+    if sum(path.stat().st_size for path in paths.values() if path.is_file()) + len(manifest) > PACK_LIMIT:
         raise ValueError("The backup exceeds 32 GiB.")
     with ZipFile(target, "w", compression=ZIP_STORED) as archive:
         archive.writestr("catalog.json", manifest)
-        for path in paths:
-            if path.is_file():
-                archive.write(path, "media/" + path.name)
+        for blob, path in paths.items():
+            if blob in required or path.is_file():
+                try:
+                    archive.write(path, "media/" + path.name)
+                except FileNotFoundError as error:
+                    if blob in required:
+                        raise ValueError("ZIP export stopped: a local gallery original disappeared during export.") from error
 
 
 def identifier(value):
@@ -108,6 +118,7 @@ def restore_data(catalog, media, raw, archive=None):
         return blobs[blob]
 
     models = []
+    missing_local = 0
     for model in data["loras"]:
         old_id = identifier(model["id"])
         name = file_name(model["file"])
@@ -141,6 +152,8 @@ def restore_data(catalog, media, raw, archive=None):
             original = restore_blob(item["original"], video=kind == "video")
             thumb = restore_blob(item["thumbnail"])
             if source == "local" and not original:
+                if archive is not None and item["hidden"] != 1:
+                    missing_local += 1
                 continue
             url = item["url"] if source == "civitai" else None
             normalized = image_key(url) if url else None
@@ -224,7 +237,10 @@ def restore_data(catalog, media, raw, archive=None):
             for row in stack["rows"]:
                 row["id"] = ids.get(row["id"], row["id"])
             conn.execute("INSERT OR IGNORE INTO presets VALUES (?,?)", (name, dump(stack)))
-    return {"loras": len(models), "media": file_count}
+    result = {"loras": len(models), "media": file_count}
+    if missing_local:
+        result["missing_local"] = missing_local
+    return result
 
 
 def restore(catalog, media, source, zipped):

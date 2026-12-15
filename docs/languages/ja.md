@@ -22,7 +22,7 @@
 1. **ComfyUI Manager** で **Seventh Moon LoRA Studio** または `seventh-moon-lora-studio` を検索してインストールします。
 2. ComfyUI を再起動します。サイドバーにある **SML LoRA Library** を開くか、ノードメニューの **Seventh Moon Labs** から **SML Power LoRA** を選びます。
 
-v0.4.3 を直接インストールする場合はリリースの ZIP を使用してください。ガイドには Git と Windows Portable での手順もあります。 [ZIP v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.4.3/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [英語のユーザーガイド](../guide.md#installation)
+最新版を直接インストールする場合は、リリースの ZIP を使用してください。ガイドには Git と Windows Portable での手順もあります。 [最新版の ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [英語のユーザーガイド](../guide.md#installation)
 
 ---
 
@@ -107,7 +107,7 @@ SML ノードを選び、サイドバーの **+** または行をクリックし
 
 ## スタックの保存と再利用
 
-1. **組み合わせを保存する。** **Stack options → Presets → Save current stack** で名前を付けます。LoRA、順序、強度、有効状態、選択した語、グループ化が保存されます。
+1. **組み合わせを保存する。** **Stack options → Presets → Save current stack** で名前を付けます。LoRA、順序、強度、有効状態、選択した語、グループ化が保存されます。同名のプリセットを上書きする前に確認が表示されます。
 2. **別のワークフローで読み込む。** 同じ ComfyUI インスタンスの別の SML ノードで **Presets** を開き、保存した名前をクリックします。そのノードの現在のスタックが置き換わります。**×** でプリセットを削除できます。
 3. **別の ComfyUI へ移す。** **SML LoRA Library → Tools → Export ZIP** を実行し、移行先で **Import backup** を選びます。**Export JSON** にもプリセットと参照情報が含まれます。移行先の `loras` 以下に、同じ相対パスで LoRA の重みを配置してください。同名のプリセットがある場合は移行先の設定が残ります。
 
@@ -251,6 +251,7 @@ SML ノードを選び、サイドバーの **+** または行をクリックし
 
 - **Export ZIP** はカード、プリセット、カバー、順序、キャッシュ済みの作例を保存します。LoRA の重みはモデルフォルダーに残ります。
 - **Export JSON** にはカタログ、プリセット、メディアへの参照が含まれます。**Import backup** は ID または相対パスを基にカードを統合し、既存の編集と同名のプリセットを保持します。
+- 表示中の自分の作例に元ファイルがない場合、ZIP のエクスポートは中止されます。不完全な旧 ZIP を読み込むと、読み込めなかった作例が報告され、利用できるデータが復元されます。
 - **Tools → About** では Seventh Moon Labs のロゴと Studio の説明が表示されます。
 
 
@@ -285,6 +286,6 @@ rgthree の **Power Lora Loader** は、私がいつも使っていたノード�
 
 ## プロジェクトのリンク
 
-[英語のユーザーガイド](../guide.md) · [v0.4.3 リリースノート](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.4.3) · [問題を報告](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [MIT ライセンス](../../LICENSE)
+[英語のユーザーガイド](../guide.md) · [最新版のリリースノート](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest) · [問題を報告](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [MIT ライセンス](../../LICENSE)
 
 **Seventh Moon Labs**

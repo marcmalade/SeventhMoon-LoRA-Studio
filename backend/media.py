@@ -114,12 +114,13 @@ class Media:
             raise KeyError("Image not found.")
         return row
 
-    @staticmethod
-    def payload(row):
+    def payload(self, row):
+        original, thumbnail = row["original"], row["thumbnail"]
+        cached = bool(original and self.path(original).is_file())
+        preview = cached if thumbnail == original else bool(thumbnail and self.path(thumbnail).is_file())
         return {field: row[field] for field in (
             "id", "source", "kind", "caption", "position", "url", "attribution", "scope",
-        )} | {"cached": bool(row["original"]), "preview": bool(row["thumbnail"]),
-              "has_generation": bool(row["has_generation"])}
+        )} | {"cached": cached, "preview": preview, "has_generation": bool(row["has_generation"])}
 
     def add(self, key, content, replace=None):
         if replace is None:

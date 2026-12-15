@@ -22,7 +22,7 @@
 1. Suche im **ComfyUI Manager** nach **Seventh Moon LoRA Studio** oder `seventh-moon-lora-studio` und installiere das Paket.
 2. Starte ComfyUI neu. Öffne **SML LoRA Library** in der Seitenleiste oder suche **SML Power LoRA** in der Kategorie **Seventh Moon Labs**.
 
-Das ZIP installiert direkt v0.4.3. Das Handbuch beschreibt auch Git und Windows Portable. [ZIP v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.4.3/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Handbuch auf Englisch](../guide.md#installation)
+Das ZIP enthält die aktuelle Version für die direkte Installation. Das Handbuch beschreibt auch Git und Windows Portable. [ZIP der aktuellen Version](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Handbuch auf Englisch](../guide.md#installation)
 
 ---
 
@@ -107,7 +107,7 @@ Wähle die SML-Node aus und klicke in der Seitenleiste auf **+** oder auf eine Z
 
 ## Stack speichern und wiederverwenden
 
-1. **Eine Kombination speichern.** Wähle **Stack options → Presets → Save current stack** und gib ihr einen Namen. LoRAs, Reihenfolge, Stärken, Schalter, Trigger und Gruppierung bleiben erhalten.
+1. **Eine Kombination speichern.** Wähle **Stack options → Presets → Save current stack** und gib ihr einen Namen. LoRAs, Reihenfolge, Stärken, Schalter, Trigger und Gruppierung bleiben erhalten. Studio fragt nach, bevor es ein gleichnamiges Preset ersetzt.
 2. **In einem anderen Workflow laden.** Öffne auf derselben ComfyUI-Instanz **Presets** an einer anderen SML-Node und wähle den Namen. Das ersetzt deren aktuellen Stack. Mit **×** löschst du das Preset.
 3. **Auf eine andere Installation übertragen.** Wähle **SML LoRA Library → Tools → Export ZIP** und am Ziel **Import backup**. **Export JSON** enthält ebenfalls Presets und Referenzen. Lege die LoRA-Gewichte am Ziel unter denselben relativen `loras`-Pfaden ab. Bei Namensgleichheit bleibt das Preset am Ziel erhalten.
 
@@ -251,6 +251,7 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
 
 - **Export ZIP** enthält Karten, Presets, Cover, Reihenfolge und Cache-Medien. LoRA-Gewichte bleiben in den Modellordnern.
 - **Export JSON** enthält Karten, Presets und Medienreferenzen. **Import backup** führt Karten anhand der ID oder des relativen Pfads zusammen und erhält lokale Änderungen und gleichnamige Presets.
+- Fehlt das Original eines sichtbaren eigenen Beispiels, stoppt der ZIP-Export. Beim Import eines älteren ZIPs meldet Studio die übersprungenen Beispiele und lädt die vorhandenen Inhalte.
 - **Tools → About** zeigt das Seventh Moon Labs-Logo und eine kurze Beschreibung.
 
 
@@ -285,6 +286,6 @@ Die gezeigten LoRAs wurden von **[dkpc69](https://civitai.com/user/dkpc69)** ers
 
 ## Projektlinks
 
-[Handbuch auf Englisch](../guide.md) · [Versionshinweise zu v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.4.3) · [Problem melden](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [MIT-Lizenz](../../LICENSE)
+[Handbuch auf Englisch](../guide.md) · [Versionshinweise zur aktuellen Version](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest) · [Problem melden](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [MIT-Lizenz](../../LICENSE)
 
 **Seventh Moon Labs**

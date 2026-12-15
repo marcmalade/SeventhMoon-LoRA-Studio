@@ -22,7 +22,7 @@
 1. Найдите **Seventh Moon LoRA Studio** или `seventh-moon-lora-studio` в **ComfyUI Manager** и установите пакет.
 2. Перезапустите ComfyUI. Откройте **SML LoRA Library** в боковой панели или найдите **SML Power LoRA** в категории **Seventh Moon Labs**.
 
-Для установки именно v0.4.3 используйте ZIP релиза. В руководстве также описаны Git и Windows Portable. [ZIP v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.4.3/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Руководство на английском](../guide.md#installation)
+Для прямой установки последней версии используйте ZIP релиза. В руководстве также описаны Git и Windows Portable. [ZIP последней версии](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Руководство на английском](../guide.md#installation)
 
 ---
 
@@ -107,7 +107,7 @@
 
 ## Сохранение и перенос стека
 
-1. **Сохраните сочетание.** Выберите **Stack options → Presets → Save current stack** и задайте имя. В пресет входят LoRA, порядок, силы, состояния, триггеры и группировка.
+1. **Сохраните сочетание.** Выберите **Stack options → Presets → Save current stack** и задайте имя. В пресет входят LoRA, порядок, силы, состояния, триггеры и группировка. Studio запросит подтверждение перед заменой одноимённого пресета.
 2. **Загрузите в другой схеме.** В той же установке ComfyUI откройте **Presets** в другом узле SML и выберите имя. Это заменит стек этого узла. Кнопка **×** удаляет пресет.
 3. **Перенесите в другую установку.** Выберите **SML LoRA Library → Tools → Export ZIP**, а на новом месте — **Import backup**. **Export JSON** тоже переносит пресеты и ссылки. Разместите файлы весов по тем же относительным путям в `loras`. Если имена пресетов совпадают, сохраняется пресет из целевой библиотеки.
 
@@ -251,6 +251,7 @@
 
 - **Export ZIP** сохраняет карточки, пресеты, обложки, порядок и кэш примеров. Файлы весов остаются в папках моделей.
 - **Export JSON** включает каталог, пресеты и ссылки на медиа. **Import backup** объединяет карточки по идентификатору или относительному пути и сохраняет локальные правки и одноимённые пресеты.
+- Если у видимого личного примера отсутствует оригинал, экспорт ZIP останавливается. При импорте неполного старого ZIP Studio сообщает о пропущенных примерах и загружает доступные данные.
 - **Tools → About** показывает логотип Seventh Moon Labs и описание Studio.
 
 
@@ -285,6 +286,6 @@
 
 ## Ссылки проекта
 
-[Руководство на английском](../guide.md) · [Заметки к v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.4.3) · [Сообщить о проблеме](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Лицензия MIT](../../LICENSE)
+[Руководство на английском](../guide.md) · [Примечания к последней версии](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest) · [Сообщить о проблеме](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Лицензия MIT](../../LICENSE)
 
 **Seventh Moon Labs**

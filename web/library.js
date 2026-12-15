@@ -460,7 +460,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
     try {
       const result = await request("/backup/" + (file.name.toLowerCase().endsWith(".zip") ? "zip" : "json"), "POST", file);
       await load();
-      state.textContent = `${result.loras} cards read · ${result.media} examples added`;
+      const skipped = result.missing_local ? ` · ${result.missing_local} local examples skipped (original missing)` : "";
+      state.textContent = `${result.loras} cards read · ${result.media} examples added${skipped}`;
     } catch (error) { state.textContent = error.message; }
   };
   refreshVisibility();

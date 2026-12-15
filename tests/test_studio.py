@@ -415,6 +415,39 @@ class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.media.file(local_id, "original").read_bytes(), content)
 
 
+    async def test_zip_export_reports_missing_local_original_but_json_still_works(self):
+        mid = self.media.add(self.key, image(12))
+        original = self.media.file(mid, "original")
+        content = original.read_bytes()
+        original.unlink()
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            response = await client.get("/sml-lora/backup/zip")
+            self.assertEqual(response.status, 400)
+            self.assertIn("original from the local gallery is missing", (await response.json())["error"])
+            response = await client.get("/sml-lora/backup/json")
+            self.assertEqual(response.status, 200)
+            self.assertEqual((await response.json())["loras"][0]["media"][0]["id"], mid)
+            original.write_bytes(content)
+            response = await client.get("/sml-lora/backup/zip")
+            self.assertEqual(response.status, 200)
+            self.assertGreater(len(await response.read()), len(content))
+
+    async def test_legacy_partial_zip_import_reports_skipped_local_originals(self):
+        from zipfile import ZipFile
+
+        mid = self.media.add(self.key, image(12))
+        self.media.change(self.key, mid, action="caption", value="Legacy archive example")
+        # A ZIP produced before the fix could carry the catalog but lack the original.
+        payload = io.BytesIO()
+        with ZipFile(payload, "w") as archive:
+            archive.writestr("catalog.json", backup.serialize(self.catalog, self.media))
+        target = Catalog(self.root / "restored-partial", self.folders)
+        async with TestClient(TestServer(self.studio_app(target))) as client:
+            response = await client.post("/sml-lora/backup/zip", data=payload.getvalue(),
+                                         headers={"X-SML-Studio": "1"})
+            self.assertEqual(response.status, 200)
+            self.assertEqual(await response.json(), {"loras": 1, "media": 0, "missing_local": 1})
+
     async def test_zip_import_preserves_distinct_entries_sharing_pixels(self):
         headers = {"X-SML-Studio": "1"}
         route = f"/sml-lora/cards/{self.key}/media"
@@ -536,6 +569,39 @@ class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(service.record(self.key, None, entries, "", "version"), 0)
         self.assertEqual(len(service.pending(self.key, "thumbnail")), 14)
         self.assertEqual(self.media.page(self.key, 0, 40)["total"], 15)
+
+    async def test_gallery_reports_only_media_that_still_exists_on_disk(self):
+        service = Civitai(self.catalog, self.media)
+        service.record(self.key, None, [
+            {"id": 80, "url": "https://image.civitai.com/test/sample.png"},
+        ], "", "version")
+        entry = self.media.page(self.key, 0, 15)["items"][0]
+        self.media.cache_remote(self.key, entry["id"], entry["url"], image(8), False, "image")
+        self.assertTrue(self.media.page(self.key, 0, 15)["items"][0]["cached"])
+        row = self.media.read(self.key, entry["id"])
+        self.media.path(row["original"]).unlink()
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            response = await client.get(f"/sml-lora/cards/{self.key}/media")
+            entry = (await response.json())["items"][0]
+            self.assertFalse(entry["cached"])
+            self.assertEqual(entry["preview"], self.media.path(row["thumbnail"]).is_file())
+            with patch.object(Civitai, "request", return_value=image(8)):
+                response = await client.post(f"/sml-lora/cards/{self.key}/media/{entry['id']}/download",
+                                             headers={"X-SML-Studio": "1"})
+                self.assertEqual(response.status, 200)
+            response = await client.get(f"/sml-lora/cards/{self.key}/media")
+            self.assertTrue((await response.json())["items"][0]["cached"])
+
+    async def test_video_budget_applies_even_when_the_gallery_is_empty(self):
+        service = Civitai(self.catalog, self.media)
+        videos = [{"id": i, "type": "video", "url": f"https://image.civitai.com/test/video-{i}.mp4"}
+                  for i in range(1, 7)]
+        photos = [{"id": i, "url": f"https://image.civitai.com/test/photo-{i}.png"}
+                  for i in range(10, 22)]
+        service.record(self.key, None, videos + photos, "", "version")
+        page = self.media.page(self.key, 0, 15)
+        self.assertEqual(page["total"], 15)
+        self.assertEqual(sum(row["kind"] == "video" for row in page["items"]), 3)
 
     async def test_civitai_video_refresh_of_full_gallery_and_lazy_playback(self):
         service = Civitai(self.catalog, self.media)

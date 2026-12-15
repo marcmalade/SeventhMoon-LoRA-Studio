@@ -22,7 +22,7 @@
 1. Dans **ComfyUI Manager**, cherche **Seventh Moon LoRA Studio** ou `seventh-moon-lora-studio` et installe le pack.
 2. Redémarre ComfyUI. Ouvre **SML LoRA Library** dans la barre latérale ou cherche **SML Power LoRA** dans la catégorie **Seventh Moon Labs**.
 
-Pour installer directement la v0.4.3, utilise le ZIP de la version. Le guide couvre aussi Git et Windows Portable. [ZIP v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.4.3/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Guide utilisateur en anglais](../guide.md#installation)
+Pour installer directement la dernière version, utilise le ZIP de la release. Le guide couvre aussi Git et Windows Portable. [ZIP de la dernière version](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Guide utilisateur en anglais](../guide.md#installation)
 
 ---
 
@@ -96,7 +96,7 @@ Clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montr
 - **+ Add LoRA** ajoute un adaptateur. Clique sur le nom d’une ligne pour le remplacer avec ses propres valeurs de départ, tout en gardant l’état activé ou désactivé.
 - La **force** commence à la valeur recommandée ou à `1`. Les décimales et valeurs négatives sont acceptées. `0` ignore la branche concernée. **ⓘ → Apply to stack** réapplique la force recommandée sur la branche modèle.
 - Dans **ⓘ**, coche les termes de la sortie **Selected triggers**. Elle regroupe les termes sélectionnés des lignes actives. Clique sur un terme pour le copier ou sur **Copy selected** pour copier la sélection.
-- La corbeille sur chaque ligne retire le LoRA du stack. Le menu **…** propose **Set category** pour définir une catégorie propre au workflow. **Expand all groups** et **Collapse all groups** agissent sur tous les groupes.
+- La corbeille sur chaque ligne retire le LoRA du stack. Dans **… → Set category**, laisse le champ vide pour retirer la catégorie de la ligne ou clique sur **Use library category** pour reprendre celle de la fiche. **Expand all groups** et **Collapse all groups** agissent sur tous les groupes.
 
 
 </div>
@@ -109,7 +109,7 @@ Clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montr
 
 ## Sauvegarder et réutiliser une pile
 
-1. **Enregistre une combinaison.** Dans **Stack options → Presets → Save current stack**, donne un nom à la pile. Le preset garde les LoRAs, l’ordre, les forces, les activations, les triggers et le regroupement.
+1. **Enregistre une combinaison.** Dans **Stack options → Presets → Save current stack**, donne un nom à la pile. Le preset garde les LoRAs, l’ordre, les forces, les activations, les triggers et le regroupement. Studio demande confirmation avant d’écraser un preset du même nom.
 2. **Réutilise-la dans un autre workflow.** Sur la même instance ComfyUI, ouvre **Presets** sur un autre node SML et choisis le nom enregistré. Cela remplace la pile courante de ce node. Le bouton **×** supprime le preset.
 3. **Transfère-la vers une autre installation.** Choisis **SML LoRA Library → Tools → Export ZIP**, puis **Import backup** à destination. **Export JSON** transporte aussi les presets et les références. Installe les fichiers de poids sous les mêmes chemins relatifs dans `loras`. En cas de doublon de nom, le preset de destination est conservé.
 
@@ -255,6 +255,7 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 
 - **Export ZIP** inclut les fiches, presets, couvertures, ordre et médias en cache. Les poids restent dans les dossiers de modèles.
 - **Export JSON** inclut le catalogue, les presets et les références aux médias. **Import backup** fusionne les fiches par identifiant ou chemin relatif en préservant les modifications locales et les presets déjà nommés.
+- Si un exemple personnel visible a perdu son original, Studio arrête l’export ZIP. À l’import d’un ancien ZIP incomplet, Studio signale les exemples ignorés et importe le contenu disponible.
 - **Tools → About** affiche le logo Seventh Moon Labs et une description du Studio.
 
 
@@ -289,6 +290,6 @@ Les LoRAs présentés sont disponibles gratuitement sur Civitai et ont été cr�
 
 ## Liens du projet
 
-[Guide technique et API locale](../../README.fr.md) · [Guide utilisateur en anglais](../guide.md) · [Notes de la v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.4.3) · [Signaler un problème](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Licence MIT](../../LICENSE)
+[Guide technique et API locale](../../README.fr.md) · [Guide utilisateur en anglais](../guide.md) · [Notes de la dernière version](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest) · [Signaler un problème](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Licence MIT](../../LICENSE)
 
 **Seventh Moon Labs**

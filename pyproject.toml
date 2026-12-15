@@ -1,7 +1,7 @@
 [project]
 name = "seventh-moon-lora-studio"
-version = "0.5.5"
-description = "Local LoRA library and stack loaders for ComfyUI. Search and assign multiple categories, send LoRAs from the sidebar without selecting a loader, and remove stack entries in one click."
+version = "0.5.6"
+description = "Visual LoRA library and stack loaders for ComfyUI. Browse Civitai previews and personal galleries, organize LoRAs by category, and back up your catalog, media, and presets to ZIP."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }

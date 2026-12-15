@@ -1,8 +1,8 @@
 # Seventh Moon LoRA Studio
 
-Bibliothèque locale et nodes de pile LoRA pour ComfyUI. Organisez des adaptateurs pour tous vos modèles de base, réglez leurs forces dans le workflow et conservez leurs prompts et images de référence sur la fiche `ⓘ`.
+Bibliothèque visuelle et nodes de pile LoRA pour ComfyUI. Importez les aperçus Civitai, ajoutez vos propres images et retrouvez vos LoRA par modèle de base ou par catégorie. Chaque fiche peut aussi conserver ses prompts et ses images de référence.
 
-**[Télécharger le dernier ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip)** · [Dernière version et nouveautés](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest) · [English documentation](README.md)
+**[Télécharger le ZIP 0.5.6](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.6/SeventhMoon-LoRA-Studio.zip)** · [Nouveautés de la 0.5.6](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.6) · [English documentation](README.md)
 
 ## Installation
 
@@ -32,7 +32,7 @@ Dans le menu du graphe, chercher **SML Power LoRA** ou ouvrir la catégorie **Se
 
 1. Ouvrir **Add LoRA**, puis cliquer sur la ligne ou la tuile. Sa force recommandée est copiée dans la ligne si elle existe. La valeur initiale est `1` pour une fiche sans force enregistrée. Les flèches des champs **MODEL** et **CLIP** ajustent chaque force par pas de `0,05`.
 2. Modifier la **force** directement dans la ligne. La variante Model and CLIP possède des valeurs `MODEL` et `CLIP` indépendantes. Mettre une force à `0` pour ignorer cette branche. Dans `ⓘ`, **Apply to stack** recopie la force recommandée sur la branche modèle.
-3. La corbeille d’une ligne retire le LoRA du stack. Le menu **…** sert à définir sa catégorie dans le workflow ou à changer sa place. **Stack options → Group by category** affiche des groupes repliables. Le regroupement garde l’ordre d’application et les forces.
+3. La corbeille d’une ligne retire le LoRA du stack. Dans **… → Set category**, laisser le champ vide place la ligne sans catégorie. **Use library category** reprend celle de la fiche. **Stack options → Group by category** affiche des groupes repliables en conservant l’ordre d’application et les forces.
 4. Enregistrer les piles dans **Stack options → Presets**. Le workflow conserve sa propre pile, ses catégories et l’état des groupes repliés. Un clic hors d’un menu le ferme.
 
 ## Bibliothèque et fiches
@@ -74,7 +74,7 @@ Les données se trouvent dans `seventh-moon-lora-studio` sous le répertoire uti
 
 Toute personne ayant accès à l’instance ComfyUI peut consulter ce catalogue partagé. Pour un accès à distance, protège ComfyUI par une passerelle authentifiée ou utilise un réseau privé.
 
-**Export ZIP** sauvegarde les fiches, les images déjà mises en cache, leur ordre, les couvertures et les presets. **Export JSON** sauvegarde les métadonnées et les références. **Import backup** fusionne le contenu par identifiant ou chemin relatif en donnant la priorité aux modifications locales existantes. Les poids sont à copier séparément vers les chemins `loras` de la nouvelle installation. Les copies devenues orphelines restent dans le stockage local et sont exclues des nouvelles sauvegardes.
+**Export ZIP** sauvegarde les fiches, les exemples déjà mis en cache, leur ordre, les couvertures et les presets. L’export s’arrête si un exemple personnel visible a perdu son original. **Export JSON** sauvegarde les métadonnées et les références. **Import backup** fusionne les fiches en préservant les modifications locales et signale les originaux manquants dans les anciens ZIP. Les poids sont à copier séparément vers les chemins `loras` de la nouvelle installation. Studio demande confirmation avant d’écraser un preset enregistré depuis un node.
 
 ## API locale
 

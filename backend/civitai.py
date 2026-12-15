@@ -227,7 +227,7 @@ class Civitai:
                         video_room = max(0, video_room - 1)
                     existing.update(url=url, scope=actual_scope, remote_generation=saved, kind=kind)
                 else:
-                    if not room and (kind != "video" or not video_room):
+                    if (kind == "video" and not video_room) or (kind == "image" and not room):
                         continue
                     room = max(0, room - 1)
                     if kind == "video":

@@ -2,13 +2,13 @@
 
 A local LoRA library and stack loaders for ComfyUI. Organize adapters for any base model, build stacks with per-LoRA strengths, and keep prompts, settings, and example images on each card.
 
-[Project overview](../README.md) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · **[Download the latest ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip)** · [Documentation française](../README.fr.md)
+[Project overview](../README.md) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · **[Download the 0.5.6 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.6/SeventhMoon-LoRA-Studio.zip)** · [0.5.6 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.6) · [Documentation française](../README.fr.md)
 
 ## Installation
 
 **ComfyUI Manager.** Search for **Seventh Moon LoRA Studio** or `seventh-moon-lora-studio`. If you want a specific release, select it in Manager when available or use its ZIP from [GitHub Releases](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases).
 
-**ZIP installation.** Download the latest ZIP above and extract it into `ComfyUI/custom_nodes/`. The result should be `ComfyUI/custom_nodes/SeventhMoon-LoRA-Studio/__init__.py`. Install the dependencies using ComfyUI's Python 3.11 or newer.
+**ZIP installation.** Download the release ZIP above and extract it into `ComfyUI/custom_nodes/`. The result should be `ComfyUI/custom_nodes/SeventhMoon-LoRA-Studio/__init__.py`. Install the dependencies using ComfyUI's Python 3.11 or newer.
 
 **Git installation.** Clone the repository from the ComfyUI directory.
 
@@ -43,8 +43,8 @@ Find both nodes under **Seventh Moon Labs**. A prompt is optional for the loader
 
 1. Click **Add LoRA**. The row starts with the card's recommended strength when available, or `1` otherwise.
 2. Use the arrows in each strength field to adjust it in steps of `0.05`, or type an exact value. The Model and CLIP variant gives you independent `MODEL` and `CLIP` values. Set either value to `0` to skip that branch. To reapply the recommended model strength, open `ⓘ` and click **Apply to stack**.
-3. Use the row’s trash button to remove its LoRA from the stack. The **…** menu sets a workflow category or moves the row up or down. Moving a row changes the application order and keeps its strengths, enabled state, category, and selected triggers. Open **Stack options** and choose **Group by category** for collapsible groups.
-4. Open **Stack options → Presets → Save current stack** to create a named preset. Select its name from another node on this ComfyUI instance to load it into that node. The workflow also saves its own LoRA paths, enabled states, strengths, order, selected triggers, and grouping. Click outside a menu to close it.
+3. Use the row’s trash button to remove its LoRA from the stack. The **…** menu can move the row or set its workflow category. Clear the category field to leave the row uncategorized, or choose **Use library category** to inherit from the card. Open **Stack options → Group by category** for collapsible groups.
+4. Open **Stack options → Presets → Save current stack** to create a named preset. Studio asks for confirmation before replacing a same-name preset. Select its name from another node on this ComfyUI instance to load it. The workflow also saves LoRA paths, strengths, enabled states, order, selected triggers, and grouping.
 
 Both variants use ComfyUI's native LoRA loading and match weights against the connected model or text encoder. Use a compatible LoRA for your checkpoint. If a format or adapter requires a dedicated loader, keep that loader in the workflow. SML reports the file name if the selected LoRA applies no native patches. [Native LoRA loaders](https://docs.comfy.org/built-in-nodes/LoraLoader)
 
@@ -82,7 +82,9 @@ If you need authenticated Civitai requests, set your own `SML_CIVITAI_API_TOKEN`
 
 ## Back up or move a library
 
-The SQLite catalog and cached media live in `seventh-moon-lora-studio/` under the ComfyUI user directory. **Export ZIP** includes cards, presets, cached media, their order and covers. **Export JSON** carries the catalog, presets, and media references. **Import backup** merges by card ID or relative file path and preserves existing local edits. When preset names overlap, it keeps the destination preset.
+The SQLite catalog and cached media live in `seventh-moon-lora-studio/` under the ComfyUI user directory. **Export ZIP** includes cards, presets, cached media, their order, and covers. Studio stops the export if a visible personal example is missing its original. Recover or replace the original, or use **Export JSON** to save the catalog, presets, and media references.
+
+**Import backup** merges by card ID or relative file path and preserves existing local edits and same-name presets. If an older ZIP is missing an original, Studio reports the skipped local example and imports the available content.
 
 Anyone with access to the ComfyUI instance can access this shared catalog. For access over a network, put ComfyUI behind an authenticated gateway or use a private network.
 

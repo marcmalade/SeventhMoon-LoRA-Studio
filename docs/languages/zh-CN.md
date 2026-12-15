@@ -22,7 +22,7 @@
 1. 在 **ComfyUI Manager** 中搜索 **Seventh Moon LoRA Studio** 或 `seventh-moon-lora-studio` 并安装。
 2. 重启 ComfyUI。在侧栏打开 **SML LoRA Library**，或在 **Seventh Moon Labs** 分类中找到 **SML Power LoRA**。
 
-如需直接安装 v0.4.3，请使用发布版 ZIP。操作指南也包含 Git 和 Windows Portable 安装方法。 [ZIP v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.4.3/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [英文使用指南](../guide.md#installation)
+如需直接安装最新版本，请使用最新发布版的 ZIP。操作指南也包含 Git 和 Windows Portable 安装方法。 [最新版本 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [英文使用指南](../guide.md#installation)
 
 ---
 
@@ -107,7 +107,7 @@
 
 ## 保存和复用堆栈
 
-1. **保存组合。** 选择 **Stack options → Presets → Save current stack** 并命名。预设保留 LoRA、行顺序、强度、启用状态、选中的触发词和分组。
+1. **保存组合。** 选择 **Stack options → Presets → Save current stack** 并命名。预设保留 LoRA、行顺序、强度、启用状态、选中的触发词和分组。覆盖同名预设之前，Studio 会要求确认。
 2. **在另一个工作流中加载。** 在同一 ComfyUI 实例的另一个 SML 节点中打开 **Presets**，点击已保存的名称。加载会替换该节点的当前堆栈。点击 **×** 可删除预设。
 3. **迁移到另一套 ComfyUI。** 用 **SML LoRA Library → Tools → Export ZIP** 导出，然后在目标库选择 **Import backup**。**Export JSON** 同样包含预设及引用。请将 LoRA 权重放到目标安装中相同的 `loras` 相对路径。同名预设以目标库原有的为准。
 
@@ -251,6 +251,7 @@
 
 - **Export ZIP** 保存卡片、预设、封面、顺序和缓存示例。LoRA 权重仍在模型文件夹中。
 - **Export JSON** 包含目录、预设和媒体引用。**Import backup** 按 ID 或相对路径合并卡片，并保留本地修改和目标已有的同名预设。
+- 如果可见的个人示例缺少原始文件，ZIP 导出会停止。导入不完整的旧 ZIP 时，Studio 会提示跳过了哪些示例，并导入其余内容。
 - **Tools → About** 显示 Seventh Moon Labs 标志和简要说明。
 
 
@@ -285,6 +286,6 @@ rgthree 的 **Power Lora Loader** 一直是我的常用工具。紧凑的堆栈�
 
 ## 项目链接
 
-[英文使用指南](../guide.md) · [v0.4.3 发布说明](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.4.3) · [报告问题](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [MIT 许可证](../../LICENSE)
+[英文使用指南](../guide.md) · [最新版本的发布说明](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest) · [报告问题](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [MIT 许可证](../../LICENSE)
 
 **Seventh Moon Labs**

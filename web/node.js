@@ -166,7 +166,7 @@ export function installWidget(node) {
   }
 
   function groupFor(row) {
-    return row.category || (cards.get(row.id) || cards.get(row.file))?.data.category?.trim().slice(0, 120) || "";
+    return row.category ?? (cards.get(row.id) || cards.get(row.file))?.data.category?.trim().slice(0, 120) ?? "";
   }
 
   function groupedRows() {
@@ -354,7 +354,7 @@ export function installWidget(node) {
     const { dialog } = modal(`Category · ${label}`, "sml-small");
     const { input, list } = categoryField(groupFor(row), "Category in this stack");
     const save = () => {
-      row.category = categoryName(input.value.trim()) || undefined;
+      row.category = categoryName(input.value.trim());
       state.layout.grouped = true;
       reveal(row);
       commit();
@@ -364,7 +364,13 @@ export function installWidget(node) {
       event.preventDefault();
       dialog.close();
     } }, el("label", {}, "Category in this stack", input), list,
-    el("button", { type: "submit", className: "sml-primary", textContent: "Done" }));
+    el("div", { className: "sml-actions" }, button("Use library category", () => {
+      delete row.category;
+      state.layout.grouped = true;
+      reveal(row);
+      commit();
+      dialog.close();
+    }), el("button", { type: "submit", className: "sml-primary", textContent: "Done" })));
     dialog.append(form);
     input.focus();
   }
@@ -419,9 +425,14 @@ export function installWidget(node) {
       try {
         const entries = await request("/presets");
         list.replaceChildren(button("Save current stack", async () => {
-          const name = await promptField("Save preset", "Preset name");
+          const name = (await promptField("Save preset", "Preset name"))?.trim();
           if (!name) return;
-          try { await request("/presets", "POST", { name, stack: state }); await renderPresets(); }
+          try {
+            const current = await request("/presets");
+            if (current.some((entry) => entry.name === name) && !window.confirm(`Replace preset "${name}"?`)) return;
+            await request("/presets", "POST", { name, stack: state });
+            await renderPresets();
+          }
           catch (error) { status.textContent = error.message; }
         }, { className: "sml-primary" }), status,
         ...entries.map(({ name, stack }) => el("div", { className: "sml-actions" },

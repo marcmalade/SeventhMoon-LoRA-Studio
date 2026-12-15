@@ -22,7 +22,7 @@
 1. Busca **Seventh Moon LoRA Studio** o `seventh-moon-lora-studio` en **ComfyUI Manager** e instala el paquete.
 2. Reinicia ComfyUI. Abre **SML LoRA Library** en la barra lateral o busca **SML Power LoRA** en la categoría **Seventh Moon Labs**.
 
-Usa el ZIP para instalar directamente la v0.4.3. La guía también cubre Git y Windows Portable. [ZIP v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.4.3/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Guía de uso en inglés](../guide.md#installation)
+Usa el ZIP para instalar directamente la última versión. La guía también cubre Git y Windows Portable. [ZIP de la última versión](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest/download/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Guía de uso en inglés](../guide.md#installation)
 
 ---
 
@@ -107,7 +107,7 @@ Selecciona el nodo SML y pulsa **+** o una fila de la biblioteca lateral. La dem
 
 ## Guardar y reutilizar una pila
 
-1. **Guarda una combinación.** En **Stack options → Presets → Save current stack**, ponle un nombre. Conserva los LoRA, el orden, las intensidades, los estados, las palabras seleccionadas y la agrupación.
+1. **Guarda una combinación.** En **Stack options → Presets → Save current stack**, ponle un nombre. Conserva los LoRA, el orden, las intensidades, los estados, las palabras seleccionadas y la agrupación. Studio pide confirmación antes de reemplazar un preset con el mismo nombre.
 2. **Cárgala en otro flujo.** En la misma instancia de ComfyUI, abre **Presets** en otro nodo SML y elige el nombre. La carga sustituye la pila actual de ese nodo. Usa **×** para borrar un preset.
 3. **Llévala a otra instalación.** Usa **SML LoRA Library → Tools → Export ZIP** y en el destino elige **Import backup**. **Export JSON** también incluye los presets y las referencias. Coloca los pesos bajo las mismas rutas relativas de `loras`. Si coincide un nombre, se conserva el preset del destino.
 
@@ -251,6 +251,7 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
 
 - **Export ZIP** guarda fichas, presets, portadas, orden y ejemplos en caché. Los pesos LoRA permanecen en las carpetas de modelos.
 - **Export JSON** guarda el catálogo, los presets y las referencias. **Import backup** combina las fichas por ID o ruta relativa y respeta las ediciones locales y los presets homónimos del destino.
+- El ZIP deja de exportarse si falta el original de un ejemplo personal visible. Al importar un ZIP antiguo incompleto, Studio indica qué ejemplos omitió e importa el contenido disponible.
 - **Tools → About** muestra el logotipo de Seventh Moon Labs y una breve descripción.
 
 
@@ -285,6 +286,6 @@ Los LoRA de la demo son descargas gratuitas creadas por **[dkpc69](https://civit
 
 ## Enlaces del proyecto
 
-[Guía de uso en inglés](../guide.md) · [Notas de v0.4.3](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.4.3) · [Informar de un problema](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Licencia MIT](../../LICENSE)
+[Guía de uso en inglés](../guide.md) · [Notas de la última versión](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/latest) · [Informar de un problema](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Licencia MIT](../../LICENSE)
 
 **Seventh Moon Labs**
