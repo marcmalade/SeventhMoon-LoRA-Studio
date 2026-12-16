@@ -5,7 +5,7 @@
 **0.5.8** · Ускорен поиск и уменьшено потребление памяти при загрузке стеков. Меню **Backups** позволяет экспортировать копии даже из **+ Add LoRA**. Восстановление доступно в библиотеке.
 
 <p align="center">
-  <img src="../media/node-cutout-v051.png" width="489" alt="Узел SML Power LoRA в ComfyUI с двумя LoRA и отдельными регуляторами MODEL и CLIP.">
+  <img src="../media/v058-node.png" width="439" alt="Узел SML Power LoRA в ComfyUI с двумя LoRA и отдельными регуляторами MODEL и CLIP.">
 </p>
 
 <p align="center">
@@ -39,14 +39,13 @@
 После смены сортировки список возвращается к началу. Режим по дате показывает время изменения файла, а браузер помнит выбор для библиотеки и окна выбора. Если копирование сохранило старую метку времени, сортировка учитывает её.
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="Библиотека LoRA с сортировкой по дате изменения файла, новые сверху.">
-</p>
-<p align="center">
-  <img src="../media/picker-tiles.webp" width="600" alt="Окно Add LoRA в режиме плиток с сортировкой по дате изменения файла, новые сверху.">
+  <img src="../media/v058-library.png" width="782" alt="Библиотека по дате файла, стек из двух LoRA и меню строки и стека.">
 </p>
 
+Если результатов нет, **Clear search and filters** сбросит поиск и фильтры. Скрытые категории останутся скрытыми.
+
 <details>
-<summary><strong>Все семь вариантов сортировки</strong></summary>
+<summary><strong>Все 11 вариантов сортировки</strong></summary>
 
 <div align="justify">
 
@@ -56,7 +55,7 @@
 - **File size · largest first** и **File size · smallest first** сортируют файлы по размеру.
 - **File date · newest first** и **File date · oldest first** сортируют файлы по дате изменения.
 - **Card updates · newest first** поднимает недавно изменённые или синхронизированные карточки.
-
+- **Base model · A–Z / Z–A** · **Category · A–Z / Z–A** — Можно также сортировать по базовой модели или категории в обоих направлениях.
 
 </div>
 
@@ -98,10 +97,17 @@
 - В **ⓘ** отметьте слова для выхода **Selected triggers**. Он объединяет отмеченные слова из включённых строк. Нажатие на слово копирует его, а **Copy selected** копирует выбранные слова.
 - Меню **…** включает **Set category** для категории в схеме и **Remove from stack** для удаления строки. **Expand all groups** и **Collapse all groups** разворачивают и сворачивают все группы.
 
-
 </div>
 
 </details>
+
+---
+
+Откройте карточку кнопкой **See**. В разделе **Prompt & settings** выберите **Copy prompt** для разовой пробы или **Use as default**, чтобы сохранить промпт по умолчанию.
+
+<p align="center">
+  <img src="../media/v058-card.png" width="860" alt="Карточка DC Weirdcore Arthouse Folklore Fantasy с триггером, тегами и примером от dkpc69.">
+</p>
 
 ---
 
@@ -112,6 +118,10 @@
 1. **Сохраните сочетание.** Выберите **Stack options → Presets → Save current stack** и задайте имя. В пресет входят LoRA, порядок, силы, состояния, триггеры и группировка. Studio запросит подтверждение перед заменой одноимённого пресета.
 2. **Загрузите в другой схеме.** В той же установке ComfyUI откройте **Presets** в другом узле SML и выберите имя. Это заменит стек этого узла. Кнопка **×** удаляет пресет.
 3. **Перенесите в другую установку.** Выберите **SML LoRA Library → Backups → Export ZIP**, а на новом месте — **Import backup**. **Export JSON** тоже переносит пресеты и ссылки. Разместите файлы весов по тем же относительным путям в `loras`. Если имена пресетов совпадают, сохраняется пресет из целевой библиотеки.
+
+<p align="center">
+  <img src="../media/v058-presets.png" width="450" alt="Сохранение стека и загрузка пресета Grunge + Weirdcore.">
+</p>
 
 Сохранённая схема также содержит свой стек. Для применения к обеим ветвям используйте узел Model and CLIP.
 
@@ -132,21 +142,6 @@
 - В **Base models** можно выбрать несколько семейств. **Unassigned** показывает карточки без семейства, **Clear** снимает выбор. Браузер запоминает выбранные семейства.
 - Фильтруйте по категориям, источнику (Local, Private, Civitai или Mixed), избранному и наличию позитивного или негативного промпта.
 - **Expand** открывает библиотеку в большом окне. Имя открывает карточку, значок копирования сохраняет относительное имя файла. **Rescan files** обновляет каталог.
-
----
-
-<p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Меню поиска, выбора и создания категорий.">
-</p>
-
-<p align="center">
-  <img src="../media/picker-search.webp" width="600" alt="Результаты поиска с миниатюрами.">
-</p>
-
-<p align="center">
-  <img src="../media/library-sidebar.webp" width="600" alt="Библиотека в боковой панели ComfyUI.">
-</p>
-
 
 </div>
 
@@ -169,17 +164,12 @@
 ---
 
 <p align="center">
-  <img src="../media/lora-card.webp" width="600" alt="Карточка и галерея DC Dark Fantasy Style 11.">
-</p>
-
-<p align="center">
   <img src="../media/edit-card.webp" width="600" alt="Форма редактирования карточки.">
 </p>
 
 <p align="center">
   <img src="../media/default-prompts.webp" width="600" alt="Редактор промптов по умолчанию.">
 </p>
-
 
 </div>
 
@@ -213,7 +203,6 @@
   <img src="../media/gallery-video.webp" width="600" alt="Ролик Civitai в галерее.">
 </p>
 
-
 </div>
 
 </details>
@@ -231,13 +220,6 @@
 - **Look up by SHA-256** ищет один файл. **Link manually** принимает ссылку на модель, ссылку на версию или её идентификатор.
 - **Refresh** обновляет привязанную версию. **Download examples for offline use** кэширует видимые примеры. **Open on Civitai** открывает источник, а **Cancel sync** отменяет текущую синхронизацию.
 
----
-
-<p align="center">
-  <img src="../media/picker-tools.webp" width="600" alt="Переключатель автоматического поиска Civitai.">
-</p>
-
-
 </div>
 
 </details>
@@ -254,8 +236,12 @@
 - **Export ZIP** сохраняет карточки, пресеты, обложки, порядок и кэш примеров. Файлы весов остаются в папках моделей.
 - **Export JSON** включает каталог, пресеты и ссылки на медиа. **Import backup** объединяет карточки по идентификатору или относительному пути и сохраняет локальные правки и одноимённые пресеты.
 - Если у видимого личного примера отсутствует оригинал, экспорт ZIP останавливается. При импорте неполного старого ZIP Studio сообщает о пропущенных примерах и загружает доступные данные.
+- Добавьте тот же исходный файл ещё раз, чтобы восстановить пример, его подпись и выбор обложки.
 - **Tools → About** показывает логотип Seventh Moon Labs и описание Studio.
 
+<p align="center">
+  <img src="../media/v058-backups.png" width="450" alt="Экспорт ZIP или JSON и импорт резервной копии в библиотеке.">
+</p>
 
 </div>
 
@@ -283,7 +269,6 @@
 
 - [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) и [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · LoRA в демонстрации стека.
 - [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA в видеогалерее. Импортированный ролик в галерее создал [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA на карточке.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · LoRA в галерее и редакторе промптов.
 
 ## Ссылки проекта

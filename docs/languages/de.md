@@ -5,7 +5,7 @@
 **0.5.8** · Schnellere Suche, schlankere Stacks und ein eigenes Menü **Backups**. Der Export ist auch in **+ Add LoRA** möglich. Zum Wiederherstellen öffne die Bibliothek.
 
 <p align="center">
-  <img src="../media/node-cutout-v051.png" width="489" alt="SML Power LoRA in ComfyUI mit zwei LoRAs und getrennten Reglern für MODEL und CLIP.">
+  <img src="../media/v058-node.png" width="439" alt="SML Power LoRA in ComfyUI mit zwei LoRAs und getrennten Reglern für MODEL und CLIP.">
 </p>
 
 <p align="center">
@@ -39,14 +39,13 @@ Das ZIP enthält die aktuelle Version für die direkte Installation. Das Handbuc
 Beim Wechsel der Sortierung springt die Liste nach oben. Der Browser merkt sich die Sortierung für Bibliothek und Picker. Die Datumsansicht zeigt die letzte Änderung jeder Datei. Beim Kopieren beibehaltene Zeitstempel gelten weiter.
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="LoRA Library mit absteigendem Änderungsdatum.">
-</p>
-<p align="center">
-  <img src="../media/picker-tiles.webp" width="600" alt="Add LoRA in der Kachelansicht, nach Änderungsdatum absteigend sortiert.">
+  <img src="../media/v058-library.png" width="782" alt="Nach Dateidatum sortierte Bibliothek, zwei LoRAs und die Menüs für Zeile und Stack.">
 </p>
 
+Bei leerer Trefferliste setzt **Clear search and filters** die Suche zurück. Ausgeblendete Kategorien bleiben verborgen.
+
 <details>
-<summary><strong>Alle sieben Sortieroptionen</strong></summary>
+<summary><strong>Alle 11 Sortieroptionen</strong></summary>
 
 <div align="justify">
 
@@ -56,7 +55,7 @@ Beim Wechsel der Sortierung springt die Liste nach oben. Der Browser merkt sich 
 - **File size · largest first** und **File size · smallest first** sortieren nach Dateigröße.
 - **File date · newest first** und **File date · oldest first** sortieren nach Änderungsdatum der Datei.
 - **Card updates · newest first** bringt zuletzt bearbeitete oder synchronisierte Karten nach oben.
-
+- **Base model · A–Z / Z–A** · **Category · A–Z / Z–A** — Sortiere auch nach Basismodell oder Kategorie, jeweils auf- oder absteigend.
 
 </div>
 
@@ -98,10 +97,17 @@ Wähle die SML-Node aus und klicke in der Seitenleiste auf **+** oder auf eine Z
 - In **ⓘ** wählst du Wörter für **Selected triggers** aus. Der Ausgang sammelt ausgewählte Wörter aktiver Zeilen. Kopiere ein Wort einzeln oder alle gewählten mit **Copy selected**.
 - Unter **…** kannst du **Set category** und **Remove from stack** nutzen. **Expand all groups** und **Collapse all groups** öffnen oder schließen alle Gruppen.
 
-
 </div>
 
 </details>
+
+---
+
+Öffne mit **See** eine Karte. Unter **Prompt & settings** kannst du mit **Copy prompt** einen Prompt ausprobieren oder ihn mit **Use as default** als Standard speichern.
+
+<p align="center">
+  <img src="../media/v058-card.png" width="860" alt="Karte für DC Weirdcore Arthouse Folklore Fantasy mit Trigger, Tags und Beispiel von dkpc69.">
+</p>
 
 ---
 
@@ -112,6 +118,10 @@ Wähle die SML-Node aus und klicke in der Seitenleiste auf **+** oder auf eine Z
 1. **Eine Kombination speichern.** Wähle **Stack options → Presets → Save current stack** und gib ihr einen Namen. LoRAs, Reihenfolge, Stärken, Schalter, Trigger und Gruppierung bleiben erhalten. Studio fragt nach, bevor es ein gleichnamiges Preset ersetzt.
 2. **In einem anderen Workflow laden.** Öffne auf derselben ComfyUI-Instanz **Presets** an einer anderen SML-Node und wähle den Namen. Das ersetzt deren aktuellen Stack. Mit **×** löschst du das Preset.
 3. **Auf eine andere Installation übertragen.** Wähle **SML LoRA Library → Backups → Export ZIP** und am Ziel **Import backup**. **Export JSON** enthält ebenfalls Presets und Referenzen. Lege die LoRA-Gewichte am Ziel unter denselben relativen `loras`-Pfaden ab. Bei Namensgleichheit bleibt das Preset am Ziel erhalten.
+
+<p align="center">
+  <img src="../media/v058-presets.png" width="450" alt="Stack speichern oder Grunge + Weirdcore laden.">
+</p>
 
 Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CLIP-Node, wenn du beide Zweige anwenden willst.
 
@@ -132,21 +142,6 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
 - Unter **Base models** kannst du mehrere Familien wählen. **Unassigned** zeigt Karten ohne Familie. **Clear** setzt die Auswahl zurück, die sonst im Browser gespeichert bleibt.
 - Filtere nach Kategorie, Quelle (Local, Private, Civitai oder Mixed), Favoriten oder vorhandenem Standardprompt.
 - **Expand** öffnet die Bibliothek größer. Klicke den Namen für die Karte oder das Kopiersymbol für den relativen Dateinamen. **Rescan files** aktualisiert den Katalog.
-
----
-
-<p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Kategorien suchen, auswählen und erstellen.">
-</p>
-
-<p align="center">
-  <img src="../media/picker-search.webp" width="600" alt="Suchergebnisse mit Vorschaubildern.">
-</p>
-
-<p align="center">
-  <img src="../media/library-sidebar.webp" width="600" alt="Bibliothek in der ComfyUI-Seitenleiste.">
-</p>
-
 
 </div>
 
@@ -169,17 +164,12 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
 ---
 
 <p align="center">
-  <img src="../media/lora-card.webp" width="600" alt="LoRA-Karte und Galerie für DC Dark Fantasy Style 11.">
-</p>
-
-<p align="center">
   <img src="../media/edit-card.webp" width="600" alt="Formular zum Bearbeiten der Karte.">
 </p>
 
 <p align="center">
   <img src="../media/default-prompts.webp" width="600" alt="Editor für Standardprompts.">
 </p>
-
 
 </div>
 
@@ -213,7 +203,6 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
   <img src="../media/gallery-video.webp" width="600" alt="Civitai-Video in der Galerie.">
 </p>
 
-
 </div>
 
 </details>
@@ -231,13 +220,6 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
 - Nutze **Look up by SHA-256** für eine einzelne Datei oder **Link manually** mit Modell-URL, Versions-URL oder Versions-ID.
 - **Refresh** aktualisiert eine verknüpfte Version. **Download examples for offline use** speichert sichtbare Beispiele im Cache. **Open on Civitai** öffnet die Quelle und **Cancel sync** bricht einen laufenden Abgleich ab.
 
----
-
-<p align="center">
-  <img src="../media/picker-tools.webp" width="600" alt="Schalter für die automatische Civitai-Suche.">
-</p>
-
-
 </div>
 
 </details>
@@ -254,8 +236,12 @@ Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CL
 - **Export ZIP** enthält Karten, Presets, Cover, Reihenfolge und Cache-Medien. LoRA-Gewichte bleiben in den Modellordnern.
 - **Export JSON** enthält Karten, Presets und Medienreferenzen. **Import backup** führt Karten anhand der ID oder des relativen Pfads zusammen und erhält lokale Änderungen und gleichnamige Presets.
 - Fehlt das Original eines sichtbaren eigenen Beispiels, stoppt der ZIP-Export. Beim Import eines älteren ZIPs meldet Studio die übersprungenen Beispiele und lädt die vorhandenen Inhalte.
+- Füge dieselbe Originaldatei erneut hinzu, um das Beispiel mit Bildunterschrift und Coverauswahl wiederherzustellen.
 - **Tools → About** zeigt das Seventh Moon Labs-Logo und eine kurze Beschreibung.
 
+<p align="center">
+  <img src="../media/v058-backups.png" width="450" alt="ZIP oder JSON exportieren und ein Backup aus der Bibliothek importieren.">
+</p>
 
 </div>
 
@@ -283,7 +269,6 @@ Die gezeigten LoRAs wurden von **[dkpc69](https://civitai.com/user/dkpc69)** ers
 
 - [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) und [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · LoRAs in der Stack-Demo.
 - [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA in der Videogalerie. Der importierte Galerieclip stammt von [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA auf der gezeigten Karte.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · LoRA in der Galerie und im Prompt-Editor.
 
 ## Projektlinks

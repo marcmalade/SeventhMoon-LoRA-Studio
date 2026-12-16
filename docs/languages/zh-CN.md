@@ -5,7 +5,7 @@
 **0.5.8** · 搜索更快，加载 LoRA 堆栈时占用的内存更少。使用专门的 **Backups** 菜单，也可以从 **+ Add LoRA** 导出备份。请在资料库中恢复备份。
 
 <p align="center">
-  <img src="../media/node-cutout-v051.png" width="489" alt="ComfyUI 的 SML Power LoRA 节点，显示两个 LoRA 及独立的 MODEL 和 CLIP 强度控制。">
+  <img src="../media/v058-node.png" width="439" alt="ComfyUI 的 SML Power LoRA 节点，显示两个 LoRA 及独立的 MODEL 和 CLIP 强度控制。">
 </p>
 
 <p align="center">
@@ -39,14 +39,13 @@
 更改排序时，列表会回到顶部。日期模式显示各文件的修改日期，浏览器会为侧栏和选择器记住你的选择。复制时保留的旧时间戳仍用于排序。
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="LoRA 库按文件修改日期降序排列。">
-</p>
-<p align="center">
-  <img src="../media/picker-tiles.webp" width="600" alt="Add LoRA 选择器的磁贴视图，按文件修改日期从新到旧排列。">
+  <img src="../media/v058-library.png" width="782" alt="按文件日期从新到旧排列的库、两个 LoRA 及行菜单和堆栈菜单。">
 </p>
 
+没有搜索结果时，点击 **Clear search and filters** 即可重置搜索条件，隐藏的类别仍然隐藏。
+
 <details>
-<summary><strong>七种排序方式</strong></summary>
+<summary><strong>11 种排序方式</strong></summary>
 
 <div align="justify">
 
@@ -56,7 +55,7 @@
 - **File size · largest first** 和 **File size · smallest first** 按文件大小排列。
 - **File date · newest first** 和 **File date · oldest first** 按文件修改日期排列。
 - **Card updates · newest first** 把最近编辑或同步的卡片放在前面。
-
+- **Base model · A–Z / Z–A** · **Category · A–Z / Z–A** — 也可按基础模型或类别升序或降序排列。
 
 </div>
 
@@ -98,10 +97,17 @@
 - 在 **ⓘ** 中勾选 **Selected triggers** 输出所需的词。输出汇集已启用条目中的选中词。点击单个词即可复制，也可用 **Copy selected**。
 - 行菜单里的 **Set category** 为当前工作流设置分类，**Remove from stack** 从堆栈移除这一行。**Expand all groups** 和 **Collapse all groups** 可展开或折叠所有组。
 
-
 </div>
 
 </details>
+
+---
+
+点击 **See** 打开卡片。在 **Prompt & settings** 中，选择 **Copy prompt** 即可试用提示词，选择 **Use as default** 可将其存为默认提示词。
+
+<p align="center">
+  <img src="../media/v058-card.png" width="860" alt="DC Weirdcore Arthouse Folklore Fantasy 卡片中的触发词、标签和 dkpc69 的示例。">
+</p>
 
 ---
 
@@ -112,6 +118,10 @@
 1. **保存组合。** 选择 **Stack options → Presets → Save current stack** 并命名。预设保留 LoRA、行顺序、强度、启用状态、选中的触发词和分组。覆盖同名预设之前，Studio 会要求确认。
 2. **在另一个工作流中加载。** 在同一 ComfyUI 实例的另一个 SML 节点中打开 **Presets**，点击已保存的名称。加载会替换该节点的当前堆栈。点击 **×** 可删除预设。
 3. **迁移到另一套 ComfyUI。** 用 **SML LoRA Library → Backups → Export ZIP** 导出，然后在目标库选择 **Import backup**。**Export JSON** 同样包含预设及引用。请将 LoRA 权重放到目标安装中相同的 `loras` 相对路径。同名预设以目标库原有的为准。
+
+<p align="center">
+  <img src="../media/v058-presets.png" width="450" alt="保存当前堆栈或加载 Grunge + Weirdcore。">
+</p>
 
 保存工作流也会保留它自己的堆栈。如果需要同时应用到两个分支，请使用 Model and CLIP 节点。
 
@@ -132,21 +142,6 @@
 - **Base models** 支持同时选择多个系列。**Unassigned** 显示未指定系列的卡片，**Clear** 清除选择。浏览器会记住已选系列。
 - 可按分类、来源（Local、Private、Civitai 或 Mixed）、收藏以及是否有正向或负向默认提示词筛选。
 - **Expand** 打开更大的库窗口。点击结果名称打开卡片，侧栏复制按钮可复制相对文件名。**Rescan files** 刷新目录。
-
----
-
-<p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="用于搜索、选择和创建类别的菜单。">
-</p>
-
-<p align="center">
-  <img src="../media/picker-search.webp" width="600" alt="带缩略图的搜索结果。">
-</p>
-
-<p align="center">
-  <img src="../media/library-sidebar.webp" width="600" alt="ComfyUI 侧栏中的 LoRA 库。">
-</p>
-
 
 </div>
 
@@ -169,17 +164,12 @@
 ---
 
 <p align="center">
-  <img src="../media/lora-card.webp" width="600" alt="DC Dark Fantasy Style 11 卡片和图库。">
-</p>
-
-<p align="center">
   <img src="../media/edit-card.webp" width="600" alt="LoRA 卡片编辑表单。">
 </p>
 
 <p align="center">
   <img src="../media/default-prompts.webp" width="600" alt="默认提示词编辑器。">
 </p>
-
 
 </div>
 
@@ -213,7 +203,6 @@
   <img src="../media/gallery-video.webp" width="600" alt="图库播放器正在播放 Civitai 视频。">
 </p>
 
-
 </div>
 
 </details>
@@ -231,13 +220,6 @@
 - 用 **Look up by SHA-256** 单独查找一个文件，或用 **Link manually** 输入模型 URL、版本 URL 或版本 ID。
 - **Refresh** 更新已关联版本。**Download examples for offline use** 缓存当前可见的远程示例。**Open on Civitai** 打开来源页面，**Cancel sync** 取消正在进行的同步。
 
----
-
-<p align="center">
-  <img src="../media/picker-tools.webp" width="600" alt="Civitai 自动查询开关。">
-</p>
-
-
 </div>
 
 </details>
@@ -254,8 +236,12 @@
 - **Export ZIP** 保存卡片、预设、封面、顺序和缓存示例。LoRA 权重仍在模型文件夹中。
 - **Export JSON** 包含目录、预设和媒体引用。**Import backup** 按 ID 或相对路径合并卡片，并保留本地修改和目标已有的同名预设。
 - 如果可见的个人示例缺少原始文件，ZIP 导出会停止。导入不完整的旧 ZIP 时，Studio 会提示跳过了哪些示例，并导入其余内容。
+- 重新添加完全相同的原始文件，即可恢复示例并保留图片说明和封面选择。
 - **Tools → About** 显示 Seventh Moon Labs 标志和简要说明。
 
+<p align="center">
+  <img src="../media/v058-backups.png" width="450" alt="从库中导出 ZIP 或 JSON 文件，或导入备份。">
+</p>
 
 </div>
 
@@ -283,7 +269,6 @@ rgthree 的 **Power Lora Loader** 一直是我的常用工具。紧凑的堆栈�
 
 - [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) 和 [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · 用于堆栈演示。
 - [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · 用于视频图库。导入图库的视频由 [yajukun](https://civitai.com/user/yajukun) 发布。
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · 用于示例卡片。
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · 用于图库和提示词编辑器。
 
 ## 项目链接

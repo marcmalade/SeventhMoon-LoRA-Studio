@@ -5,7 +5,7 @@
 **0.5.8** · La recherche est plus rapide et les piles consomment moins de mémoire. Avec **Backups**, tu peux aussi exporter depuis **+ Add LoRA** et restaurer depuis la bibliothèque.
 
 <p align="center">
-  <img src="../media/node-cutout-v051.png" width="489" alt="Le node SML Power LoRA avec deux LoRA et des commandes MODEL et CLIP indépendantes.">
+  <img src="../media/v058-node.png" width="439" alt="Le node SML Power LoRA avec deux LoRA et des commandes MODEL et CLIP indépendantes.">
 </p>
 
 <p align="center">
@@ -39,16 +39,15 @@ Pour installer directement la dernière version, utilise le ZIP de la release. L
 La liste remonte en haut après un changement de tri et affiche la date de modification de chaque fichier. Le navigateur mémorise ce choix pour la bibliothèque et le sélecteur. Si une copie conserve une ancienne date de modification, c’est cette date qui sert au tri.
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="La bibliothèque LoRA triée par date de modification décroissante.">
+  <img src="../media/v058-library.png" width="782" alt="Bibliothèque triée par date, pile de deux LoRA et menus de ligne et de pile.">
 </p>
-<p align="center">
-  <img src="../media/picker-tiles.webp" width="600" alt="Le sélecteur Add LoRA en vue Tiles, trié par date de modification décroissante.">
-</p>
+
+Si la recherche ne donne rien, **Clear search and filters** réinitialise les filtres sans révéler les catégories masquées.
 
 Les tuiles verticales affichent les aperçus entiers, à leurs proportions d’origine. Pour masquer des catégories par défaut dans la bibliothèque et le sélecteur, ouvre **Filters → Hidden categories** et enregistre ta sélection. **Show hidden categories** les révèle dans la vue en cours. Un clic en dehors d’une fenêtre de Studio la ferme, tout comme la **×**.
 
 <details>
-<summary><strong>Les sept modes de tri</strong></summary>
+<summary><strong>Les 11 modes de tri</strong></summary>
 
 <div align="justify">
 
@@ -58,7 +57,7 @@ Les tuiles verticales affichent les aperçus entiers, à leurs proportions d’o
 - **File size · largest first** et **File size · smallest first** classent les fichiers par taille.
 - **File date · newest first** et **File date · oldest first** classent les dates de modification dans les deux sens.
 - **Card updates · newest first** remonte les fiches modifiées ou synchronisées récemment.
-
+- **Base model · A–Z / Z–A** · **Category · A–Z / Z–A** — Trie aussi par modèle de base ou par catégorie, dans les deux sens.
 
 </div>
 
@@ -100,10 +99,17 @@ Clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montr
 - Dans **ⓘ**, coche les termes de la sortie **Selected triggers**. Elle regroupe les termes sélectionnés des lignes actives. Clique sur un terme pour le copier ou sur **Copy selected** pour copier la sélection.
 - La corbeille sur chaque ligne retire le LoRA du stack. Dans **… → Set category**, laisse le champ vide pour retirer la catégorie de la ligne ou clique sur **Use library category** pour reprendre celle de la fiche. **Expand all groups** et **Collapse all groups** agissent sur tous les groupes.
 
-
 </div>
 
 </details>
+
+---
+
+Ouvre **See** pour examiner un exemple. Dans **Prompt & settings**, choisis **Copy prompt** pour un essai ou **Use as default** pour garder le prompt sur la fiche.
+
+<p align="center">
+  <img src="../media/v058-card.png" width="860" alt="Fiche de DC Weirdcore Arthouse Folklore Fantasy avec trigger, tags et exemple de dkpc69.">
+</p>
 
 ---
 
@@ -114,6 +120,10 @@ Clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montr
 1. **Enregistre une combinaison.** Dans **Stack options → Presets → Save current stack**, donne un nom à la pile. Le preset garde les LoRAs, l’ordre, les forces, les activations, les triggers et le regroupement. Studio demande confirmation avant d’écraser un preset du même nom.
 2. **Réutilise-la dans un autre workflow.** Sur la même instance ComfyUI, ouvre **Presets** sur un autre node SML et choisis le nom enregistré. Cela remplace la pile courante de ce node. Le bouton **×** supprime le preset.
 3. **Transfère-la vers une autre installation.** Choisis **SML LoRA Library → Backups → Export ZIP**, puis **Import backup** à destination. **Export JSON** transporte aussi les presets et les références. Installe les fichiers de poids sous les mêmes chemins relatifs dans `loras`. En cas de doublon de nom, le preset de destination est conservé.
+
+<p align="center">
+  <img src="../media/v058-presets.png" width="450" alt="Enregistrer la pile ou charger Grunge + Weirdcore.">
+</p>
 
 Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Model and CLIP pour appliquer les deux branches.
 
@@ -137,21 +147,6 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 - Filtre aussi par source (Local, Private, Civitai ou Mixed), favori ou présence d’un prompt positif ou négatif.
 - **Expand** agrandit la bibliothèque. Le **+** de la barre latérale envoie le LoRA au seul loader du graphe même s’il est désélectionné. Avec plusieurs loaders, Studio cherche une destination parmi le node sélectionné et le dernier utilisé, ou te laisse choisir. **Rescan files** actualise le catalogue.
 
----
-
-<p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Menu des catégories avec recherche, cases à cocher et création d’une catégorie.">
-</p>
-
-<p align="center">
-  <img src="../media/picker-search.webp" width="600" alt="Résultats de recherche et miniatures.">
-</p>
-
-<p align="center">
-  <img src="../media/library-sidebar.webp" width="600" alt="Bibliothèque dans la barre latérale ComfyUI.">
-</p>
-
-
 </div>
 
 </details>
@@ -173,17 +168,12 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 ---
 
 <p align="center">
-  <img src="../media/lora-card.webp" width="600" alt="Fiche et galerie DC Dark Fantasy Style 11.">
-</p>
-
-<p align="center">
   <img src="../media/edit-card.webp" width="600" alt="Formulaire de modification de fiche.">
 </p>
 
 <p align="center">
   <img src="../media/default-prompts.webp" width="600" alt="Éditeur des prompts par défaut.">
 </p>
-
 
 </div>
 
@@ -217,7 +207,6 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
   <img src="../media/gallery-video.webp" width="600" alt="Lecture d’un clip Civitai dans la galerie.">
 </p>
 
-
 </div>
 
 </details>
@@ -235,13 +224,6 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 - Lance **Look up by SHA-256** pour un seul fichier, ou **Link manually** avec une URL de modèle, une URL de version ou un identifiant de version.
 - **Refresh** actualise une version liée. **Download examples for offline use** conserve les exemples distants visibles en cache. **Open on Civitai** ouvre la source et **Cancel sync** interrompt une opération en cours.
 
----
-
-<p align="center">
-  <img src="../media/picker-tools.webp" width="600" alt="Menu de la recherche Civitai automatique.">
-</p>
-
-
 </div>
 
 </details>
@@ -258,8 +240,12 @@ Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Mod
 - **Export ZIP** inclut les fiches, presets, couvertures, ordre et médias en cache. Les poids restent dans les dossiers de modèles.
 - **Export JSON** inclut le catalogue, les presets et les références aux médias. **Import backup** fusionne les fiches par identifiant ou chemin relatif en préservant les modifications locales et les presets déjà nommés.
 - Si un exemple personnel visible a perdu son original, Studio arrête l’export ZIP. À l’import d’un ancien ZIP incomplet, Studio signale les exemples ignorés et importe le contenu disponible.
+- Ajoute à nouveau le fichier original à l’identique pour retrouver l’exemple avec sa légende et son statut de couverture.
 - **Tools → About** affiche le logo Seventh Moon Labs et une description du Studio.
 
+<p align="center">
+  <img src="../media/v058-backups.png" width="450" alt="Export ZIP ou JSON et import depuis la bibliothèque.">
+</p>
 
 </div>
 
@@ -287,7 +273,6 @@ Les LoRAs présentés sont disponibles gratuitement sur Civitai et ont été cr�
 
 - [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) et [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · LoRA de la démo de la pile.
 - [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA de la galerie vidéo. Le clip importé dans la galerie est de [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA de la fiche illustrée.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · LoRA présenté dans la galerie et l’éditeur de prompts.
 
 ## Liens du projet

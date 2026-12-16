@@ -5,7 +5,7 @@
 **0.5.8** · Búsquedas más rápidas y menor consumo de memoria al cargar pilas. El menú **Backups** permite exportar también desde **+ Add LoRA** y restaurar desde la biblioteca.
 
 <p align="center">
-  <img src="../media/node-cutout-v051.png" width="489" alt="Nodo SML Power LoRA en ComfyUI con dos LoRA y controles independientes para MODEL y CLIP.">
+  <img src="../media/v058-node.png" width="439" alt="Nodo SML Power LoRA en ComfyUI con dos LoRA y controles independientes para MODEL y CLIP.">
 </p>
 
 <p align="center">
@@ -39,14 +39,13 @@ Usa el ZIP para instalar directamente la última versión. La guía también cub
 Al cambiar el orden, la lista vuelve al principio y muestra la fecha de modificación de cada archivo en el modo de fecha. El navegador recuerda tu elección. Si una copia conserva una fecha anterior, se ordena según esa fecha.
 
 <p align="center">
-  <img src="../media/picker-sort.webp" width="600" alt="Biblioteca LoRA ordenada por fecha de modificación, de más reciente a más antigua.">
-</p>
-<p align="center">
-  <img src="../media/picker-tiles.webp" width="600" alt="Selector Add LoRA en vista Tiles, ordenado por fecha de archivo de más reciente a más antigua.">
+  <img src="../media/v058-library.png" width="782" alt="Biblioteca por fecha, dos LoRA y menús de fila y de pila.">
 </p>
 
+Si no hay resultados, **Clear search and filters** restablece la búsqueda y mantiene ocultas las categorías que elegiste ocultar.
+
 <details>
-<summary><strong>Los siete modos de ordenación</strong></summary>
+<summary><strong>Las 11 opciones de ordenación</strong></summary>
 
 <div align="justify">
 
@@ -56,7 +55,7 @@ Al cambiar el orden, la lista vuelve al principio y muestra la fecha de modifica
 - **File size · largest first** y **File size · smallest first** ordenan por tamaño.
 - **File date · newest first** y **File date · oldest first** ordenan por fecha de modificación del archivo.
 - **Card updates · newest first** pone arriba las fichas editadas o sincronizadas recientemente.
-
+- **Base model · A–Z / Z–A** · **Category · A–Z / Z–A** — También puedes ordenar por modelo base o categoría en ambos sentidos.
 
 </div>
 
@@ -98,10 +97,17 @@ Selecciona el nodo SML y pulsa **+** o una fila de la biblioteca lateral. La dem
 - En **ⓘ**, marca los términos de la salida **Selected triggers**. La salida reúne los términos seleccionados de filas activas. Haz clic en un término para copiarlo o usa **Copy selected**.
 - **… → Set category** asigna una categoría del flujo y **Remove from stack** quita la fila. **Expand all groups** y **Collapse all groups** abren o cierran todos los grupos.
 
-
 </div>
 
 </details>
+
+---
+
+Pulsa **See** para ver la ficha. En **Prompt & settings**, elige **Copy prompt** para probar el texto o **Use as default** para guardarlo como predeterminado.
+
+<p align="center">
+  <img src="../media/v058-card.png" width="860" alt="Ficha de DC Weirdcore Arthouse Folklore Fantasy con palabra de activación, etiquetas y ejemplo de dkpc69.">
+</p>
 
 ---
 
@@ -112,6 +118,10 @@ Selecciona el nodo SML y pulsa **+** o una fila de la biblioteca lateral. La dem
 1. **Guarda una combinación.** En **Stack options → Presets → Save current stack**, ponle un nombre. Conserva los LoRA, el orden, las intensidades, los estados, las palabras seleccionadas y la agrupación. Studio pide confirmación antes de reemplazar un preset con el mismo nombre.
 2. **Cárgala en otro flujo.** En la misma instancia de ComfyUI, abre **Presets** en otro nodo SML y elige el nombre. La carga sustituye la pila actual de ese nodo. Usa **×** para borrar un preset.
 3. **Llévala a otra instalación.** Usa **SML LoRA Library → Backups → Export ZIP** y en el destino elige **Import backup**. **Export JSON** también incluye los presets y las referencias. Coloca los pesos bajo las mismas rutas relativas de `loras`. Si coincide un nombre, se conserva el preset del destino.
+
+<p align="center">
+  <img src="../media/v058-presets.png" width="450" alt="Guardar la pila o cargar Grunge + Weirdcore.">
+</p>
 
 Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si quieres aplicar las dos ramas.
 
@@ -132,21 +142,6 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
 - **Base models** admite varias familias. **Unassigned** muestra fichas sin familia y **Clear** borra la selección. El navegador la recuerda.
 - Filtra por categoría, fuente (Local, Private, Civitai o Mixed), favoritos o fichas con prompt positivo o negativo.
 - **Expand** abre una ventana más grande. Pulsa el nombre para abrir la ficha o el icono para copiar la ruta relativa. **Rescan files** actualiza el catálogo.
-
----
-
-<p align="center">
-  <img src="../media/picker-filters.webp" width="600" alt="Menú para buscar, seleccionar y crear categorías.">
-</p>
-
-<p align="center">
-  <img src="../media/picker-search.webp" width="600" alt="Resultados de búsqueda con miniaturas.">
-</p>
-
-<p align="center">
-  <img src="../media/library-sidebar.webp" width="600" alt="Biblioteca en la barra lateral de ComfyUI.">
-</p>
-
 
 </div>
 
@@ -169,17 +164,12 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
 ---
 
 <p align="center">
-  <img src="../media/lora-card.webp" width="600" alt="Ficha y galería de DC Dark Fantasy Style 11.">
-</p>
-
-<p align="center">
   <img src="../media/edit-card.webp" width="600" alt="Formulario de edición de la ficha.">
 </p>
 
 <p align="center">
   <img src="../media/default-prompts.webp" width="600" alt="Editor de prompts predeterminados.">
 </p>
-
 
 </div>
 
@@ -213,7 +203,6 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
   <img src="../media/gallery-video.webp" width="600" alt="Vídeo de Civitai en el reproductor de la galería.">
 </p>
 
-
 </div>
 
 </details>
@@ -231,13 +220,6 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
 - **Look up by SHA-256** consulta un solo archivo. **Link manually** acepta la URL del modelo, la URL de una versión o su ID.
 - **Refresh** actualiza una versión vinculada. **Download examples for offline use** guarda en caché los ejemplos visibles. **Open on Civitai** abre la fuente y **Cancel sync** cancela la tarea.
 
----
-
-<p align="center">
-  <img src="../media/picker-tools.webp" width="600" alt="Interruptor de búsqueda automática en Civitai.">
-</p>
-
-
 </div>
 
 </details>
@@ -254,8 +236,12 @@ Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si
 - **Export ZIP** guarda fichas, presets, portadas, orden y ejemplos en caché. Los pesos LoRA permanecen en las carpetas de modelos.
 - **Export JSON** guarda el catálogo, los presets y las referencias. **Import backup** combina las fichas por ID o ruta relativa y respeta las ediciones locales y los presets homónimos del destino.
 - El ZIP deja de exportarse si falta el original de un ejemplo personal visible. Al importar un ZIP antiguo incompleto, Studio indica qué ejemplos omitió e importa el contenido disponible.
+- Vuelve a añadir el mismo archivo original para recuperar el ejemplo con su pie de foto y la selección de portada.
 - **Tools → About** muestra el logotipo de Seventh Moon Labs y una breve descripción.
 
+<p align="center">
+  <img src="../media/v058-backups.png" width="450" alt="Exportar ZIP o JSON e importar una copia desde la biblioteca.">
+</p>
 
 </div>
 
@@ -283,7 +269,6 @@ Los LoRA de la demo son descargas gratuitas creadas por **[dkpc69](https://civit
 
 - [DC Weirdcore Arthouse Folklore Fantasy](https://civitai.com/models/3039756) y [DC Sci-Fi Grunge](https://civitai.com/models/3053219) · LoRA de la demo de la pila.
 - [DC Organic Mechanical](https://civitai.com/models/3077304?modelVersionId=3507407) · LoRA de la galería de vídeo. El clip importado en la galería es de [yajukun](https://civitai.com/user/yajukun).
-- [DC Dark Fantasy Style 11](https://civitai.com/models/3071600?modelVersionId=3498918) · LoRA de la ficha ilustrada.
 - [DC 1980's Sword and Sorcery Movie](https://civitai.com/models/2395594?modelVersionId=3452387) · LoRA de la galería y el editor de prompts.
 
 ## Enlaces del proyecto

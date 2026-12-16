@@ -64,7 +64,7 @@ Under **Filters → Base models**, type a prefix to narrow the checkbox list. Fo
 
 Open **Categories** in the toolbar to search and check the categories to display. When the base model filter is also active, a card must match a selected model and a selected category. Check **Unassigned** to show cards with no categories. Use the **×** next to a category and confirm to delete it. Cards with other categories remain in those groups. Cards with none move to **Unassigned**.
 
-Use the sort menu next to the result count to sort by display name, file size or file modification date in either direction. Choose **File date · newest first** to see recently modified files at the top. The browser remembers your choice for the library and picker. Use **Tools → Rescan files** to refresh the local file metadata immediately.
+Use the sort menu next to the result count to sort by display name, base model, category, file size or file modification date in either direction. **Card updates · newest first** puts recently edited or synced cards first. Choose **File date · newest first** to see recently modified files at the top. The browser remembers your choice for the library and picker. Use **Tools → Rescan files** to refresh the local file metadata immediately.
 
 - **LoRA cards**. **Edit** opens common fields, with secondary fields under **More fields**. Changes autosave. If a save fails, retry with **Save now** or choose **Discard unsaved changes** and confirm. Earlier saved edits are preserved.
 - **LoRA prompts**. Open **Prompts** to type or paste a default prompt and negative prompt. Both fields support multiline text and autosave.
@@ -82,9 +82,9 @@ If you need authenticated Civitai requests, set your own `SML_CIVITAI_API_TOKEN`
 
 ## Back up or move a library
 
-Open **SML LoRA Library → Backups → Export ZIP**. You can also export from **+ Add LoRA → Backups**. On a remote ComfyUI server, the archive downloads to the device running your browser; no terminal access is needed. It does not contain model weight files.
+Open **SML LoRA Library → Backups → Export ZIP**. You can also export from **+ Add LoRA → Backups**. On a remote ComfyUI server, the archive downloads to the device running your browser. It does not contain model weight files.
 
-The SQLite catalog and cached media live in `seventh-moon-lora-studio/` under the ComfyUI user directory. **Export ZIP** includes cards, presets, cached media, their order, and covers. Studio stops the export if a visible personal example is missing its original. Recover or replace the original, or use **Export JSON** to save the catalog, presets, and media references.
+The SQLite catalog and cached media live in `seventh-moon-lora-studio/` under the ComfyUI user directory. **Export ZIP** includes cards, presets, cached media, their order, and covers. Studio stops the export if a visible personal example is missing its original. Add the exact original image again to restore the missing example and keep its caption and cover selection, or use **Export JSON** to save the catalog, presets, and media references.
 
 **Backups → Import backup** in the full library merges by card ID or relative file path and preserves existing local edits and same-name presets. If an older ZIP is missing an original, Studio reports the skipped local example and imports the available content.
 

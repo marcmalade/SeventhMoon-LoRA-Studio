@@ -1,7 +1,7 @@
 [project]
 name = "seventh-moon-lora-studio"
 version = "0.5.8"
-description = "Visual LoRA library and stack loaders for ComfyUI. Search by model or category, browse Civitai previews and your own images, and back up your catalog, galleries and presets to ZIP."
+description = "Try your newest LoRAs first in ComfyUI. Browse Civitai previews and your own examples, reorder a stack without losing MODEL or CLIP strengths, and save it as a preset. Back up your library as ZIP or JSON."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -14,3 +14,5 @@ Issues = "https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues"
 [tool.comfy]
 PublisherId = "seventh-moon-labs"
 DisplayName = "Seventh Moon LoRA Studio"
+Icon = "https://raw.githubusercontent.com/marcmalade/SeventhMoon-LoRA-Studio/main/docs/media/studio-icon.png"
+Banner = "https://raw.githubusercontent.com/marcmalade/SeventhMoon-LoRA-Studio/main/docs/media/v058-banner.png"
