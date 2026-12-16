@@ -2,6 +2,8 @@
 
 **新しく入れた LoRA を試し、スタックを組み替え、気に入った組み合わせを保存。** Seventh Moon LoRA Studio は、画像付きライブラリ、編集できるカード、2 種類のスタックローダーを ComfyUI に追加します。**File date · newest first** を選べば、最近のファイルを先頭に表示できます。
 
+**0.5.8** · 検索を高速化し、スタック読み込み時のメモリ使用量を削減しました。専用の **Backups** メニューから **+ Add LoRA** でもエクスポートできます。復元はライブラリで行います。
+
 <p align="center">
   <img src="../media/node-cutout-v051.png" width="489" alt="2 つの LoRA と独立した MODEL・CLIP 強度調整を備える ComfyUI の SML Power LoRA ノード。">
 </p>
@@ -109,7 +111,7 @@ SML ノードを選び、サイドバーの **+** または行をクリックし
 
 1. **組み合わせを保存する。** **Stack options → Presets → Save current stack** で名前を付けます。LoRA、順序、強度、有効状態、選択した語、グループ化が保存されます。同名のプリセットを上書きする前に確認が表示されます。
 2. **別のワークフローで読み込む。** 同じ ComfyUI インスタンスの別の SML ノードで **Presets** を開き、保存した名前をクリックします。そのノードの現在のスタックが置き換わります。**×** でプリセットを削除できます。
-3. **別の ComfyUI へ移す。** **SML LoRA Library → Tools → Export ZIP** を実行し、移行先で **Import backup** を選びます。**Export JSON** にもプリセットと参照情報が含まれます。移行先の `loras` 以下に、同じ相対パスで LoRA の重みを配置してください。同名のプリセットがある場合は移行先の設定が残ります。
+3. **別の ComfyUI へ移す。** **SML LoRA Library → Backups → Export ZIP** を実行し、移行先で **Import backup** を選びます。**Export JSON** にもプリセットと参照情報が含まれます。移行先の `loras` 以下に、同じ相対パスで LoRA の重みを配置してください。同名のプリセットがある場合は移行先の設定が残ります。
 
 ワークフローを保存すると、そのスタックも保存されます。両方の系統に適用する場合は Model and CLIP ノードを使ってください。
 

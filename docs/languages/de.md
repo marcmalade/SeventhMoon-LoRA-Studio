@@ -2,6 +2,8 @@
 
 **Teste deine neuesten LoRAs, ändere die Reihenfolge und speichere das Ergebnis.** Seventh Moon LoRA Studio ergänzt ComfyUI um eine visuelle Bibliothek, bearbeitbare Karten und zwei Stack-Loader. **File date · newest first** bringt neue Downloads nach oben.
 
+**0.5.8** · Schnellere Suche, schlankere Stacks und ein eigenes Menü **Backups**. Der Export ist auch in **+ Add LoRA** möglich. Zum Wiederherstellen öffne die Bibliothek.
+
 <p align="center">
   <img src="../media/node-cutout-v051.png" width="489" alt="SML Power LoRA in ComfyUI mit zwei LoRAs und getrennten Reglern für MODEL und CLIP.">
 </p>
@@ -109,7 +111,7 @@ Wähle die SML-Node aus und klicke in der Seitenleiste auf **+** oder auf eine Z
 
 1. **Eine Kombination speichern.** Wähle **Stack options → Presets → Save current stack** und gib ihr einen Namen. LoRAs, Reihenfolge, Stärken, Schalter, Trigger und Gruppierung bleiben erhalten. Studio fragt nach, bevor es ein gleichnamiges Preset ersetzt.
 2. **In einem anderen Workflow laden.** Öffne auf derselben ComfyUI-Instanz **Presets** an einer anderen SML-Node und wähle den Namen. Das ersetzt deren aktuellen Stack. Mit **×** löschst du das Preset.
-3. **Auf eine andere Installation übertragen.** Wähle **SML LoRA Library → Tools → Export ZIP** und am Ziel **Import backup**. **Export JSON** enthält ebenfalls Presets und Referenzen. Lege die LoRA-Gewichte am Ziel unter denselben relativen `loras`-Pfaden ab. Bei Namensgleichheit bleibt das Preset am Ziel erhalten.
+3. **Auf eine andere Installation übertragen.** Wähle **SML LoRA Library → Backups → Export ZIP** und am Ziel **Import backup**. **Export JSON** enthält ebenfalls Presets und Referenzen. Lege die LoRA-Gewichte am Ziel unter denselben relativen `loras`-Pfaden ab. Bei Namensgleichheit bleibt das Preset am Ziel erhalten.
 
 Ein gespeicherter Workflow enthält auch seinen Stack. Verwende die Model-and-CLIP-Node, wenn du beide Zweige anwenden willst.
 

@@ -21,6 +21,15 @@ app.registerExtension({
   beforeConfigureGraph(graph) { migrateModelOnlyNodes(graph); },
   setup() {
     document.head.append(el("link", { rel: "stylesheet", href: new URL("./studio.css", import.meta.url).href }));
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const menu = event.target.closest?.(".sml details.sml-popover[open]");
+      if (!menu) return;
+      event.preventDefault();
+      event.stopPropagation();
+      menu.open = false;
+      menu.querySelector("summary").focus({ preventScroll: true });
+    }, { capture: true });
     document.addEventListener("pointerdown", (event) => {
       for (const menu of document.querySelectorAll(".sml details.sml-popover[open]")) {
         if (!menu.contains(event.target)) menu.open = false;

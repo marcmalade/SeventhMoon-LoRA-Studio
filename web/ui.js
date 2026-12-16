@@ -158,21 +158,33 @@ export function imageUrl(item, variant) {
 }
 
 const autoKey = "sml.autoCivitai";
+let sessionLookup;
 export function automaticCivitaiEnabled() {
+  if (sessionLookup !== undefined) return sessionLookup;
   try { return localStorage.getItem(autoKey) !== "false"; }
-  catch { return true; }
+  catch { return false; }
 }
 
 export function setAutomaticCivitai(enabled) {
-  try { localStorage.setItem(autoKey, String(enabled)); }
-  catch { /* This browser does not allow persistent preferences. */ }
+  try { localStorage.setItem(autoKey, String(enabled)); sessionLookup = undefined; }
+  catch { sessionLookup = enabled; }
+  syncLookupControls();
 }
 
+function syncLookupControls() {
+  const enabled = automaticCivitaiEnabled();
+  for (const control of document.querySelectorAll(".sml-library .sml-auto-lookup")) control.checked = enabled;
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.key === autoKey || event.key === null) syncLookupControls();
+});
+
 export async function watchCivitai(root, onUpdate, onProgress, first) {
-  if (!automaticCivitaiEnabled()) return;
+  if (!root.isConnected || !automaticCivitaiEnabled()) return;
   try {
     let state = await request("/civitai/auto", "POST", { first });
-    let revision = 0;
+    let revision = state.revision;
     while (root.isConnected && automaticCivitaiEnabled()) {
       onProgress?.(state);
       if (state.revision !== revision) {
@@ -193,14 +205,21 @@ export function autoSave(dialog, form, inputs, persist) {
   let running;
   const message = el("output", { className: "sml-status", role: "status", textContent: "Autosave on" });
   const save = el("button", { type: "submit", className: "sml-primary", textContent: "Save now", disabled: true });
+  const discard = button("Discard unsaved changes", () => {
+    if (running || !window.confirm("Discard your unsaved changes? Saved edits will be kept.")) return;
+    clearTimeout(timer);
+    pending = {};
+    dialog.close();
+  }, { hidden: true });
   form.append(el("div", { className: "sml-autosave" }, message,
-    el("div", { className: "sml-actions" }, button("Close", closeAfterSave), save)));
+    el("div", { className: "sml-actions" }, discard, button("Close", closeAfterSave), save)));
 
   function flush() {
     clearTimeout(timer);
     if (running) return running;
     if (!Object.keys(pending).length) return Promise.resolve(true);
     save.disabled = true;
+    discard.hidden = true;
     running = (async () => {
       while (Object.keys(pending).length) {
         const changes = pending;
@@ -212,6 +231,7 @@ export function autoSave(dialog, form, inputs, persist) {
         } catch (error) {
           pending = { ...changes, ...pending };
           message.textContent = `Could not save. ${error.message}`;
+          discard.hidden = false;
           return false;
         }
       }
@@ -224,6 +244,7 @@ export function autoSave(dialog, form, inputs, persist) {
   }
 
   async function closeAfterSave() {
+    if (!form.reportValidity()) return;
     if (await flush()) dialog.close();
   }
 

@@ -13,7 +13,6 @@ import aiohttp
 from .catalog import GALLERY_LIMIT, dump, now
 from .media import MAX_IMAGE
 
-
 API_HOST = "civitai.com"
 BASE = f"https://{API_HOST}/api/v1/"
 API_HOSTS = {API_HOST, "www.civitai.com"}

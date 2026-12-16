@@ -2,6 +2,8 @@
 
 Seventh Moon LoRA Studio brings a visual LoRA library, editable cards, and two stack loaders into ComfyUI. Import Civitai previews, add your own images, and organize your collection with searchable categories. **File date · newest first** brings recent downloads to the top.
 
+**New in [0.5.8](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.8)** · Faster search in large libraries, lighter stack loading and a dedicated **Backups** menu. Export a ZIP from the sidebar, **Expand** or **+ Add LoRA**. Restore it from the library.
+
 <p align="center">
   <img src="docs/media/node-cutout-v051.png" width="489" alt="The SML Power LoRA node with two LoRAs and separate MODEL and CLIP strength controls for each.">
 </p>
@@ -27,10 +29,10 @@ Seventh Moon LoRA Studio brings a visual LoRA library, editable cards, and two s
 
 ## Installation
 
-1. In **ComfyUI Manager**, search for **Seventh Moon LoRA Studio** or `seventh-moon-lora-studio` and install the pack.
+1. In **ComfyUI Manager**, search for **Seventh Moon LoRA Studio** or `seventh-moon-lora-studio` and install the pack if available. You can also use the release ZIP below.
 2. Restart ComfyUI. Open **SML LoRA Library** in the sidebar or find **SML Power LoRA** under **Seventh Moon Labs** in the node menu.
 
-To install **v0.5.6** directly, extract the release ZIP into `ComfyUI/custom_nodes`. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.6 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.6/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
+To install **v0.5.8** directly, extract the release ZIP into `ComfyUI/custom_nodes`. The user guide covers ZIP, Git, and Windows Portable setup. [v0.5.8 ZIP](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.8/SeventhMoon-LoRA-Studio.zip) · [Comfy Registry](https://registry.comfy.org/publishers/seventh-moon-labs/nodes/seventh-moon-lora-studio) · [Installation guide](docs/guide.md#installation)
 
 ---
 
@@ -128,7 +130,7 @@ Click **+** or the row in the sidebar library to send a LoRA to an **SML Power L
 
 1. **Save a favorite combination.** Open **Stack options → Presets → Save current stack** and give it a name. The preset keeps the LoRAs, row order, strengths, toggles, selected triggers, and grouping. Studio asks for confirmation before replacing an existing preset with that name.
 2. **Load it in another workflow.** On the same ComfyUI instance, open **Presets** on another SML Power LoRA node and click the saved name. Loading a preset replaces that node’s current stack. Use **×** beside a preset to delete it.
-3. **Take it to another ComfyUI install.** Choose **SML LoRA Library → Tools → Export ZIP**, then **Import backup** in the destination library. **Export JSON** also carries presets when you only need the catalog and references. Install the same LoRA weight files under the same relative `loras` paths on the destination. Backups keep an existing preset when the imported preset has the same name.
+3. **Take it to another ComfyUI install.** Choose **SML LoRA Library → Backups → Export ZIP**, then **Import backup** in the destination library. **Export JSON** also carries presets when you only need the catalog and references. Install the same LoRA weight files under the same relative `loras` paths on the destination. Backups keep an existing preset when the imported preset has the same name.
 
 For a single workflow, saving the workflow also saves its stack. Use the Model and CLIP node when you want to apply both branches. [Backup contents and transfer steps](docs/guide.md#back-up-or-move-a-library)
 
@@ -148,6 +150,7 @@ The sidebar **+** and result rows can send LoRAs to the only loader in the curre
 | Option | What it does |
 | --- | --- |
 | **Search LoRAs** | Match words in the display name, original name, filename, base model, author, category, or tags. |
+| **Clear search and filters** | When a search returns no results, clear the search and active filters in one click. Hidden categories stay hidden. |
 | **Filters → Base models** | Search the public Civitai model list and local model names by prefix. Type `kr` for Krea and Kroma options. Check multiple models to include matches for any of them. |
 | **Categories** | Search and check one or more categories in the toolbar menu. The default categories are **Artistic**, **Characters**, **NSFW**, and **Styles**. Use **Unassigned** to find LoRAs with no categories. |
 | **Filters → Any source** | Show Local, Private, Civitai, or Mixed cards. |
@@ -298,9 +301,9 @@ Click outside a Studio dialog or use its **×** to close it.
 
 | Option | What it does |
 | --- | --- |
-| **Tools → Export ZIP** | Save cards, presets, covers, gallery ordering, and cached examples together. Studio stops the export if a visible personal example is missing its original. LoRA weights stay in your model folders. |
-| **Tools → Export JSON** | Export the catalog, presets, and example references for a smaller backup. |
-| **Tools → Import backup** | Import a Studio ZIP or JSON. Cards merge by ID or relative path and keep existing local edits and same-name presets. Studio reports any local examples skipped because an older ZIP lacks their originals. |
+| **Backups → Export ZIP** | Save cards, presets, covers, gallery ordering, and cached examples together. Studio stops the export if a visible personal example is missing its original. LoRA weights stay in your model folders. |
+| **Backups → Export JSON** | Export the catalog, presets, and example references for a smaller backup. |
+| **Backups → Import backup** | Import a Studio ZIP or JSON. Cards merge by ID or relative path and keep existing local edits and same-name presets. Studio reports any local examples skipped because an older ZIP lacks their originals. |
 | **Tools → About** | Show the Seventh Moon Labs logo and a short description of the Studio inside ComfyUI. |
 
 [Move a library or workflow to another ComfyUI installation](docs/guide.md#back-up-or-move-a-library)
@@ -331,6 +334,6 @@ The featured LoRAs are free downloads by **[dkpc69](https://civitai.com/user/dkp
 
 ## Project links
 
-[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.6 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.6) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
+[User guide](docs/guide.md) · [Guide technique en français](README.fr.md) · [v0.5.8 release notes](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.8) · [Report an issue](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/issues) · [Developer checks](TESTS.md) · [MIT license](LICENSE)
 
 Made by **Seventh Moon Labs**.

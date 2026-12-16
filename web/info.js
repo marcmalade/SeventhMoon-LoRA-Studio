@@ -66,10 +66,11 @@ function editCard(card, onSave, existingCategories) {
       ({ input, list: suggestions } = baseModelField(value ?? "", label));
       input.placeholder = "Model or family name";
     } else if (["description", "notes", "tags"].includes(key)) {
-      input = el("textarea", { value: Array.isArray(value) ? value.join("\n") : value ?? "", rows: key === "notes" ? 2 : 3 });
+      input = el("textarea", { value: Array.isArray(value) ? value.join("\n") : value ?? "", rows: key === "notes" ? 2 : 3,
+        maxLength: key === "tags" ? undefined : 65536 });
     } else {
       input = el("input", { type: key === "strength" ? "number" : "text",
-        value: value ?? "", min: -100, max: 100, step: "any" });
+        value: value ?? "", min: -100, max: 100, step: "any", maxLength: 65536 });
     }
     const read = () => {
       if (key === "origin") return input.value || null;
@@ -100,7 +101,7 @@ function editCard(card, onSave, existingCategories) {
   const words = el("div", { className: "sml-trigger-edit" });
   const readWords = () => [...words.querySelectorAll("textarea")].map((input) => input.value).filter((word) => word.trim());
   function addWord(text = "") {
-    const input = el("textarea", { value: text, rows: 1, "aria-label": "Trigger word" });
+    const input = el("textarea", { value: text, rows: 1, maxLength: 4096, "aria-label": "Trigger word" });
     const row = el("div", {}, input, button("×", () => {
       row.remove();
       saver.queue("triggers", readWords());
@@ -179,7 +180,8 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
 
     async function importFiles(files, replace) {
       if (!files.length) return;
-      const batch = [...files].slice(0, replace ? 1 : Math.max(0, MAX_IMAGES - card.local_images));
+      // The server also accepts a repair of an existing local slot in a full gallery.
+      const batch = [...files].slice(0, replace ? 1 : Math.max(1, MAX_IMAGES - card.local_images));
       const failures = [];
       let imported = 0;
       for (const [index, file] of batch.entries()) {
@@ -192,7 +194,7 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
       await update();
       await images.refresh(replace ? undefined : Math.max(0, card.image_count - 1));
       if (batch.length < files.length) failures.push("This LoRA can hold up to 15 personal images. Remove or replace one to make room.");
-      status([imported ? `${imported} images imported` : "", ...failures]
+      status([imported ? `${imported} ${imported === 1 ? "image" : "images"} imported` : "", ...failures]
         .filter(Boolean).join(" · "));
     }
 
@@ -245,7 +247,7 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
 
     async function relink() {
       try {
-        const cards = (await request("/scan", "POST")).filter((candidate) => candidate.present);
+        const cards = (await request("/scan?view=stack", "POST")).filter((candidate) => candidate.present);
         const { dialog: picker } = modal("Relink local file", "sml-small");
         const pick = select(cards.map((candidate) => [candidate.file, candidate.file]), cards[0]?.file, "Replacement file");
         const error = el("output", { role: "status" });
@@ -280,8 +282,7 @@ export async function openInfo({ key, file, stack, onChange, categories }) {
         button("Prompts", () => editDefaultPrompts(card, replaceCard)),
         button(meta.favorite ? "★" : "☆", async () => {
           try {
-            await request(`/cards/${key}`, "PATCH", { favorite: !meta.favorite });
-            await update();
+            replaceCard(await request(`/cards/${key}`, "PATCH", { favorite: !meta.favorite }));
           } catch (error) { status(error.message); }
         }, { className: "sml-icon", "aria-label": meta.favorite ? "Remove from favorites" : "Add to favorites" }));
       const link = readLink(remote.url);

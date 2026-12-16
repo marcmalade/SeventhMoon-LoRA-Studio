@@ -129,6 +129,10 @@
 .sml-expanded .sml-stage { height: max(180px, calc(100dvh - 210px)); }
 
 .sml-picker { width: 720px; }
+.sml-backup-body { display: grid; gap: 10px; padding: 14px; justify-items: start; }
+.sml-backup-body p { margin: 0; }
+.sml-backup-body .sml-actions { gap: 12px; }
+.sml-backup-body .sml-status:empty { display: none; }
 .sml-inventory { width: 950px; }
 .sml-library { display: grid; gap: 6px; padding: 10px; min-width: 0; }
 .sml-library-top { position: relative; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -156,7 +160,8 @@
   box-shadow: 0 6px 20px #0007;
 }
 .sml-tool-panel > :is(button, a) { text-align: left; white-space: normal; }
-.sml-library-top > .sml-library-filters { position: static; }
+.sml-library-top > .sml-popover { position: static; }
+.sml-library-top .sml-tool-panel { min-width: min(170px, 100%); max-width: 100%; }
 .sml-filter-panel { width: min(250px, 100%); min-width: 0; max-height: min(65dvh, 530px); overflow: auto; }
 .sml-family-filter { min-width: 0; padding: 3px 6px 5px; margin: 0; border: 1px solid var(--sml-line); border-radius: 6px; }
 .sml-family-filter legend { padding-inline: 3px; }
@@ -193,6 +198,7 @@
 .sml-sidebar-slot > .sml-library { height: 100%; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); }
 .sml-sidebar-slot > .sml-library > .sml-library-list { height: auto; min-height: 0; }
 .sml-library-layout, .sml-library-card-actions { display: flex; align-items: center; gap: 4px; }
+.sml-library-top select, .sml-edit-field button { max-width: 100%; overflow-wrap: anywhere; }
 .sml-library-top button[aria-pressed=true] { border-color: var(--sml-accent); color: var(--sml-accent); }
 .sml-library-group + .sml-library-group { margin-top: 12px; }
 .sml-library-group > .sml-library-group { margin-inline-start: 10px; }
@@ -248,7 +254,7 @@
 .sml button.sml-library-name { justify-self: start; max-width: 100%; min-height: 22px; padding: 0; background: transparent; border: 0; text-align: left; font-weight: 650; overflow-wrap: anywhere; }
 .sml button.sml-library-name:hover { background: transparent; color: var(--sml-accent); }
 .sml button.sml-copy-name { width: 28px; padding: 0; font-size: 16px; }
-.sml-list-empty { padding: 12px 3px; }
+.sml-list-empty { display: grid; justify-items: center; gap: 8px; padding: 14px 6px; text-align: center; }
 .sml-library-fallback { position: fixed; right: 16px; bottom: 16px; z-index: 20; }
 .sml-library-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(158px, 100%), 1fr)); gap: 9px; }
 .sml-library-tiles .sml-library-row {

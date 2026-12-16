@@ -2,7 +2,9 @@
 
 Bibliothèque visuelle et nodes de pile LoRA pour ComfyUI. Importez les aperçus Civitai, ajoutez vos propres images et retrouvez vos LoRA par modèle de base ou par catégorie. Chaque fiche peut aussi conserver ses prompts et ses images de référence.
 
-**[Télécharger le ZIP 0.5.6](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.6/SeventhMoon-LoRA-Studio.zip)** · [Nouveautés de la 0.5.6](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.6) · [English documentation](README.md)
+**Nouveautés de la 0.5.8** · Recherche plus rapide dans les grandes collections, chargement des piles allégé et menu **Backups** dédié. Exportez depuis la barre latérale, **Expand** ou **+ Add LoRA**. Restaurez depuis la bibliothèque.
+
+**[Télécharger le ZIP 0.5.8](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/download/v0.5.8/SeventhMoon-LoRA-Studio.zip)** · [Nouveautés de la 0.5.8](https://github.com/marcmalade/SeventhMoon-LoRA-Studio/releases/tag/v0.5.8) · [English documentation](README.md)
 
 ## Installation
 
@@ -43,6 +45,7 @@ Dans le menu du graphe, chercher **SML Power LoRA** ou ouvrir la catégorie **Se
 - Le menu **Categories** de la bibliothèque et du sélecteur permet de rechercher puis de cocher les catégories à afficher. **Artistic**, **Characters**, **NSFW** et **Styles** sont proposées par défaut. Ce filtre se combine avec le filtre de modèles de base.
 - Le bouton **Category** d’un LoRA et le menu **Categories** de sa fiche permettent de lui affecter plusieurs catégories. Dans chaque menu, **+ New Category** se trouve en dernière ligne. Dans la bibliothèque, le **×** à côté d’une catégorie permet de la supprimer après confirmation. Chaque LoRA conserve ses autres catégories et passe dans **Unassigned** s’il n’en reste aucune.
 - **Filters → Hidden categories** masque les catégories cochées par défaut dans la bibliothèque, le sélecteur et les résultats de recherche. Le réglage est enregistré dans ce navigateur. **Show hidden categories** les révèle dans la vue en cours.
+- Si la recherche ne donne aucun résultat, **Clear search and filters** efface la recherche et les filtres actifs. Les catégories masquées restent masquées.
 - **Filters → Base models** propose le catalogue public Civitai et les noms de modèles locaux. Saisir `kr` limite aussitôt la liste aux options Krea et Kroma. Le navigateur mémorise les modèles cochés pour la bibliothèque et le sélecteur.
 - Le menu de tri près du nombre de résultats classe les LoRAs par nom affiché, taille ou date de modification du fichier, dans les deux sens. Choisir **File date · newest first** pour voir les fichiers récemment modifiés en haut. Le navigateur mémorise ce choix pour la bibliothèque et le sélecteur. **Tools → Rescan files** met à jour les métadonnées des fichiers immédiatement.
 
@@ -74,7 +77,7 @@ Les données se trouvent dans `seventh-moon-lora-studio` sous le répertoire uti
 
 Toute personne ayant accès à l’instance ComfyUI peut consulter ce catalogue partagé. Pour un accès à distance, protège ComfyUI par une passerelle authentifiée ou utilise un réseau privé.
 
-**Export ZIP** sauvegarde les fiches, les exemples déjà mis en cache, leur ordre, les couvertures et les presets. L’export s’arrête si un exemple personnel visible a perdu son original. **Export JSON** sauvegarde les métadonnées et les références. **Import backup** fusionne les fiches en préservant les modifications locales et signale les originaux manquants dans les anciens ZIP. Les poids sont à copier séparément vers les chemins `loras` de la nouvelle installation. Studio demande confirmation avant d’écraser un preset enregistré depuis un node.
+Dans **SML LoRA Library → Backups**, **Export ZIP** sauvegarde les fiches, les exemples déjà mis en cache, leur ordre, les couvertures et les presets. L’export s’arrête si un exemple personnel visible a perdu son original. **Export JSON** sauvegarde les métadonnées et les références. **Import backup** fusionne les fiches en préservant les modifications locales et signale les originaux manquants dans les anciens ZIP. Les poids sont à copier séparément vers les chemins `loras` de la nouvelle installation. Studio demande confirmation avant d’écraser un preset enregistré depuis un node.
 
 ## API locale
 
@@ -82,7 +85,7 @@ Les routes sont accessibles sous `/api/sml-lora` dans ComfyUI. Les mutations exi
 
 | Méthode et route | Fonction |
 | --- | --- |
-| `GET /catalog`, `POST /scan` | Lire ou rescanner le catalogue |
+| `GET /catalog`, `POST /scan` | Lire ou rescanner le catalogue. Ajouter `?view=library` pour la liste allégée ou `?view=stack` pour les libellés des nodes. |
 | `GET /lookup?file=…`, `GET /cards/{id}` | Retrouver une fiche |
 | `PATCH /cards/{id}`, `POST /cards/{id}/relink` | Modifier les champs ou relier un fichier |
 | `GET /cards/{id}/media?offset=…&limit=…` | Consulter jusqu’à 15 exemples de la galerie |

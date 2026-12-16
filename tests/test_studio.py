@@ -5,10 +5,12 @@ import json
 import os
 import sqlite3
 import tempfile
+import threading
 import unittest
 from contextlib import closing, contextmanager
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+from zipfile import ZipFile
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
@@ -18,6 +20,7 @@ from backend import backup
 from backend.api import Job, register
 from backend.catalog import SCHEMA, Catalog, parse_stack, resolve
 from backend.civitai import Civitai, RemoteError, association
+from backend.loaders import create_nodes
 from backend.media import Media
 
 
@@ -60,6 +63,46 @@ class Storage:
 class CatalogTest(Storage, unittest.TestCase):
     def setUp(self):
         self.setup_storage()
+
+    def test_stack_uses_one_snapshot_for_renames_duplicates_and_fallback_paths(self):
+        self.weight.rename(self.folders.root / "renamed.pt")
+        self.catalog.scan(force=True)
+        row = {"id": self.key, "file": "before.pt"}
+        fallback = {"id": "0" * 32, "file": "portable.pt"}
+        stack = {"rows": [row, fallback, row, dict(row, strength=0), dict(row, enabled=False)]}
+        loader, _ = create_nodes(self.catalog)
+        with patch.object(self.catalog, "connection", wraps=self.catalog.connection) as connections:
+            files = json.loads(loader.IS_CHANGED(stack))
+        self.assertEqual(connections.call_count, 1)
+        self.assertEqual([name for name, _ in files], ["renamed.pt", "portable.pt", "renamed.pt"])
+        self.assertIsNone(files[1][1])
+
+    def test_same_upload_repairs_missing_original_without_losing_metadata(self):
+        content = image(27)
+        mid = self.media.add(self.key, content)
+        self.media.change(self.key, mid, action="caption", value="Keep me")
+        self.media.change(self.key, mid, action="cover")
+        self.media.file(mid, "original").unlink()
+        self.assertEqual(self.media.add(self.key, content), mid)
+        self.assertEqual(self.media.file(mid, "original").read_bytes(), content)
+        self.assertEqual(self.catalog.get(self.key)["cover"], mid)
+        self.assertEqual(self.media.read(self.key, mid)["caption"], "Keep me")
+        self.assertEqual(self.media.page(self.key, 0, 15)["total"], 1)
+        backup.serialize(self.catalog, self.media, self.root / "repaired.zip")
+
+    def test_incomplete_zip_with_original_still_shows_preview(self):
+        mid = self.media.add(self.key, image(33))
+        data = backup.snapshot(self.catalog)
+        entry = data["loras"][0]["media"][0]
+        entry["thumbnail"] = "0" * 64 + ".webp"
+        path = self.root / "legacy.zip"
+        with ZipFile(path, "w") as archive:
+            archive.writestr("catalog.json", json.dumps(data))
+            archive.write(self.media.file(mid, "original"), "media/" + entry["original"])
+        target = Catalog(self.root / "target", self.folders)
+        backup.restore(target, Media(target), path, True)
+        self.assertEqual(target.cards()[0]["tile"], mid)
+        self.assertEqual(Media(target).file(mid, "thumbnail").read_bytes(), image(33))
 
     def test_rescan_only_writes_changed_catalog_rows(self):
         for index in range(31):
@@ -208,11 +251,10 @@ class CatalogTest(Storage, unittest.TestCase):
     def test_media_generation_migrates_an_existing_catalog(self):
         legacy = Catalog(self.root / "legacy", self.folders)
         legacy.directory.mkdir()
-        with closing(sqlite3.connect(legacy.db)) as conn:
-            with conn:
-                conn.executescript(SCHEMA)
-                conn.execute("INSERT INTO loras(id,path,updated) VALUES ('fiche','a.safetensors','date')")
-                conn.execute("INSERT INTO media(id,lora_id,position,source) VALUES ('image','fiche',0,'local')")
+        with closing(sqlite3.connect(legacy.db)) as conn, conn:
+            conn.executescript(SCHEMA)
+            conn.execute("INSERT INTO loras(id,path,updated) VALUES ('fiche','a.safetensors','date')")
+            conn.execute("INSERT INTO media(id,lora_id,position,source) VALUES ('image','fiche',0,'local')")
         media = Media(legacy)
         self.assertEqual(media.generation("fiche", "image"), {})
         data = {"prompt": "un paysage\nsoirée", "settings": "seed: 100\nsampler: euler"}
@@ -362,6 +404,63 @@ class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
         app.add_routes(routes)
         return app
 
+    async def test_database_failure_returns_actionable_error_without_local_paths(self):
+        with patch.object(self.catalog, "cards", side_effect=sqlite3.OperationalError("private/path")):
+            async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+                with self.assertLogs("backend.api", level="ERROR"):
+                    response = await client.get("/sml-lora/catalog")
+                self.assertEqual(response.status, 500)
+                message = (await response.json())["error"]
+                self.assertIn("catalog", message)
+                self.assertNotIn("private/path", message)
+
+    async def test_catalog_views_preserve_search_and_omit_private_details(self):
+        self.catalog.edit(self.key, {"notes": "private text", "description": "verbose", "default_prompt": "prompt",
+                                     "triggers": ["word"], "tags": ["searchable"], "category": "Artistic",
+                                     "strength": 0, "display_name": "Custom"})
+        async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+            full = (await (await client.get("/sml-lora/catalog")).json())[0]
+            compact = (await (await client.get("/sml-lora/catalog?view=library")).json())[0]
+            labels = (await (await client.get("/sml-lora/catalog?view=stack")).json())[0]
+            self.assertEqual(full["data"]["notes"], "private text")
+            for key in ("notes", "description", "triggers", "default_prompt"):
+                self.assertNotIn(key, compact["data"])
+            self.assertTrue(compact["has_prompt"])
+            self.assertEqual(compact["data"]["tags"], ["searchable"])
+            self.assertEqual(compact["data"]["strength"], 0)
+            self.assertEqual(labels["data"], {"category": "Artistic", "display_name": "Custom",
+                                              "name": self.weight.stem})
+            self.weight.unlink()
+            response = await client.post("/sml-lora/scan?view=library", headers={"X-SML-Studio": "1"})
+            self.assertEqual(await response.json(), [compact | {"present": False, "file_size_bytes": None,
+                                                                "file_modified_ms": None}])
+
+    async def test_stop_automatic_lookup_interrupts_worker(self):
+        started = threading.Event()
+        stopped = threading.Event()
+        release = threading.Event()
+
+        def fake_hash(key, check):
+            started.set()
+            try:
+                while not release.wait(0.01):
+                    check()
+            except asyncio.CancelledError:
+                stopped.set()
+                raise
+
+        headers = {"X-SML-Studio": "1"}
+        with patch.object(self.catalog, "hash", fake_hash):
+            async with TestClient(TestServer(self.studio_app(self.catalog))) as client:
+                try:
+                    await client.post("/sml-lora/civitai/auto", headers=headers, json={})
+                    self.assertTrue(await asyncio.to_thread(started.wait, 3))
+                    result = await client.delete("/sml-lora/civitai/auto", headers=headers)
+                    self.assertFalse((await result.json())["running"])
+                    self.assertTrue(await asyncio.to_thread(stopped.wait, 3))
+                finally:
+                    release.set()
+
     async def test_batch_category_assignment_preserves_card_edits_and_is_atomic(self):
         extra = self.folders.root / "kr2-other.safetensors"
         extra.write_bytes(b"synthetic-category")
@@ -433,8 +532,6 @@ class ServiceTest(Storage, unittest.IsolatedAsyncioTestCase):
             self.assertGreater(len(await response.read()), len(content))
 
     async def test_legacy_partial_zip_import_reports_skipped_local_originals(self):
-        from zipfile import ZipFile
-
         mid = self.media.add(self.key, image(12))
         self.media.change(self.key, mid, action="caption", value="Legacy archive example")
         # A ZIP produced before the fix could carry the catalog but lack the original.

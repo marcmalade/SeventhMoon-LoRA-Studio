@@ -11,11 +11,11 @@ import warnings
 from pathlib import Path
 
 from packaging.version import Version
-from PIL import Image, ImageOps, UnidentifiedImageError, __version__ as pillow_version
+from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import __version__ as pillow_version
 
 from .catalog import GALLERY_LIMIT, GALLERY_ORDER, dump, now
 from .image_headers import identify
-
 
 MAX_IMAGE = 48 * 1024 * 1024
 MAX_PIXELS = 64_000_000
@@ -127,8 +127,10 @@ class Media:
             with self.catalog.connection() as conn:
                 self.catalog.row(conn, key)
                 duplicate = self.local_slot(conn, key, hashlib.sha256(content).hexdigest())
-                if duplicate:
-                    return duplicate
+                if duplicate and self.path(duplicate["original"]).is_file() and (
+                    duplicate["thumbnail"] and self.path(duplicate["thumbnail"]).is_file()
+                ):
+                    return duplicate["id"]
         original, thumbnail = self.decode(content)
         with self.catalog.connection(write=True) as conn:
             self.catalog.row(conn, key)
@@ -141,9 +143,11 @@ class Media:
             else:
                 duplicate = self.local_slot(conn, key, original.split(".")[0])
                 if duplicate:
-                    return duplicate
-                media_id = uuid.uuid4().hex
-                self.insert(conn, key, media_id, "local", original=original, thumbnail=thumbnail)
+                    media_id = duplicate["id"]
+                    conn.execute("UPDATE media SET thumbnail=? WHERE id=?", (thumbnail, media_id))
+                else:
+                    media_id = uuid.uuid4().hex
+                    self.insert(conn, key, media_id, "local", original=original, thumbnail=thumbnail)
             conn.execute("UPDATE loras SET updated=? WHERE id=?", (now(), key))
         return media_id
 
@@ -151,11 +155,11 @@ class Media:
     def local_slot(conn, key, digest):
         # A cached remote example is not a personal upload. Its bytes can be shared,
         # but removing or refreshing the remote example must not remove a local slot.
-        duplicate = conn.execute("SELECT id FROM media WHERE lora_id=? AND source='local' "
+        duplicate = conn.execute("SELECT id,original,thumbnail FROM media WHERE lora_id=? AND source='local' "
                                  "AND substr(original,1,64)=? AND hidden=0",
                                  (key, digest)).fetchone()
         if duplicate:
-            return duplicate["id"]
+            return duplicate
         if conn.execute("SELECT COUNT(*) FROM media WHERE lora_id=? AND source='local' AND hidden=0",
                         (key,)).fetchone()[0] >= GALLERY_LIMIT:
             raise ValueError(f"This LoRA already has {GALLERY_LIMIT} personal images. Remove or replace one first.")

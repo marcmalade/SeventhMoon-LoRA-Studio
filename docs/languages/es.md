@@ -2,6 +2,8 @@
 
 **Prueba tus LoRA más recientes, cambia el orden de la pila y guarda el resultado.** Seventh Moon LoRA Studio añade a ComfyUI una biblioteca visual, fichas editables y dos cargadores. **File date · newest first** coloca las descargas recientes arriba.
 
+**0.5.8** · Búsquedas más rápidas y menor consumo de memoria al cargar pilas. El menú **Backups** permite exportar también desde **+ Add LoRA** y restaurar desde la biblioteca.
+
 <p align="center">
   <img src="../media/node-cutout-v051.png" width="489" alt="Nodo SML Power LoRA en ComfyUI con dos LoRA y controles independientes para MODEL y CLIP.">
 </p>
@@ -109,7 +111,7 @@ Selecciona el nodo SML y pulsa **+** o una fila de la biblioteca lateral. La dem
 
 1. **Guarda una combinación.** En **Stack options → Presets → Save current stack**, ponle un nombre. Conserva los LoRA, el orden, las intensidades, los estados, las palabras seleccionadas y la agrupación. Studio pide confirmación antes de reemplazar un preset con el mismo nombre.
 2. **Cárgala en otro flujo.** En la misma instancia de ComfyUI, abre **Presets** en otro nodo SML y elige el nombre. La carga sustituye la pila actual de ese nodo. Usa **×** para borrar un preset.
-3. **Llévala a otra instalación.** Usa **SML LoRA Library → Tools → Export ZIP** y en el destino elige **Import backup**. **Export JSON** también incluye los presets y las referencias. Coloca los pesos bajo las mismas rutas relativas de `loras`. Si coincide un nombre, se conserva el preset del destino.
+3. **Llévala a otra instalación.** Usa **SML LoRA Library → Backups → Export ZIP** y en el destino elige **Import backup**. **Export JSON** también incluye los presets y las referencias. Coloca los pesos bajo las mismas rutas relativas de `loras`. Si coincide un nombre, se conserva el preset del destino.
 
 Al guardar un flujo, también se guarda su pila. Elige el nodo Model and CLIP si quieres aplicar las dos ramas.
 

@@ -4,6 +4,8 @@ Verified with ComfyUI 0.44.0 (`2c75dc1b3`), frontend 1.57.6, Python 3.13, and Py
 
 ## Passed
 
+The 0.5.8 release checks cover 38 Python tests and a CPU run of the native loader with synthetic weights. Browser checks used separate ComfyUI profiles with automatic Civitai lookup disabled. They covered ZIP export and restore, prefixed downloads, the narrow sidebar, stack controls, and recovery from an unreadable stack. Live service checks below refer to earlier runs.
+
 | Check | Result |
 | --- | --- |
 | Node registration | The model-only and model-and-CLIP nodes expose the corresponding model sockets and an optional `STRING` output for selected triggers. Saved workflows retain the original model-only socket order. |
@@ -12,7 +14,7 @@ Verified with ComfyUI 0.44.0 (`2c75dc1b3`), frontend 1.57.6, Python 3.13, and Py
 | Workflow | The loader connects to both model and text-encoder branches. Serialization preserves paths and independent strengths in the workflow and execution payload. Earlier checks also covered application order and collapsed groups. |
 | Strengths | The node applies the card's recommendation when added or requested. It preserves manual edits and accepts a recommendation of zero. |
 | Prompts | Multiline text, Unicode, autosave, manual save, clipboard copy, and copying an example prompt to the LoRA default. Local edits take precedence over Civitai metadata. |
-| Catalog and backups | File renaming, image replacement, SQLite migration, and JSON and ZIP restore. The 0.5.6 checks also cover refused ZIP exports with missing originals and warnings on older incomplete ZIPs. A browser round-trip restored a synthetic image byte for byte and recreated its saved preset in a separate profile. |
+| Catalog and backups | File renaming, image replacement, SQLite migration, and JSON and ZIP restore. Tests also cover refused ZIP exports with missing originals and warnings on older incomplete ZIPs. A browser round-trip restored a synthetic image byte for byte and recreated its saved preset in a separate profile. |
 | Preset overwrite | In an isolated browser test, cancelling the confirmation preserved the saved preset and the current node settings. |
 | Civitai | Live public requests returned paginated images, thumbnails, full-resolution images, and prompts. Simulated responses also covered deduplication and preservation of local edits. |
 | Privacy | Local operations use the on-disk catalog. The API rejects cross-origin mutations. Civitai requests validate each redirect against the relevant HTTPS allowlist, and the optional token is sent only to the canonical API. |

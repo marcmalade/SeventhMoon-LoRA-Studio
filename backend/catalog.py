@@ -8,9 +8,8 @@ import threading
 import time
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
-
 
 ORIGINS = ("Civitai", "Privé", "Hybride")
 PROMPT_FIELDS = {"default_prompt", "default_negative_prompt"}
@@ -44,7 +43,7 @@ PRAGMA user_version=1;
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def dump(value):
@@ -261,10 +260,9 @@ class Catalog:
                                 lora_id TEXT PRIMARY KEY REFERENCES loras(id) ON DELETE CASCADE,
                                 fingerprint TEXT NOT NULL, checked_at REAL NOT NULL)""")
                     self._ready = True
-        with self._open() as conn:
-            with conn:
-                conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
-                yield conn
+        with self._open() as conn, conn:
+            conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            yield conn
 
     @contextmanager
     def _open(self):
@@ -354,9 +352,18 @@ class Catalog:
                 "user_overrides": local, "remote_metadata": remote,
                 "unlinked": not remote.get("version_id") and local.get("origin") != "Privé"}
 
-    def cards(self):
-        self.scan()
+    def cards(self, view=None, *, rescan=False):
+        self.scan(force=rescan)
         with self.connection() as conn:
+            if view == "stack":
+                # Stack labels need neither gallery queries nor the full card payload.
+                labels = []
+                for row in conn.execute("SELECT * FROM loras"):
+                    card = self.card(row)
+                    labels.append({"id": card["id"], "file": card["file"], "present": card["present"],
+                                   "data": {k: card["data"][k] for k in ("name", "display_name", "category")
+                                            if k in card["data"]}})
+                return labels
             rows = conn.execute("""SELECT loras.*, (SELECT COUNT(*) FROM media WHERE lora_id=loras.id
                 AND hidden=0) AS image_count, EXISTS(SELECT 1 FROM media WHERE lora_id=loras.id
                 AND source='local' AND hidden=0) AS local_media, COALESCE(
@@ -371,6 +378,9 @@ class Catalog:
             card.pop("user_overrides")
             card.pop("remote_metadata")
             prompts = [card["data"].pop(key, "") for key in PROMPT_FIELDS]
+            if view == "library":
+                for key in ("notes", "description", "triggers", "version"):
+                    card["data"].pop(key, None)
             card.update(file_details(row), tile=row["tile"], image_count=min(GALLERY_LIMIT, row["image_count"]),
                         has_prompt=any(prompts))
             cards.append(card)
@@ -509,13 +519,17 @@ class Catalog:
                 row["sha256"], row["suggested_type"], now(), key))
         return self.get(key)
 
-    def work_file(self, row):
-        if row["id"] and self.db.is_file():
+    def work_files(self, rows):
+        """Resolve renamed files in one snapshot, keeping portable workflow paths as fallback."""
+        keys = list(dict.fromkeys(row["id"] for row in rows if row["id"]))
+        paths = {}
+        if keys and self.db.is_file():
             with self.connection() as conn:
-                exists = conn.execute("SELECT path,present FROM loras WHERE id=?", (row["id"],)).fetchone()
-                if exists and exists["present"]:
-                    return exists["path"]
-        return row["file"]
+                for start in range(0, len(keys), 500):
+                    batch = keys[start:start + 500]
+                    params = ",".join("?" for _ in batch)
+                    paths.update(conn.execute(f"SELECT id,path FROM loras WHERE present=1 AND id IN ({params})", batch))
+        return [paths.get(row["id"], row["file"]) for row in rows]
 
     def hash(self, key, check_cancel):
         with self.connection() as conn:

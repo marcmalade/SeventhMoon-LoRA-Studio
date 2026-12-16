@@ -195,7 +195,8 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
       item = result;
       renderMain();
       const left = Math.max(0, index * TILE - (strip.clientWidth - TILE) / 2);
-      strip.scrollTo({ left, behavior: explicit ? "smooth" : "instant" });
+      const animate = explicit && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      strip.scrollTo({ left, behavior: animate ? "smooth" : "instant" });
       renderStrip();
       for (const nearby of [index - 1, index + 1]) {
         if (nearby >= 0 && nearby < total) at(nearby).catch(() => {});
@@ -351,6 +352,7 @@ export function gallery({ key, add, replace, status, onPromptsChange }) {
   }, { passive: false });
 
   function keyboard(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     if (event.target.matches?.("input:not([type=checkbox]), textarea, select, video, [contenteditable='true']")) return;
     const action = { ArrowLeft: () => step(-1), ArrowRight: () => step(1), "+": () => zoomBy(1.25),
       "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => setZoom(null) }[event.key];

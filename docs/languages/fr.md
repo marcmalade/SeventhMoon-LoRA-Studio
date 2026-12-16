@@ -2,6 +2,8 @@
 
 **Teste tes derniers LoRAs, réorganise ta pile et garde le résultat.** Seventh Moon LoRA Studio ajoute à ComfyUI une bibliothèque visuelle, des fiches modifiables et deux chargeurs. **File date · newest first** place les téléchargements récents en haut de la liste.
 
+**0.5.8** · La recherche est plus rapide et les piles consomment moins de mémoire. Avec **Backups**, tu peux aussi exporter depuis **+ Add LoRA** et restaurer depuis la bibliothèque.
+
 <p align="center">
   <img src="../media/node-cutout-v051.png" width="489" alt="Le node SML Power LoRA avec deux LoRA et des commandes MODEL et CLIP indépendantes.">
 </p>
@@ -111,7 +113,7 @@ Clique sur **+** ou sur la ligne dans la bibliothèque latérale. La démo montr
 
 1. **Enregistre une combinaison.** Dans **Stack options → Presets → Save current stack**, donne un nom à la pile. Le preset garde les LoRAs, l’ordre, les forces, les activations, les triggers et le regroupement. Studio demande confirmation avant d’écraser un preset du même nom.
 2. **Réutilise-la dans un autre workflow.** Sur la même instance ComfyUI, ouvre **Presets** sur un autre node SML et choisis le nom enregistré. Cela remplace la pile courante de ce node. Le bouton **×** supprime le preset.
-3. **Transfère-la vers une autre installation.** Choisis **SML LoRA Library → Tools → Export ZIP**, puis **Import backup** à destination. **Export JSON** transporte aussi les presets et les références. Installe les fichiers de poids sous les mêmes chemins relatifs dans `loras`. En cas de doublon de nom, le preset de destination est conservé.
+3. **Transfère-la vers une autre installation.** Choisis **SML LoRA Library → Backups → Export ZIP**, puis **Import backup** à destination. **Export JSON** transporte aussi les presets et les références. Installe les fichiers de poids sous les mêmes chemins relatifs dans `loras`. En cas de doublon de nom, le preset de destination est conservé.
 
 Un workflow enregistré transporte aussi sa propre pile. Utilise la variante Model and CLIP pour appliquer les deux branches.
 

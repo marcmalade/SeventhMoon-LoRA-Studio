@@ -46,10 +46,7 @@ def create_nodes(catalog):
         def IS_CHANGED(cls, sml_stack, model=None, clip=None):
             stack = parse_stack(sml_stack)
             files = []
-            for row in cls.active(stack):
-                if not any(cls.strengths(row)):
-                    continue
-                name = catalog.work_file(row)
+            for name in catalog.work_files([row for row in cls.active(stack) if any(cls.strengths(row))]):
                 path = resolve(catalog.folders, name)
                 try:
                     fingerprint = signature(path.stat())[1] if path else None
@@ -76,11 +73,9 @@ def create_nodes(catalog):
 
             rows = self.active(parse_stack(sml_stack))
             loader = LoraLoader()
-            for row in rows:
+            weighted = [row for row in rows if any(self.strengths(row))]
+            for row, name in zip(weighted, catalog.work_files(weighted)):
                 model_strength, clip_strength = self.strengths(row)
-                if not (model_strength or clip_strength):
-                    continue
-                name = catalog.work_file(row)
                 if resolve(catalog.folders, name) is None:
                     raise FileNotFoundError(f"LoRA missing from the configured ComfyUI loras paths: {name}")
                 before_model = patch_state(model) if model_strength else None

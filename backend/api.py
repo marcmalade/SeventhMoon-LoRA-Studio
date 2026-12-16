@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import sqlite3
 import tempfile
 import threading
 import time
@@ -14,7 +15,9 @@ from aiohttp import web
 
 from . import backup
 from .civitai import Civitai, RemoteError, association
-from .media import MEDIA_CONTENT_TYPES, MAX_IMAGE, Media
+from .media import MAX_IMAGE, MEDIA_CONTENT_TYPES, Media
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -62,8 +65,11 @@ def register(routes, catalog):
                     return web.json_response({"error": error.args[0]}, status=404)
                 except ValueError as error:
                     return web.json_response({"error": str(error)}, status=400)
+                except sqlite3.Error:
+                    logger.exception("Catalog operation failed")
+                    return web.json_response({"error": "Could not access the catalog. Check disk space and permissions, then retry."}, status=500)
                 except OSError:
-                    logging.exception("Seventh Moon LoRA Studio")
+                    logger.exception("Storage operation failed")
                     return web.json_response({"error": "Could not access local storage."}, status=500)
             routes.route(method, "/sml-lora" + path)(handle)
             return handle
@@ -71,7 +77,7 @@ def register(routes, catalog):
 
     @route("GET", "/catalog")
     async def cards(request):
-        return await asyncio.to_thread(catalog.cards)
+        return await asyncio.to_thread(catalog.cards, request.query.get("view"))
 
     @route("GET", "/categories")
     async def categories(request):
@@ -96,8 +102,7 @@ def register(routes, catalog):
 
     @route("POST", "/scan")
     async def scan(request):
-        await asyncio.to_thread(catalog.scan, True)
-        return await asyncio.to_thread(catalog.cards)
+        return await asyncio.to_thread(catalog.cards, request.query.get("view"), rescan=True)
 
     @route("GET", "/lookup")
     async def lookup(request):
@@ -197,9 +202,15 @@ def register(routes, catalog):
                     card = await asyncio.to_thread(catalog.get, key)
                     if not card["present"] or card["user_overrides"].get("origin") == "Privé":
                         continue
-                    async with network:
-                        if await civitai.sync(Job(key), key, "auto", None, False):
-                            automatic["revision"] += 1
+                    job = Job(key)
+                    try:
+                        async with network:
+                            if await civitai.sync(job, key, "auto", None, False):
+                                automatic["revision"] += 1
+                    except asyncio.CancelledError:
+                        # Cancelling the coroutine alone leaves the hashing thread reading the file.
+                        job.cancelled.set()
+                        raise
                 except RemoteError as error:
                     if error.status == 404:
                         await asyncio.to_thread(catalog.mark_civitai_checked, key, fingerprint)
@@ -215,7 +226,7 @@ def register(routes, catalog):
                 await asyncio.sleep(0.35)
         except Exception:
             retry_after = time.monotonic() + 300
-            logging.exception("Automatic Civitai lookup failed")
+            logger.exception("Automatic Civitai lookup failed")
         finally:
             automatic["running"] = False
 
@@ -281,7 +292,7 @@ def register(routes, catalog):
                 job.state = "error"
                 job.message = str(error)
             except Exception:
-                logging.exception("Synchronisation Civitai")
+                logger.exception("Civitai sync failed")
                 job.state = "error"
                 job.message = "Civitai sync failed."
             finally:

@@ -53,9 +53,9 @@ function readHiddenCategories(value) {
 try { hiddenCategories = readHiddenCategories(localStorage.getItem(hiddenKey)); }
 catch { /* The current session can still hide categories. */ }
 
-function notifyLibraries(type, except) {
+function notifyLibraries(type, except, detail) {
   for (const panel of document.querySelectorAll(".sml-library")) {
-    if (panel !== except) panel.dispatchEvent(new Event(type));
+    if (panel !== except) panel.dispatchEvent(new CustomEvent(type, { detail }));
   }
 }
 
@@ -107,12 +107,11 @@ export function library(root, { choose, active, expanded = false } = {}) {
   const withPrompt = el("input", { type: "checkbox" });
   const showHidden = el("input", { type: "checkbox" });
   const showHiddenOption = el("label", { className: "sml-check", hidden: true }, showHidden, "Show hidden categories");
-  const auto = el("input", { type: "checkbox", checked: automaticCivitaiEnabled() });
+  const auto = el("input", { type: "checkbox", className: "sml-auto-lookup", checked: automaticCivitaiEnabled() });
   const list = el("div", { className: "sml-library-list", role: "region", "aria-label": "LoRA results" });
-  const resultCount = el("span", { className: "sml-muted" });
+  const resultCount = el("span", { className: "sml-muted", role: "status", "aria-atomic": "true" });
   const state = el("output", { role: "status", className: "sml-status" });
   const progress = el("span", { className: "sml-muted" });
-  const backupFile = el("input", { type: "file", accept: ".json,.zip", hidden: true });
   const familyList = el("div", { className: "sml-family-list" });
   const noModels = el("span", { className: "sml-muted", hidden: true, textContent: "No matching base models." });
   const familyStatus = el("span", { className: "sml-muted", role: "status" });
@@ -179,10 +178,13 @@ export function library(root, { choose, active, expanded = false } = {}) {
     el("div", { className: "sml-tool-panel" },
       el("label", { className: "sml-check", title: "Look up files by SHA-256. Cards explicitly set to Private are skipped." },
         auto, "Auto Civitai lookup"),
-      button("Rescan files", async () => { await load(true); startLookup(); }),
-      !choose ? el("a", { href: url("/backup/zip"), download: "", textContent: "Export ZIP" }) : null,
-      !choose ? el("a", { href: url("/backup/json"), download: "", textContent: "Export JSON" }) : null,
-      !choose ? button("Import backup", () => backupFile.click()) : null,
+      button("Rescan files", async (event) => {
+        const control = event.currentTarget;
+        tools.open = false;
+        control.disabled = true;
+        try { await load(true); startLookup(); }
+        finally { control.disabled = false; }
+      }),
       !choose ? button("About", about) : null));
   const expand = sidebar ? button("Expand", () => {
     const { dialog } = modal("LoRA Library", "sml-inventory");
@@ -192,12 +194,12 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }) : null;
   const assignUnassigned = button("Assign LoRAs", () => openBatch("", true), { hidden: true, "aria-label": "Assign unassigned LoRAs" });
   const panel = el("div", { className: "sml sml-library", lang: "en" },
-    el("div", { className: "sml-library-top" }, search, filters, categoryFilter, tools, expand, grouping,
+    el("div", { className: "sml-library-top" }, search, filters, categoryFilter, tools, button("Backups", openBackups), expand, grouping,
       layoutButtons.length ? el("div", { className: "sml-library-layout", role: "group", "aria-label": "Library view" }, layoutButtons) : null),
     el("div", { className: "sml-library-status" }, resultCount, progress, state, assignUnassigned, order),
-    list, backupFile);
+    list);
   root.replaceChildren(panel);
-  panel.addEventListener(catalogChanged, () => load(false, true));
+  panel.addEventListener(catalogChanged, (event) => load(false, true, event.detail));
   panel.addEventListener(visibilityChanged, () => {
     showHidden.checked = false;
     state.textContent = "";
@@ -252,6 +254,8 @@ export function library(root, { choose, active, expanded = false } = {}) {
   }
 
   function refreshVisibility() {
+    showHiddenOption.hidden = !availableCategories.some((name) => hiddenCategories.has(name));
+    if (showHiddenOption.hidden) showHidden.checked = false;
     const visible = visibleCards();
     const families = new Set([...baseModels.map(familyValue), ...selectedFamilies, ...visible.map(({ model }) => familyValue(model))]);
     const unassigned = families.delete("unknown");
@@ -259,23 +263,39 @@ export function library(root, { choose, active, expanded = false } = {}) {
     filterModelChoices();
     existingCategories = availableCategories.filter((name) => showHidden.checked || !hiddenCategories.has(name));
     for (const name of selectedCategories) if (name && !existingCategories.includes(name)) selectedCategories.delete(name);
-    showHiddenOption.hidden = !availableCategories.some((name) => hiddenCategories.has(name));
-    if (showHiddenOption.hidden) showHidden.checked = false;
     updateFilterCount();
   }
 
-  function reloadAfterEdit() {
-    notifyLibraries(catalogChanged, panel);
-    return load(false, true);
+  function clearSearch() {
+    search.value = familySearch.value = origin.value = "";
+    favorites.checked = withPrompt.checked = showHidden.checked = false;
+    selectedCategories.clear();
+    selectedFamilies.clear();
+    familyChoices = [];
+    refreshVisibility();
+    saveFamilies();
+    list.scrollTop = 0;
+    search.focus();
   }
 
-  async function load(rescan = false, quiet = false) {
+  function fetchLibrary(rescan) {
+    return Promise.all([
+      request(rescan ? "/scan?view=library" : "/catalog?view=library", rescan ? "POST" : "GET"),
+      request("/categories"),
+    ]);
+  }
+
+  function reloadAfterEdit() {
+    const data = fetchLibrary(false);
+    notifyLibraries(catalogChanged, panel, data);
+    return load(false, true, data);
+  }
+
+  async function load(rescan = false, quiet = false, data = fetchLibrary(rescan)) {
     const revision = ++loadRevision;
     if (!quiet) state.textContent = rescan ? "Scanning files…" : "Loading…";
     try {
-      const [response, categories] = await Promise.all([
-        request(rescan ? "/scan" : "/catalog", rescan ? "POST" : "GET"), request("/categories"),
-      ]);
+      const [response, categories] = await data;
       if (revision !== loadRevision || !root.isConnected) return;
       availableCategories = categories;
       cards = response.filter((card) => !choose || card.present).map((card) => {
@@ -289,6 +309,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
       refreshVisibility();
       sortCards();
       render();
+      if (rescan) notifyLibraries(catalogChanged, panel, data);
     } catch (error) { if (revision === loadRevision) state.textContent = error.message; }
   }
 
@@ -337,6 +358,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
     const [mode, direction] = order.value.split("-");
     const onlyUnassigned = selectedCategories.size === 1 && selectedCategories.has("");
     const fields = grouping.value ? grouping.value.split(":") : onlyUnassigned ? ["category"] : [];
+    if (fields.length) for (const entry of cards) entry.row = null;
     layoutButtons.forEach((control, index) => control.setAttribute("aria-pressed", String(layout === ["list", "tiles"][index])));
     const query = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const visible = visibleCards();
@@ -351,7 +373,10 @@ export function library(root, { choose, active, expanded = false } = {}) {
     assignUnassigned.hidden = !onlyUnassigned || grouping.value !== "model" || !results.length;
     resultCount.textContent = results.length === visible.length ? `${results.length} LoRAs` : `${results.length} of ${visible.length} LoRAs`;
     const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : null;
-    const renderCard = ({ card, name }) => {
+    const renderCard = (entry) => {
+      // Reuse controls while searching. Grouped cards may appear in several sections.
+      if (!fields.length && entry.row && entry.layout === layout && entry.mode === mode) return entry.row;
+      const { card, name } = entry;
       const inspect = () => openInfo({ key: card.id, onChange: reloadAfterEdit, categories: existingCategories });
       const title = button((card.data.favorite ? "★ " : "") + name, inspect,
         { className: "sml-library-name", title: card.file });
@@ -393,6 +418,7 @@ export function library(root, { choose, active, expanded = false } = {}) {
       if (sidebar && card.present) row.onclick = (event) => {
         if (!event.target.closest("button")) add.click();
       };
+      if (!fields.length) Object.assign(entry, { row, layout, mode });
       return row;
     };
     const grid = (cardsInGroup) => el("ul", { className: "sml-library-cards" + (layout === "tiles" ? " sml-library-tiles" : "") },
@@ -423,13 +449,17 @@ export function library(root, { choose, active, expanded = false } = {}) {
             el("span", { className: "sml-muted", textContent: String(members.length) }), action), children);
       });
     }
+    const filtered = query.length || selectedFamilies.size || selectedCategories.size ||
+      origin.value || favorites.checked || withPrompt.checked;
     const resultsView = results.length ? renderGroups(results) :
-      el("p", { className: "sml-list-empty", textContent: "No matching LoRAs." });
+      el("div", { className: "sml-list-empty" }, !cards.length
+        ? "No LoRA files found. Check your ComfyUI loras folders, then choose Tools → Rescan files."
+        : "No matching LoRAs.", filtered ? button("Clear search and filters", clearSearch) : null);
     list.replaceChildren(...[resultsView].flat());
     if (focusKey) [...list.querySelectorAll("[data-focus-key]")].find((item) => item.dataset.focusKey === focusKey)?.focus({ preventScroll: true });
   }
 
-  search.oninput = render;
+  search.oninput = () => { render(); list.scrollTop = 0; };
   familySearch.oninput = () => {
     filterModelChoices();
     familyList.scrollTop = 0;
@@ -452,18 +482,44 @@ export function library(root, { choose, active, expanded = false } = {}) {
       request("/civitai/auto", "DELETE").catch((error) => { state.textContent = error.message; });
     }
   };
-  backupFile.onchange = async () => {
-    const file = backupFile.files[0];
-    backupFile.value = "";
-    if (!file) return;
-    state.textContent = "Importing…";
-    try {
-      const result = await request("/backup/" + (file.name.toLowerCase().endsWith(".zip") ? "zip" : "json"), "POST", file);
-      await load();
-      const skipped = result.missing_local ? ` · ${result.missing_local} local examples skipped (original missing)` : "";
-      state.textContent = `${result.loras} cards read · ${result.media} examples added${skipped}`;
-    } catch (error) { state.textContent = error.message; }
-  };
+  function openBackups() {
+    const { dialog } = modal("LoRA Library Backups", "sml-small");
+    const status = el("output", { role: "status", className: "sml-status" });
+    const body = el("div", { className: "sml-backup-body" },
+      el("p", { className: "sml-muted", textContent:
+        "ZIP includes gallery media; JSON includes catalog information only. Neither contains LoRA weight files. Exports download to this browser." }),
+      el("div", { className: "sml-actions" },
+        el("a", { href: url("/backup/zip"), download: "", textContent: "Export ZIP" }),
+        el("a", { href: url("/backup/json"), download: "", textContent: "Export JSON" })),
+      status);
+    if (!choose) {
+      const fileInput = el("input", { type: "file", accept: ".json,.zip", hidden: true });
+      const importButton = button("Import backup", () => fileInput.click());
+      body.append(importButton, fileInput);
+      fileInput.onchange = async () => {
+        const file = fileInput.files[0];
+        fileInput.value = "";
+        if (!file || importButton.disabled) return;
+        importButton.disabled = true;
+        status.textContent = "Importing…";
+        try {
+          const result = await request("/backup/" + (file.name.toLowerCase().endsWith(".zip") ? "zip" : "json"), "POST", file);
+          await reloadAfterEdit();
+          const skipped = result.missing_local ? ` · ${result.missing_local} local examples skipped (original missing)` : "";
+          const cardsRead = result.loras === 1 ? "1 card read" : `${result.loras} cards read`;
+          const added = result.media === 1 ? "1 example added" : `${result.media} examples added`;
+          status.textContent = `${cardsRead} · ${added}${skipped}`;
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          importButton.disabled = false;
+        }
+      };
+    } else {
+      body.append(el("p", { className: "sml-muted", textContent: "To import a backup, open SML LoRA Library from the sidebar." }));
+    }
+    dialog.append(body);
+  }
   refreshVisibility();
   load().then(startLookup);
   return { search };

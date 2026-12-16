@@ -2,6 +2,8 @@
 
 **试用最新下载的 LoRA，调整堆栈顺序，再保存满意的组合。** Seventh Moon LoRA Studio 为 ComfyUI 提供可视化库、可编辑卡片和两种堆栈加载器。选择 **File date · newest first**，最近的文件就会显示在顶部。
 
+**0.5.8** · 搜索更快，加载 LoRA 堆栈时占用的内存更少。使用专门的 **Backups** 菜单，也可以从 **+ Add LoRA** 导出备份。请在资料库中恢复备份。
+
 <p align="center">
   <img src="../media/node-cutout-v051.png" width="489" alt="ComfyUI 的 SML Power LoRA 节点，显示两个 LoRA 及独立的 MODEL 和 CLIP 强度控制。">
 </p>
@@ -109,7 +111,7 @@
 
 1. **保存组合。** 选择 **Stack options → Presets → Save current stack** 并命名。预设保留 LoRA、行顺序、强度、启用状态、选中的触发词和分组。覆盖同名预设之前，Studio 会要求确认。
 2. **在另一个工作流中加载。** 在同一 ComfyUI 实例的另一个 SML 节点中打开 **Presets**，点击已保存的名称。加载会替换该节点的当前堆栈。点击 **×** 可删除预设。
-3. **迁移到另一套 ComfyUI。** 用 **SML LoRA Library → Tools → Export ZIP** 导出，然后在目标库选择 **Import backup**。**Export JSON** 同样包含预设及引用。请将 LoRA 权重放到目标安装中相同的 `loras` 相对路径。同名预设以目标库原有的为准。
+3. **迁移到另一套 ComfyUI。** 用 **SML LoRA Library → Backups → Export ZIP** 导出，然后在目标库选择 **Import backup**。**Export JSON** 同样包含预设及引用。请将 LoRA 权重放到目标安装中相同的 `loras` 相对路径。同名预设以目标库原有的为准。
 
 保存工作流也会保留它自己的堆栈。如果需要同时应用到两个分支，请使用 Model and CLIP 节点。
 

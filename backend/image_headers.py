@@ -3,7 +3,6 @@
 import re
 import struct
 
-
 PNG_HEADER = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 PNG_END = b"\x00\x00\x00\x00IEND\xaeB`\x82"
 JPEG_MARKER = re.compile(rb"\xff+([^\xff])")

@@ -7,6 +7,19 @@ const nodeMenus = new WeakMap();
 const lastNodes = new WeakMap();
 let catalogueRequest;
 const defaultLayout = () => ({ grouped: false, collapsed: [] });
+const emptyStack = () => ({ version: 1, enabled: true, rows: [], layout: defaultLayout() });
+
+function stackLabels() {
+  catalogueRequest ??= request("/catalog?view=stack").then((list) => {
+    const index = new Map();
+    for (const card of list) {
+      index.set(card.id, card);
+      index.set(card.file, card);
+    }
+    return index;
+  }).finally(() => { catalogueRequest = undefined; });
+  return catalogueRequest;
+}
 
 function nodeMenu(anchor, label, content) {
   const alreadyOpen = nodeMenus.get(anchor);
@@ -69,7 +82,7 @@ export async function addToActiveNode(app, card) {
 
   function add(node) {
     if (node.graph !== graph) return false;
-    nodeControls.get(node).add(card);
+    if (nodeControls.get(node).add(card) === false) return null;
     lastNodes.set(graph, node);
     return true;
   }
@@ -95,7 +108,7 @@ export function installWidget(node) {
   const withClip = type === "SMLPowerLoRAWithCLIP";
   const rowHeight = withClip ? 42 : 30;
   const original = node.widgets[originalIndex];
-  let state = { version: 1, enabled: true, rows: [], layout: defaultLayout() };
+  let state = emptyStack();
   let invalid;
   let baseHeight = 0;
   let resizeFrame = 0;
@@ -124,18 +137,30 @@ export function installWidget(node) {
   function getValue() { return invalid ?? JSON.stringify(state); }
 
   function setValue(raw) {
+    cards.clear();
     try {
       const data = typeof raw === "string" ? JSON.parse(raw) : raw;
-      if (!data || !Array.isArray(data.rows)) throw new Error();
+      if (!data || (data.version !== undefined && data.version !== 1) || !Array.isArray(data.rows) ||
+          (data.enabled !== undefined && typeof data.enabled !== "boolean")) throw new Error();
       const layout = { grouped: data.layout?.grouped === true,
         collapsed: Array.isArray(data.layout?.collapsed) ? [...new Set(data.layout.collapsed.map(categoryName))] : [] };
       state = { version: data.version ?? 1, enabled: data.enabled !== false, layout,
-        rows: data.rows.map((row) => ({ ...row, category: categoryName(row.category), triggers: row.triggers || [],
-          ...(withClip ? { strength_clip: row.strength_clip ?? row.strength ?? 1 } : {}) })) };
+        rows: data.rows.map((row) => {
+          if (typeof row?.file !== "string" || !row.file ||
+              (row.enabled !== undefined && typeof row.enabled !== "boolean") ||
+              (row.triggers != null && (!Array.isArray(row.triggers) ||
+                row.triggers.some((word) => typeof word !== "string")))) throw new Error();
+          const strength = row.strength === undefined ? 1 : row.strength;
+          const clip = row.strength_clip === undefined ? strength : row.strength_clip;
+          if (![strength, clip].every((value) => Number.isFinite(value) && Math.abs(value) <= 100)) throw new Error();
+          return { ...row, strength, category: categoryName(row.category), triggers: row.triggers || [],
+            ...(withClip ? { strength_clip: clip } : {}) };
+        }) };
       invalid = undefined;
       render();
       hydrate();
     } catch {
+      state = emptyStack();
       invalid = typeof raw === "string" ? raw : JSON.stringify(raw) ?? "";
       render();
     }
@@ -248,6 +273,7 @@ export function installWidget(node) {
   }
 
   function render() {
+    toggle.disabled = invalid !== undefined;
     toggle.checked = state.enabled;
     stackStatus.textContent = state.enabled ? "Enabled" : "Bypassed";
     const scrollTop = rows.scrollTop;
@@ -295,22 +321,28 @@ export function installWidget(node) {
   }
 
   function remember(card) {
-    cards.set(card.id, card);
-    cards.set(card.file, card);
+    const { name, display_name, category } = card.data;
+    const label = { id: card.id, file: card.file, present: card.present, data: { name, display_name, category } };
+    cards.set(card.id, label);
+    cards.set(card.file, label);
   }
 
   async function hydrate() {
-    if (!state.rows.length) return;
+    const current = state;
+    if (!current.rows.length) return;
     try {
-      catalogueRequest ??= request("/catalog").finally(() => { catalogueRequest = undefined; });
-      const list = await catalogueRequest;
-      for (const card of list) remember(card);
+      const index = await stackLabels();
+      if (current !== state) return;
+      for (const row of current.rows) {
+        const card = index.get(row.id) || index.get(row.file);
+        if (card && !cards.has(card.id)) remember(card);
+      }
       render();
     } catch { /* la configuration du workflow reste utilisable hors ligne */ }
   }
 
   function addCard(card) {
-    if (invalid !== undefined) state = { version: 1, enabled: true, rows: [], layout: defaultLayout() };
+    if (invalid !== undefined && !window.confirm("Replace the unreadable stack with a new one?")) return false;
     remember(card);
     const row = createRow(card);
     state.rows.push(row);
@@ -327,11 +359,11 @@ export function installWidget(node) {
     const groups = [...groupedRows().keys()];
     const allCollapsed = groups.every((group) => state.layout.collapsed.includes(group));
     nodeMenu(options, "Stack options", (close) => [
-      button(state.layout.grouped ? "Show application order" : "Group by category", () => {
+      invalid === undefined ? button(state.layout.grouped ? "Show application order" : "Group by category", () => {
         state.layout.grouped = !state.layout.grouped;
         commit();
         close();
-      }),
+      }) : null,
       state.layout.grouped && groups.length > 1 ? button(allCollapsed ? "Expand all groups" : "Collapse all groups", () => {
         state.layout.collapsed = allCollapsed ? [] : groups;
         commit();
@@ -434,9 +466,14 @@ export function installWidget(node) {
             await renderPresets();
           }
           catch (error) { status.textContent = error.message; }
-        }, { className: "sml-primary" }), status,
+        }, { className: "sml-primary", disabled: invalid !== undefined }), status,
         ...entries.map(({ name, stack }) => el("div", { className: "sml-actions" },
-          button(name, () => { setValue(stack); commit(); dialog.close(); }), button("×", async () => {
+          button(name, () => {
+            if (invalid !== undefined && !window.confirm("Replace the unreadable stack with this preset?")) return;
+            setValue(stack);
+            if (invalid === undefined) commit(false);
+            dialog.close();
+          }), button("×", async () => {
             if (!window.confirm(`Delete preset “${name}”?`)) return;
             try { await request(`/presets?name=${encodeURIComponent(name)}`, "DELETE"); await renderPresets(); }
             catch (error) { status.textContent = error.message; }
